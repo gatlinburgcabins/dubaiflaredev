@@ -16,13 +16,13 @@ interface Props {
 
 const {
   title,
-  description = 'Compare flights to Dhaka (DAC), Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore on DhakaFlights.com.',
+  description = 'Compare cheap flights to Dubai (DXB), UAE from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & worldwide on DubaiFares.com.',
   image = '/hero-bg.jpg',
   transparentNav = false,
   noindex = false,
 } = Astro.props;
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
 const trimmedPath = Astro.url.pathname
   .replace(/\/index\.html$/i, '/')
   .replace(/\.html$/i, '')
@@ -43,26 +43,24 @@ const ogImage = safeImage.startsWith('http')
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     {cleanPath === '/' && (
-      heroData?.backgroundImage === '/images/Dhaka-Flights.webp' ? (
+      heroData?.backgroundImage === '/images/Dubai-Fares.webp' ? (
         <>
-          <link rel="preload" as="image" href="/images/Dhaka-Flights-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />
-          <link rel="preload" as="image" href="/images/Dhaka-Flights.webp" media="(min-width: 768px)" fetchpriority="high" />
+          <link rel="preload" as="image" href="/images/Dubai-Fares-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />
+          <link rel="preload" as="image" href="/images/Dubai-Fares.webp" media="(min-width: 768px)" fetchpriority="high" />
         </>
       ) : (
-        <link rel="preload" as="image" href={heroData?.backgroundImage || '/hero-bg.jpg'} fetchpriority="high" />
+        <link rel="preload" as="image" href="/hero-bg.jpg" fetchpriority="high" />
       )
     )}
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
 
-    <link rel="icon" href="/images/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48x48.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192x192.png" />
-    <link rel="apple-touch-icon" href="/images/favicon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="/images/dubaifares-full.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-full-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-full-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-full-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon-full-512.png" />
+    <link rel="apple-touch-icon" href="/images/favicon-full-192.png" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -70,7 +68,7 @@ const ogImage = safeImage.startsWith('http')
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:site_name" content="DhakaFlights.com" />
+    <meta property="og:site_name" content="DubaiFares.com" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -82,9 +80,9 @@ const ogImage = safeImage.startsWith('http')
     <link rel="preload" href="/fonts/inter-v21-latin-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-v24-latin-800.woff2" as="font" type="font/woff2" crossorigin />
 
-       <slot name="head" />
+    <slot name="head" />
   </head>
-  <body class="bg-dhaka-mist text-dhaka-night antialiased min-h-screen flex flex-col">
+  <body class="bg-dubai-mist text-dubai-night antialiased min-h-screen flex flex-col">
     <Navbar transparent={transparentNav} />
 
     <main class="flex-1">
