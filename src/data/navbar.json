@@ -1,18 +1,18 @@
 {
-  "brandName": "DhakaFlights",
+  "brandName": "DubaiFares",
   "brandTld": ".com",
-  "currencyCode": "BDT",
+  "currencyCode": "AED",
   "showCurrencyBadge": false,
   "alertButtonText": "Price Alerts",
   "showAlertButton": true,
   "mainLinks": [
     {
-      "label": "Flight",
+      "label": "Flights",
       "href": "/#search",
       "enabled": true
     },
     {
-      "label": "Safety Tips",
+      "label": "DXB Guide",
       "href": "/#airport-safety",
       "enabled": true
     },
@@ -25,21 +25,6 @@
       "label": "Blog",
       "href": "/blog",
       "enabled": true
-    },
-    {
-      "label": "About Us",
-      "href": "/about",
-      "enabled": true
-    },
-    {
-      "label": "Contact Us",
-      "href": "/contact",
-      "enabled": true
-    },
-    {
-      "label": "Live DAC Board",
-      "href": "/dhaka-flights-today",
-      "enabled": false
     }
   ],
   "routesMenu": {
@@ -55,11 +40,11 @@
         "href": "/tools"
       },
       {
-        "label": "Customs & Baggage Checker",
+        "label": "DXB Customs & Baggage",
         "href": "/tools/dac-baggage-customs-checker"
       },
       {
-        "label": "Transit & DAC Transfer",
+        "label": "Transit & DXB Transfer",
         "href": "/tools/bangladesh-transfer-transit-checker"
       }
     ]
