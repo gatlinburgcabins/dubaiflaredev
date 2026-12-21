@@ -1,15 +1,10 @@
 ---
-// src/components/Navbar.astro
+// src/components/Navbar.astro — Solid Navy Minimal Header for DubaiFares.com
 import navbarData from '../data/navbar.json';
 import { getCollection } from 'astro:content';
 import { withTrailingSlash } from '../lib/url';
 
 interface Props {
-  /**
-   * true  -> header floats over the hero (fixed). Transparent at the top of the page,
-   *          turns solid white after scrolling. Use only on pages that start with a hero.
-   * false -> normal sticky white header (blog, about, contact etc.)
-   */
   transparent?: boolean;
 }
 
@@ -32,18 +27,16 @@ interface DropdownMenuConfig {
   items: DropdownItem[];
 }
 
-const { transparent = false } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = currentPath === '/';
 
-const brandName = navbarData?.brandName || 'DhakaFlights';
+const brandName = navbarData?.brandName || 'DubaiFares';
 const brandTld = navbarData?.brandTld ?? '.com';
-// "DhakaFlights" -> "Dhaka" (bold) + "Flights" (light). Falls back to the plain name.
 const brandMatch = brandName.match(/^(.+?)([A-Z][a-z]+)$/);
 const brandFirst = brandMatch ? brandMatch[1] : brandName;
 const brandSecond = brandMatch ? brandMatch[2] : '';
-const currencyCode = navbarData?.currencyCode || 'BDT';
-const showCurrencyBadge = navbarData?.showCurrencyBadge ?? true;
+const currencyCode = navbarData?.currencyCode || 'AED';
+const showCurrencyBadge = navbarData?.showCurrencyBadge ?? false;
 const alertButtonText = navbarData?.alertButtonText || 'Price Alerts';
 const showAlertButton = navbarData?.showAlertButton ?? true;
 
@@ -54,7 +47,6 @@ const mainLinks: NavLinkItem[] = (navbarData?.mainLinks ?? [])
     href: withTrailingSlash(item.href),
   }));
 
-// Auto-generate Routes dropdown strictly from published .md files in src/content/routes/
 let publishedRoutes: any[] = [];
 try {
   publishedRoutes = await getCollection('routes', ({ data }) => data.published !== false);
@@ -63,19 +55,19 @@ try {
 }
 
 const autoRouteItems: DropdownItem[] = [
-  { label: 'All Routes to Bangladesh', href: '/flights/' },
+  { label: 'All Routes to Dubai', href: '/flights/' },
   ...[...publishedRoutes]
     .sort((a, b) => {
-      const aDac = String(a.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-      const bDac = String(b.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-      if (aDac !== bDac) return aDac - bDac;
+      const aDxb = String(a.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+      const bDxb = String(b.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+      if (aDxb !== bDxb) return aDxb - bDxb;
       return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
     })
     .slice(0, 8)
     .map((entry) => {
       const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
       const originCity = entry.data.originCity || entry.data.originCode;
-      const destCity = entry.data.destCity || entry.data.destCode || 'Dhaka';
+      const destCity = entry.data.destCity || entry.data.destCode || 'Dubai';
       const originCode = String(entry.data.originCode || '').toUpperCase();
       return {
         label: originCode
@@ -96,9 +88,9 @@ const dropdownMenus: DropdownMenuConfig[] = [
   },
   {
     id: 'others',
-    label: navbarData?.othersMenu?.label || 'Others',
+    label: navbarData?.othersMenu?.label || 'Tools',
     enabled: navbarData?.othersMenu?.enabled !== false,
-    widthClass: 'w-44',
+    widthClass: 'w-48',
     items: (navbarData?.othersMenu?.items ?? []).map((sub) => ({
       ...sub,
       href: withTrailingSlash(sub.href),
@@ -128,45 +120,31 @@ const isDropdownActive = (items: DropdownItem[]) =>
 
 <header
   id="mainSiteHeader"
-  data-overlay={transparent ? 'true' : 'false'}
-  data-at-top="true"
-  class={`${transparent ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 border-b border-dhaka-border text-dhaka-night transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out will-change-transform ${
-    transparent ? 'bg-white/95 backdrop-blur-md' : 'bg-white'
-  }`}
+  class="sticky top-0 z-50 bg-dubai-navy text-white border-b border-white/10 shadow-[0_2px_14px_rgba(5,17,41,0.18)] transition-transform duration-300 ease-out will-change-transform"
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="h-16 flex items-center justify-between gap-4">
+    <div class="h-16 flex items-center justify-between gap-6">
 
-      <!-- Left: Emirates-Style Slim Vertical Bangladesh Flag Crest -->
+      <!-- Left: Minimal Logo + Brand -->
       <a
         href="/"
         aria-label={`${brandName}${brandTld} home`}
-        class="relative z-50 self-start h-16 inline-flex items-start shrink-0 group focus-visible:outline-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
+        class="inline-flex items-center gap-2.5 shrink-0 group focus-visible:outline-none"
       >
-        <span class="crest-tab w-[82px] h-[108px] sm:w-[92px] sm:h-[122px] pb-5 sm:pb-6 px-1.5 bg-[#006A4E] group-hover:bg-[#005740] flex flex-col items-center justify-end shrink-0 transition-colors">
-          <!-- Clean Flat Red Sun + Crisp White Plane -->
-          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E12D39] flex items-center justify-center mb-1.5">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white rotate-45"
-              aria-hidden="true"
-            >
-              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
-            </svg>
-          </span>
-
-          <!-- Sleek Single-Line Wordmark -->
-          <span class="block font-sans text-[11px] sm:text-[11.5px] tracking-tight text-white leading-none whitespace-nowrap">
-            <span class="font-bold">{brandFirst}</span>{brandSecond && <span class="font-normal opacity-80">{brandSecond}</span>}
-          </span>
+        <img
+          src="/images/dubaifares-full.svg"
+          alt=""
+          width="36"
+          height="36"
+          class="w-9 h-9 rounded-full object-cover ring-1 ring-camel-gold/50 group-hover:scale-105 transition-transform shrink-0"
+        />
+        <span class="font-display text-lg sm:text-[19px] tracking-tight leading-none text-white">
+          <span class="font-extrabold">{brandFirst}</span>{brandSecond && <span class="font-semibold text-camel-gold">{brandSecond}</span>}
         </span>
       </a>
 
-      <!-- Center: Dynamic Single-Row Navigation -->
-      <nav aria-label="Main Navigation" class="hidden lg:flex items-center lg:gap-4 xl:gap-6 text-[13px] xl:text-[14px] font-medium text-slate-600">
+      <!-- Center: Minimal Single-Row Navigation -->
+      <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-white/85">
         {mainLinks.map((item) => {
           const active = isLinkActive(item.href);
           return (
@@ -174,7 +152,9 @@ const isDropdownActive = (items: DropdownItem[]) =>
               href={item.href}
               aria-current={active && !item.href.startsWith('/#') ? 'page' : undefined}
               class={`py-2 transition whitespace-nowrap ${
-                active ? 'text-dhaka-green font-semibold' : 'hover:text-dhaka-green'
+                active
+                  ? 'text-white font-semibold underline decoration-camel-gold decoration-2 underline-offset-8'
+                  : 'hover:text-white'
               }`}
             >
               {item.label}
@@ -194,11 +174,13 @@ const isDropdownActive = (items: DropdownItem[]) =>
                 aria-haspopup="true"
                 aria-controls={listId}
                 class={`inline-flex items-center gap-1 py-2 transition cursor-pointer whitespace-nowrap ${
-                  active ? 'text-dhaka-green font-semibold' : 'hover:text-dhaka-green'
+                  active
+                    ? 'text-white font-semibold underline decoration-camel-gold decoration-2 underline-offset-8'
+                    : 'hover:text-white'
                 }`}
               >
                 <span>{menu.label}</span>
-                <svg width="12" height="12" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <svg width="12" height="12" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                 </svg>
               </button>
@@ -208,11 +190,11 @@ const isDropdownActive = (items: DropdownItem[]) =>
                 data-nav-dropdown-menu
                 class={`hidden absolute left-0 top-full pt-2 ${menu.widthClass} z-50`}
               >
-                <div class="bg-white text-slate-700 border border-dhaka-border rounded-xl shadow-xl p-1.5 text-xs font-medium space-y-0.5">
+                <div class="bg-white text-slate-700 border border-dubai-border rounded-2xl shadow-[0_16px_40px_rgba(5,17,41,0.18)] p-1.5 text-xs font-medium space-y-0.5">
                   {menu.items.map((sub) => (
                     <a
                       href={sub.href}
-                      class="block px-3.5 py-2.5 rounded-lg hover:bg-dhaka-green-soft hover:text-dhaka-green transition"
+                      class="block px-3.5 py-2.5 rounded-xl hover:bg-dubai-navy-soft hover:text-dubai-navy transition"
                     >
                       {sub.label}
                     </a>
@@ -224,13 +206,11 @@ const isDropdownActive = (items: DropdownItem[]) =>
         })}
       </nav>
 
-      <!-- Right: Currency Pill + Price Alerts CTA + Mobile Toggle -->
-      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <!-- Right: Minimal Price Alert Pill + Mobile Menu -->
+      <div class="flex items-center gap-2.5 shrink-0">
         {showCurrencyBadge && (
-          <div class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-dhaka-night bg-dhaka-green-soft/70 border border-dhaka-border px-3 py-1.5 rounded-full">
-            <span class="w-4 h-4 rounded-full bg-[#006a4e] flex items-center justify-center shrink-0" aria-hidden="true">
-              <span class="w-2 h-2 rounded-full bg-[#f42a41]"></span>
-            </span>
+          <div class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-white/90 bg-white/10 border border-white/15 px-3 py-1.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-camel-gold shrink-0" aria-hidden="true"></span>
             <span>{currencyCode}</span>
           </div>
         )}
@@ -240,9 +220,9 @@ const isDropdownActive = (items: DropdownItem[]) =>
             type="button"
             id="navPriceAlertBtn"
             data-open-alert
-            class="inline-flex items-center gap-1.5 bg-dhaka-green hover:bg-dhaka-green-dark text-white px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer active:scale-95"
+            class="inline-flex items-center gap-1.5 bg-camel-gold hover:bg-[#E58E00] text-dubai-night px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold shadow-xs transition cursor-pointer active:scale-95"
           >
-            <svg width="15" height="15" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="14" height="14" class="w-3.5 h-3.5 text-dubai-night" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
             </svg>
             <span>{alertButtonText}</span>
@@ -255,9 +235,9 @@ const isDropdownActive = (items: DropdownItem[]) =>
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobileMenuDrawer"
-          class="lg:hidden w-9 h-9 rounded-lg border border-dhaka-border text-dhaka-night flex items-center justify-center hover:bg-dhaka-green-soft transition cursor-pointer"
+          class="lg:hidden w-9 h-9 rounded-full border border-white/25 bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition cursor-pointer"
         >
-          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
         </button>
@@ -266,93 +246,43 @@ const isDropdownActive = (items: DropdownItem[]) =>
     </div>
   </div>
 
-  <!-- Mobile Drawer (Starts cleanly below the hanging crest) -->
+  <!-- Minimal Mobile Drawer -->
   <div
     id="mobileMenuDrawer"
-    class="hidden lg:hidden absolute inset-x-4 sm:inset-x-6 top-full mt-14 sm:mt-[70px] z-40 bg-white text-dhaka-night border border-dhaka-border rounded-2xl shadow-xl p-3 space-y-1 text-sm font-medium max-h-[calc(100vh-9.5rem)] overflow-y-auto"
+    class="hidden lg:hidden absolute inset-x-4 sm:inset-x-6 top-full mt-2 z-40 bg-white text-dubai-night border border-dubai-border rounded-2xl shadow-xl p-3 space-y-1 text-sm font-medium max-h-[calc(100vh-5.5rem)] overflow-y-auto"
   >
     {mainLinks.map((item) => (
-      <a href={item.href} class="block px-3.5 py-2.5 rounded-xl hover:bg-dhaka-green-soft hover:text-dhaka-green transition">
+      <a href={item.href} class="block px-3.5 py-2.5 rounded-xl hover:bg-dubai-navy-soft hover:text-dubai-navy transition">
         {item.label}
       </a>
     ))}
 
     {dropdownMenus.map((menu) => (
       <details class="group pt-1 border-t border-slate-100 first:border-t-0">
-        <summary class="list-none flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer select-none font-semibold">
+        <summary class="list-none flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-dubai-navy-soft hover:text-dubai-navy cursor-pointer select-none font-semibold">
           <span>{menu.label}</span>
           <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
         </summary>
         <div class="pl-3 pr-1 pb-1 space-y-0.5">
           {menu.items.map((sub) => (
-            <a href={sub.href} class="block px-3.5 py-2 rounded-lg text-xs text-slate-600 hover:bg-dhaka-green-soft hover:text-dhaka-green transition">
+            <a href={sub.href} class="block px-3.5 py-2 rounded-lg text-xs text-slate-600 hover:bg-dubai-navy-soft hover:text-dubai-navy transition">
               {sub.label}
             </a>
           ))}
         </div>
       </details>
     ))}
+
+    <div class="pt-2 mt-1 border-t border-slate-100 grid grid-cols-2 gap-1 text-xs text-slate-500">
+      <a href="/about/" class="px-3.5 py-2 rounded-lg hover:bg-dubai-mist hover:text-dubai-navy transition">About Us</a>
+      <a href="/contact/" class="px-3.5 py-2 rounded-lg hover:bg-dubai-mist hover:text-dubai-navy transition">Contact Us</a>
+    </div>
   </div>
 </header>
 
 <style>
   #mobileMenuDrawer details > summary::-webkit-details-marker {
     display: none;
-  }
-
-  /* Logo crest: Mughal-style pennant notch + faint Jamdani diamond lattice */
-  .crest-tab {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
-    background-image:
-      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 9px),
-      repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 9px);
-  }
-
-  /* ---------- Overlay mode: page top = transparent, white text ---------- */
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] {
-    background-image: linear-gradient(to bottom, rgb(10 34 57 / 0.55), transparent);
-    background-color: transparent;
-    /* Paint the gradient across the border box too. Without this it repeats into the
-       1px bottom border and shows up as a dark line. */
-    background-origin: border-box;
-    background-repeat: no-repeat;
-    border-color: transparent;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-
-  /* Only direct nav items, so the white dropdown panels keep their dark text */
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > a,
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > [data-nav-dropdown] > button {
-    color: rgb(255 255 255 / 0.92);
-    text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  }
-
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > a:hover,
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > [data-nav-dropdown] > button:hover {
-    color: #fff;
-  }
-
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > [data-nav-dropdown] > button svg {
-    color: rgb(255 255 255 / 0.75);
-  }
-
-  /* Active link is white at the top, so mark it with an underline instead of green */
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] nav > a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 8px;
-  }
-
-  #mainSiteHeader[data-overlay='true'][data-at-top='true'] #mobileMenuToggleBtn {
-    color: #fff;
-    border-color: rgb(255 255 255 / 0.45);
-    background: rgb(10 34 57 / 0.25);
-  }
-
-  /* ---------- After scrolling: solid white with a soft shadow ---------- */
-  #mainSiteHeader[data-overlay='true'][data-at-top='false'] {
-    box-shadow: 0 4px 18px rgb(10 34 57 / 0.08);
   }
 </style>
 
@@ -461,21 +391,17 @@ const isDropdownActive = (items: DropdownItem[]) =>
 
         const updateHeader = () => {
           const currentScrollY = window.scrollY;
-
-          // Transparent only while the page is at the very top
-          header.dataset.atTop = String(currentScrollY <= 20);
-
           const isDrawerOpen = drawer && !drawer.classList.contains('hidden');
           const isAnyDropdownOpen = dropdowns.some(
             (wrap) => !wrap.querySelector('[data-nav-dropdown-menu]')?.classList.contains('hidden')
           );
 
           if (currentScrollY <= 60 || isDrawerOpen || isAnyDropdownOpen) {
-            header.classList.remove('-translate-y-[calc(100%+4.5rem)]');
+            header.classList.remove('-translate-y-full');
           } else if (currentScrollY > lastScrollY + 6) {
-            header.classList.add('-translate-y-[calc(100%+4.5rem)]');
+            header.classList.add('-translate-y-full');
           } else if (currentScrollY < lastScrollY - 6) {
-            header.classList.remove('-translate-y-[calc(100%+4.5rem)]');
+            header.classList.remove('-translate-y-full');
           }
 
           lastScrollY = currentScrollY;
@@ -492,9 +418,6 @@ const isDropdownActive = (items: DropdownItem[]) =>
           },
           { passive: true }
         );
-
-        // Set the correct state on load (e.g. when the browser restores scroll position)
-        updateHeader();
       }
     };
 
