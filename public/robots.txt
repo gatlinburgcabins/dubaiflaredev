@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://dubaifares.com/sitemap.xml
+Disallow: /
