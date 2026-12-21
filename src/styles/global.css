@@ -1,108 +1,118 @@
 @import "tailwindcss";
 
-/* 👇 নোটপ্যাড থেকে Inter এবং Poppins-এর সব @font-face { ... } কোড এখানে পেস্ট করুন 👇 */
 /* inter-regular - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
-  src: url('/fonts/inter-v21-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/inter-v21-latin-regular.woff2') format('woff2');
 }
 /* inter-500 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
-  src: url('/fonts/inter-v21-latin-500.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/inter-v21-latin-500.woff2') format('woff2');
 }
 /* inter-600 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
-  src: url('/fonts/inter-v21-latin-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/inter-v21-latin-600.woff2') format('woff2');
 }
 /* inter-700 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 700;
-  src: url('/fonts/inter-v21-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/inter-v21-latin-700.woff2') format('woff2');
 }
 /* inter-800 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 800;
-  src: url('/fonts/inter-v21-latin-800.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/inter-v21-latin-800.woff2') format('woff2');
 }
 
 /* poppins-600 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 600;
-  src: url('/fonts/poppins-v24-latin-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/poppins-v24-latin-600.woff2') format('woff2');
 }
 /* poppins-700 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 700;
-  src: url('/fonts/poppins-v24-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/poppins-v24-latin-700.woff2') format('woff2');
 }
 /* poppins-800 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 800;
-  src: url('/fonts/poppins-v24-latin-800.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/poppins-v24-latin-800.woff2') format('woff2');
 }
 /* poppins-900 - latin */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-display: swap;
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 900;
-  src: url('/fonts/poppins-v24-latin-900.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url('/fonts/poppins-v24-latin-900.woff2') format('woff2');
 }
-
-
-/* 👆 @font-face কোড পেস্ট করার শেষ 👆 */
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
-  /* Primary Brand: Dhaka Emerald Green */
-  --color-dhaka-green: #006A4E;
-  --color-dhaka-green-dark: #00523C;
-  --color-dhaka-green-soft: #E8F4F0;
+  /* DubaiFares Primary Brand: Deep Logo Navy */
+  --color-dubai-navy: #0A2458;
+  --color-dubai-navy-dark: #071A40;
+  --color-dubai-navy-soft: #EDF2FA;
 
-  /* Primary CTA: Lalbagh Terracotta / Krishnochura */
-  --color-lalbagh: #C9381E;
-  --color-lalbagh-dark: #AC2E17;
-  --color-lalbagh-soft: #FDF0ED;
+  /* DubaiFares Primary CTA: Rich Desert Amber-Orange */
+  --color-dubai-amber: #C95B0C;
+  --color-dubai-amber-dark: #A84907;
+  --color-dubai-amber-soft: #FFF4EB;
 
-  /* Secondary Highlight: Rickshaw Gold */
-  --color-rickshaw-gold: #F5A623;
-  --color-rickshaw-gold-dark: #D98E14;
+  /* DubaiFares Secondary Highlight: Logo Camel Gold */
+  --color-camel-gold: #FF9E00;
+  --color-camel-gold-dark: #D98200;
 
-  /* Deep Dark: Dhaka Night Sky & Footer */
-  --color-dhaka-night: #0A2239;
-  --color-dhaka-footer: #061727;
+  /* Deep Dark: Night Sky & Footer */
+  --color-dubai-night: #081B3E;
+  --color-dubai-footer: #051129;
 
   /* Surfaces & Borders */
-  --color-dhaka-mist: #F5F8F6;
-  --color-dhaka-border: #DCE5E1;
+  --color-dubai-mist: #F5F7FB;
+  --color-dubai-border: #DCE3EE;
+
+  /* Temporary Aliases (সব সেকশন পরিবর্তন শেষে এগুলো মুছে ফেলা হবে) */
+  --color-dhaka-green: #0A2458;
+  --color-dhaka-green-dark: #071A40;
+  --color-dhaka-green-soft: #EDF2FA;
+  --color-lalbagh: #C95B0C;
+  --color-lalbagh-dark: #A84907;
+  --color-lalbagh-soft: #FFF4EB;
+  --color-rickshaw-gold: #FF9E00;
+  --color-rickshaw-gold-dark: #D98200;
+  --color-dhaka-night: #081B3E;
+  --color-dhaka-footer: #051129;
+  --color-dhaka-mist: #F5F7FB;
+  --color-dhaka-border: #DCE3EE;
 }
 
 @layer base {
@@ -119,9 +129,9 @@
 @layer components {
   .sky-hero {
     background:
-      radial-gradient(ellipse 75% 55% at 85% 25%, rgba(245, 166, 35, 0.24) 0%, rgba(245, 166, 35, 0) 65%),
-      radial-gradient(ellipse 70% 50% at 15% 85%, rgba(0, 106, 78, 0.35) 0%, rgba(0, 106, 78, 0) 65%),
-      linear-gradient(125deg, #061727 0%, #0A2239 48%, #0C473C 100%);
+      radial-gradient(ellipse 75% 55% at 85% 25%, rgba(255, 158, 0, 0.22) 0%, rgba(255, 158, 0, 0) 65%),
+      radial-gradient(ellipse 70% 50% at 15% 85%, rgba(16, 56, 130, 0.42) 0%, rgba(16, 56, 130, 0) 65%),
+      linear-gradient(125deg, #051129 0%, #0A2458 52%, #113578 100%);
   }
 
   .autocomplete-list {
