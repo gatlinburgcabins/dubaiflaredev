@@ -1,4 +1,4 @@
-// functions/api/geo.ts — Global Nearest Airport Detection (Cloudflare Geo + Travelpayouts)
+// functions/api/geo.ts — Global Nearest Airport Detection for DubaiFares.com
 interface CfRequest extends Request {
   cf?: {
     country?: string;
@@ -18,7 +18,7 @@ interface AirportInfo {
 
 interface GeoResponse {
   ok: boolean;
-  isBangladesh: boolean;
+  isUae: boolean;
   country: string;
   airport: AirportInfo | null;
 }
@@ -43,11 +43,11 @@ const isPublicIpv4 = (ip: string): boolean => {
   if (octets.some((o) => o < 0 || o > 255)) return false;
   const [a, b] = octets;
   if (a === 0 || a === 10 || a === 127) return false;
-  if (a === 100 && b >= 64 && b <= 127) return false; // CGNAT
-  if (a === 169 && b === 254) return false; // Link-local
-  if (a === 172 && b >= 16 && b <= 31) return false; // 172.16.0.0/12
-  if (a === 192 && b === 168) return false; // 192.168.0.0/16
-  if (a >= 224) return false; // Multicast / reserved
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 168) return false;
+  if (a >= 224) return false;
   return true;
 };
 
@@ -62,8 +62,8 @@ const isPublicIpAddress = (rawIp: string): boolean => {
   if (ip.includes('.')) return isPublicIpv4(ip);
 
   if (ip === '::' || ip === '::1') return false;
-  if (/^f[cd][0-9a-f]{2}:/.test(ip)) return false; // fc00::/7 (ULA)
-  if (/^fe[89ab][0-9a-f]:/.test(ip)) return false; // fe80::/10 (Link-local)
+  if (/^f[cd][0-9a-f]{2}:/.test(ip)) return false;
+  if (/^fe[89ab][0-9a-f]:/.test(ip)) return false;
   return ip.includes(':');
 };
 
@@ -101,7 +101,6 @@ const resolvePrimaryAirport = async (
   const cc = countryCode.toUpperCase();
   const pref = preferredCityOrIata.toUpperCase();
 
-  // Prefer matching exact IATA or city_code within the detected country
   const match =
     list.find(
       (item) =>
@@ -144,17 +143,17 @@ export const onRequestGet = async (context: { request: CfRequest }) => {
       },
     });
 
-  // 1. Visitors inside Bangladesh -> instant DAC origin
-  if (cfCountry === 'BD') {
+  // 1. Visitors inside UAE -> instant DXB origin
+  if (cfCountry === 'AE') {
     return sendJson({
       ok: true,
-      isBangladesh: true,
-      country: 'BD',
+      isUae: true,
+      country: 'AE',
       airport: {
-        code: 'DAC',
-        city: 'Dhaka',
-        country: 'Bangladesh',
-        name: 'Hazrat Shahjalal Intl',
+        code: 'DXB',
+        city: 'Dubai',
+        country: 'UAE',
+        name: 'Dubai International Airport',
       },
     });
   }
@@ -165,7 +164,7 @@ export const onRequestGet = async (context: { request: CfRequest }) => {
   let detectedCountry = cfCountry;
   let resolvedAirport: AirportInfo | null = null;
 
-  // 2. Travelpayouts IP Geolocation (returns nearest city/airport within 1,000 km for any country)
+  // 2. Travelpayouts IP Geolocation
   if (isPublicIpAddress(clientIp)) {
     const whereami = await fetchJsonWithTimeout<{
       iata?: string;
@@ -184,16 +183,16 @@ export const onRequestGet = async (context: { request: CfRequest }) => {
         ? rawWCountry
         : '';
 
-    if (wCountry === 'BD' && (!cfCountry || cfCountry === 'BD')) {
+    if (wCountry === 'AE' && (!cfCountry || cfCountry === 'AE')) {
       return sendJson({
         ok: true,
-        isBangladesh: true,
-        country: 'BD',
+        isUae: true,
+        country: 'AE',
         airport: {
-          code: 'DAC',
-          city: 'Dhaka',
-          country: 'Bangladesh',
-          name: 'Hazrat Shahjalal Intl',
+          code: 'DXB',
+          city: 'Dubai',
+          country: 'UAE',
+          name: 'Dubai International Airport',
         },
       });
     }
@@ -208,7 +207,6 @@ export const onRequestGet = async (context: { request: CfRequest }) => {
       const countryName = String(whereami.country_name || '').trim();
       if (!detectedCountry && wCountry) detectedCountry = wCountry;
 
-      // Convert city codes (e.g. LON -> LHR, NYC -> JFK) or fetch real airport full name
       resolvedAirport = await resolvePrimaryAirport(
         cityName,
         detectedCountry,
@@ -263,7 +261,7 @@ export const onRequestGet = async (context: { request: CfRequest }) => {
 
   return sendJson({
     ok: Boolean(resolvedAirport),
-    isBangladesh: false,
+    isUae: false,
     country: detectedCountry || 'INTL',
     airport: resolvedAirport,
   });
