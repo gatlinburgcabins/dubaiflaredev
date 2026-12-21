@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://dhakaflights.com',
+  site: 'https://dubaifares.com',
   trailingSlash: 'always',
   build: {
     format: 'directory',
