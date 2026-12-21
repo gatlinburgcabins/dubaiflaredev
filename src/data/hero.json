@@ -1,18 +1,18 @@
 {
-  "headline": "Flights to Dhaka, Bangladesh",
-  "subheadline": "Compare Cheap Flights to Dhaka (DAC) from the UK, USA, Canada, Italy, Europe, Singapore & Australia",
-  "backgroundImage": "/images/Dhaka-Flights.webp",
-  "searchHostUrl": "https://search.dhakaflights.com",
+  "headline": "Fly smart to Dubai",
+  "subheadline": "Compare non-stop & 1-stop fares to Dubai (DXB) from the UK, USA, India, Europe & worldwide",
+  "backgroundImage": "/hero-bg.jpg",
+  "searchHostUrl": "https://search.dubaifares.com",
   "defaultTripType": "round",
-  "defaultOriginCode": "DAC",
+  "defaultOriginCode": "DXB",
   "enableGeoAutoDetect": true,
   "defaultDepartDays": 7,
   "defaultReturnDays": 14,
   "maxAdvanceDays": 330,
   "showQuickTripButtons": true,
   "labels": {
-    "oneWay": "One Way",
-    "roundTrip": "Round Trip",
+    "oneWay": "One-way",
+    "roundTrip": "Return",
     "fromLabel": "From",
     "fromPlaceholder": "City or airport",
     "toLabel": "To",
@@ -20,7 +20,7 @@
     "toSubPlaceholder": "City or airport",
     "departLabel": "Departure",
     "returnLabel": "Return",
-    "travellerLabel": "Traveller, Class",
-    "searchButtonText": "Search Flights"
+    "travellerLabel": "Passengers, Class",
+    "searchButtonText": "SEARCH"
   }
 }
