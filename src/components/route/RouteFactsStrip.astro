@@ -1,0 +1,56 @@
+---
+// src/components/route/RouteFactsStrip.astro
+interface Props {
+  distance: string;
+  duration: string;
+  direct: boolean;
+  timeDiff: string;
+  initialFareLabel: string;
+  initialFareValue: string;
+  highlightFare: boolean;
+}
+
+const {
+  distance,
+  duration,
+  direct,
+  timeDiff,
+  initialFareLabel,
+  initialFareValue,
+  highlightFare,
+} = Astro.props;
+---
+
+<section aria-label="Route overview and flight facts" class="bg-dhaka-mist pb-10 pt-2 relative z-10 text-left">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white border border-dhaka-border rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-dhaka-border shadow-2xs overflow-hidden">
+      <div class="px-5 py-3.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Air Distance</span>
+        <span class="text-sm font-extrabold text-dhaka-night mt-0.5 block leading-snug">{distance}</span>
+      </div>
+      <div class="px-5 py-3.5 border-l border-dhaka-border lg:border-l-0">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Typical Flight Time</span>
+        <span class="text-sm font-extrabold text-dhaka-green mt-0.5 block leading-snug">
+          {duration} {direct ? '· Direct' : '· 1-stop'}
+        </span>
+      </div>
+      <div class="px-5 py-3.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Time Difference</span>
+        <span class="text-sm font-extrabold text-dhaka-night mt-0.5 block leading-snug">{timeDiff}</span>
+      </div>
+      <div class="px-5 py-3.5 border-l border-dhaka-border lg:border-l-0">
+        <span id="routeFareLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          {initialFareLabel}
+        </span>
+        <span
+          id="routeFareValue"
+          class={`text-sm font-extrabold mt-0.5 block leading-snug ${
+            highlightFare ? 'text-lalbagh' : 'text-dhaka-night'
+          }`}
+        >
+          {initialFareValue}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

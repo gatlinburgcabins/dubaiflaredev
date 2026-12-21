@@ -1,0 +1,115 @@
+name: hero
+label: 2a. Hero & Search Banner
+type: file
+path: src/data/hero.json
+fields:
+  - name: headline
+    label: Main Headline (H1)
+    type: string
+    required: true
+    default: Where to Fly?
+  - name: subheadline
+    label: Subheadline
+    type: text
+    required: true
+    default: Find Cheap Flights, Airline Tickets & Live Schedules from Bangladesh
+  - name: backgroundImage
+    label: Hero Background Image
+    type: image
+    description: Upload a banner image via Media (/images/...) or keep /hero-bg.jpg
+  - name: searchHostUrl
+    label: White-Label Search URL
+    type: string
+    required: true
+    default: https://search.dhakaflights.com
+  - name: defaultTripType
+    label: Default Trip Type
+    type: select
+    default: round
+    options:
+      values:
+        - value: round
+          label: Round Trip
+        - value: oneway
+          label: One Way
+  - name: defaultOriginCode
+    label: Default Home Airport Code
+    type: string
+    default: DAC
+  - name: enableGeoAutoDetect
+    label: Auto-Detect Visitor Country (Geo Routing)
+    type: boolean
+    default: true
+  - name: defaultDepartDays
+    label: Default Departure (Days from Today)
+    type: number
+    default: 7
+    options:
+      min: 0
+      max: 180
+  - name: defaultReturnDays
+    label: Default Return (Days from Today)
+    type: number
+    default: 14
+    options:
+      min: 1
+      max: 330
+  - name: maxAdvanceDays
+    label: Max Advance Booking Days
+    type: number
+    default: 330
+    options:
+      min: 30
+      max: 360
+  - name: showQuickTripButtons
+    label: Show 3 Days / 1 Week / 2 Weeks Quick Buttons
+    type: boolean
+    default: true
+  - name: labels
+    label: Search Form Labels & Placeholders
+    type: object
+    fields:
+      - name: oneWay
+        label: One Way Label
+        type: string
+        default: One Way
+      - name: roundTrip
+        label: Round Trip Label
+        type: string
+        default: Round Trip
+      - name: fromLabel
+        label: From Label
+        type: string
+        default: From
+      - name: fromPlaceholder
+        label: From Placeholder
+        type: string
+        default: City or airport
+      - name: toLabel
+        label: To Label
+        type: string
+        default: To
+      - name: toPlaceholder
+        label: To Placeholder
+        type: string
+        default: Select destination
+      - name: toSubPlaceholder
+        label: To Helper Text
+        type: string
+        default: City or airport
+      - name: departLabel
+        label: Departure Label
+        type: string
+        default: Departure
+      - name: returnLabel
+        label: Return Label
+        type: string
+        default: Return
+      - name: travellerLabel
+        label: Traveller & Class Label
+        type: string
+        default: Traveller, Class
+      - name: searchButtonText
+        label: Mobile Search Button Text
+        type: string
+        default: Search Flights

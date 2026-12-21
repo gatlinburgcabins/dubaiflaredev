@@ -1,0 +1,49 @@
+name: Sync .pages.yml from cms/
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cms/**'
+      - '.github/workflows/sync-pages-yml.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-pages-yml
+  cancel-in-progress: false
+
+jobs:
+  build-pages-yml:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build & validate .pages.yml
+        run: |
+          if [ ! -f cms/build-config.mjs ]; then
+            echo "cms/build-config.mjs not found yet, skipping."
+            exit 0
+          fi
+          node cms/build-config.mjs
+          npx --yes js-yaml@4.1.0 .pages.yml > /dev/null
+
+      - name: Commit updated .pages.yml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain .pages.yml)" ]; then
+            git add .pages.yml
+            git commit -m "chore: sync .pages.yml from cms/ [skip ci]"
+            git push
+          else
+            echo "No changes to .pages.yml"
+          fi

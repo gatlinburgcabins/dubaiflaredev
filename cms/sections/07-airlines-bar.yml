@@ -1,0 +1,34 @@
+name: airlines_bar
+label: 6. Trusted Airline Partners Grid
+type: file
+path: src/data/airlinesBar.json
+fields:
+  - name: enabled
+    label: Show This Section on Homepage
+    type: boolean
+    default: true
+  - name: heading
+    label: Section Heading
+    type: string
+    required: true
+    default: Trusted International Airlines Flying to Bangladesh
+  - name: subheading
+    label: Section Subheading
+    type: text
+    default: Compare top global and national carriers connecting USA, UK, Canada, Europe & Singapore with Dhaka (DAC)
+  - name: airlines
+    label: Airline Logos Grid
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name} ({code})"
+    fields:
+      - name: code
+        label: IATA Airline Code (e.g. QR, EK, BG)
+        type: string
+        required: true
+      - name: name
+        label: Airline Name
+        type: string
+        required: true

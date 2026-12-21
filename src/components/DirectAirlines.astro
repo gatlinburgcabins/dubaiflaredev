@@ -1,0 +1,333 @@
+---
+// src/components/DirectAirlines.astro
+import directData from '../data/directAirlines.json';
+import heroData from '../data/hero.json';
+import { getCollection } from 'astro:content';
+import { withTrailingSlash } from '../lib/url';
+
+interface InboundRoute {
+  city: string;
+  origin: string;
+  dest?: string;
+  freq: string;
+  time: string;
+  slug?: string;
+}
+
+interface AirlineItem {
+  code: string;
+  name: string;
+  subtitle?: string;
+  defaultOrigin?: string;
+  defaultOpen?: boolean;
+  ctaText?: string;
+  routes?: InboundRoute[];
+}
+
+interface AirportCardItem {
+  code: string;
+  name: string;
+  meta: string;
+  href?: string;
+}
+
+const sectionEnabled = directData?.enabled ?? true;
+const heading = directData?.heading || 'Popular airlines flying to Dhaka (DAC)';
+const subheading =
+  directData?.subheading ||
+  'Compare non-stop and 1-stop flights to Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore.';
+const topActionText = directData?.topActionText || 'Search Flights to Dhaka →';
+const topActionHref = withTrailingSlash(directData?.topActionHref || '/#search');
+
+const whiteLabelUrl = (
+  heroData?.searchHostUrl ||
+  import.meta.env.PUBLIC_WHITE_LABEL_URL ||
+  'https://search.dhakaflights.com'
+).replace(/\/$/, '');
+
+let publishedRoutes: any[] = [];
+try {
+  publishedRoutes = await getCollection('routes', ({ data }) => data.published !== false);
+} catch {
+  publishedRoutes = [];
+}
+
+const publishedSlugMap = new Map<string, string>();
+const publishedPairMap = new Map<string, string>();
+
+for (const entry of publishedRoutes) {
+  const exactSlug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+  publishedSlugMap.set(exactSlug.toLowerCase(), exactSlug);
+
+  const orig = String(entry.data.originCode || '').trim().toUpperCase();
+  const dest = String(entry.data.destCode || 'DAC').trim().toUpperCase();
+  if (orig && dest && !publishedPairMap.has(`${orig}-${dest}`)) {
+    publishedPairMap.set(`${orig}-${dest}`, exactSlug);
+  }
+}
+
+const airlines: AirlineItem[] = (directData?.airlines ?? []).filter(
+  (a) => Boolean(a?.code) && Boolean(a?.name)
+);
+
+const airportsHeading = directData?.airportsHeading || 'Major arrival airports in Bangladesh';
+const airportsTooltip =
+  directData?.airportsTooltip ||
+  'Primary international and domestic arrival airports in Bangladesh for overseas travelers';
+
+const arrivalAirports: AirportCardItem[] = (directData?.airports ?? []).filter(
+  (ap) => Boolean(ap?.code) && Boolean(ap?.name)
+);
+
+const toSSRDDMM = (offsetDays: number) => {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+  const [, m, day] = iso.split('-');
+  return `${day}${m}`;
+};
+
+const ssrDepDDMM = toSSRDDMM(10);
+const ssrRetDDMM = toSSRDDMM(17);
+
+const buildSearchHref = (origin: string, dest = 'DAC') => {
+  const origCode = (origin || 'LHR').toUpperCase();
+  const destCode = (dest || 'DAC').toUpperCase();
+  const flightSearch = `${origCode}${ssrDepDDMM}${destCode}${ssrRetDDMM}1`;
+  return `${whiteLabelUrl}/?flightSearch=${encodeURIComponent(flightSearch)}`;
+};
+---
+
+{sectionEnabled && (
+  <section
+    id="airlines"
+    data-search-host={whiteLabelUrl}
+    aria-label="Popular airlines flying to Dhaka and major arrival airports in Bangladesh"
+    class="bg-white border-b border-dhaka-border/70 py-14 sm:py-16 relative z-10 text-left"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      
+      <!-- Part 1: Inbound Airlines Accordion Grid -->
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+              {heading}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              {subheading}
+            </p>
+          </div>
+          {topActionText && (
+            <a href={topActionHref} class="text-xs font-extrabold text-dhaka-green hover:underline shrink-0">
+              {topActionText}
+            </a>
+          )}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+          {airlines.map((airline) => {
+            const routes = (airline.routes ?? []).filter((r) => Boolean(r?.city) && Boolean(r?.origin));
+            const fallbackOrigin = (airline.defaultOrigin || routes[0]?.origin || 'LHR').toUpperCase();
+            const ctaHref = buildSearchHref(fallbackOrigin, 'DAC');
+
+            return (
+              <details
+                open={airline.defaultOpen === true}
+                class="group border border-dhaka-border rounded-2xl bg-white hover:border-dhaka-green/50 open:border-dhaka-green/60 open:shadow-[0_10px_28px_rgba(10,34,57,0.06)] transition"
+              >
+                <summary class="list-none flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 cursor-pointer select-none">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-dhaka-mist border border-dhaka-border/60 flex items-center justify-center p-1 shrink-0">
+                      <img
+                        src={`https://images.kiwi.com/airlines/64/${airline.code}.png`}
+                        alt={`${airline.name} logo`}
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain"
+                        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                      />
+                      <span class="hidden w-7 h-7 rounded-md bg-dhaka-green text-white text-[10px] font-black items-center justify-center">
+                        {airline.code}
+                      </span>
+                    </div>
+
+                    <div class="min-w-0">
+                      <div class="text-sm sm:text-[15px] font-extrabold text-dhaka-night truncate group-open:text-dhaka-green transition-colors">
+                        {airline.name}
+                      </div>
+                      <div class="text-xs text-slate-500 truncate">
+                        {airline.subtitle || 'Flights to Dhaka (DAC)'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    aria-hidden="true"
+                    class="w-4 h-4 text-slate-400 group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </summary>
+
+                <div class="border-t border-dhaka-border/80 px-4 sm:px-5 pb-5 pt-2">
+                  <div class="divide-y divide-slate-100">
+                    {routes.map((r) => {
+                      const cleanSlug = (r.slug || '').trim().replace(/^\/+|\/+$/g, '');
+                      const destCode = (r.dest || 'DAC').toUpperCase();
+                      const origCode = r.origin.toUpperCase();
+                      const matchedSlug =
+                        (cleanSlug ? publishedSlugMap.get(cleanSlug.toLowerCase()) : undefined) ||
+                        publishedPairMap.get(`${origCode}-${destCode}`);
+                      const isInternal = Boolean(matchedSlug);
+                      const rowHref = isInternal
+                        ? `/flights/${matchedSlug}/`
+                        : buildSearchHref(origCode, destCode);
+
+                      return (
+                        <a
+                          href={rowHref}
+                          target={isInternal ? undefined : '_blank'}
+                          rel={isInternal ? undefined : 'nofollow noopener noreferrer'}
+                          data-inbound-origin={isInternal ? undefined : origCode}
+                          data-inbound-dest={isInternal ? undefined : destCode}
+                          class="inbound-route-link flex items-center justify-between gap-3 py-3 -mx-2 px-2 rounded-xl hover:bg-dhaka-mist/80 transition group/row"
+                        >
+                          <span class="text-xs sm:text-sm font-bold text-dhaka-night group-hover/row:text-dhaka-green transition-colors min-w-[115px] sm:min-w-[135px]">
+                            {r.city} <span class="text-slate-400 font-semibold">({origCode})</span>
+                          </span>
+                          <span class="text-[11px] sm:text-xs text-slate-500 flex-1 truncate">
+                            {r.freq}
+                          </span>
+                          <span class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-dhaka-night whitespace-nowrap">
+                            <span>{r.time}</span>
+                            <span class="text-slate-400 group-hover/row:text-dhaka-green transition-colors" aria-hidden="true">›</span>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+
+                  <div class="pt-3.5 flex justify-center">
+                    <a
+                      href={ctaHref}
+                      target="_blank"
+                      rel="nofollow noopener noreferrer"
+                      data-inbound-origin={fallbackOrigin}
+                      data-inbound-dest="DAC"
+                      class="inbound-route-link inline-flex items-center justify-center px-5 py-2 rounded-full border border-dhaka-border hover:border-dhaka-green bg-white hover:bg-dhaka-green-soft text-xs font-extrabold text-dhaka-green transition"
+                    >
+                      {airline.ctaText || `Compare ${airline.name} flights to Dhaka`}
+                    </a>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Part 2: Arrival Airports in Bangladesh -->
+      {arrivalAirports.length > 0 && (
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night tracking-tight">
+              {airportsHeading}
+            </h2>
+            <span
+              title={airportsTooltip}
+              aria-label="Airport hub information"
+              class="w-4 h-4 rounded-full border border-slate-300 text-slate-400 text-[10px] font-bold inline-flex items-center justify-center select-none"
+            >
+              i
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {arrivalAirports.map((ap) => {
+              const rawHref = ap.href || '/#search';
+              let safeHref = withTrailingSlash(rawHref);
+              if (rawHref.startsWith('/flights/')) {
+                const targetSlug = rawHref
+                  .replace(/^\/flights\//, '')
+                  .replace(/\/+$/, '')
+                  .toLowerCase();
+                const matched = publishedSlugMap.get(targetSlug);
+                safeHref = matched ? `/flights/${matched}/` : '/flights/';
+              } else if (rawHref === '/flights') {
+                safeHref = '/flights/';
+              }
+
+              return (
+                <a
+                  href={safeHref}
+                  class="flex items-start gap-3.5 p-3.5 -mx-2 rounded-2xl hover:bg-dhaka-mist/80 transition group"
+                >
+                  <span class="w-9 h-9 rounded-full bg-dhaka-green-soft text-dhaka-green flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-dhaka-green group-hover:text-white transition">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 rotate-45" aria-hidden="true">
+                      <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                    </svg>
+                  </span>
+
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green transition-colors leading-snug">
+                      {ap.name}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">
+                      {ap.meta}
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </section>
+)}
+
+<style>
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const initDirectAirlines = () => {
+      const section = document.getElementById('airlines');
+      if (!section || section.dataset.bound) return;
+      section.dataset.bound = 'true';
+
+      const searchHost = section.getAttribute('data-search-host') || 'https://search.dhakaflights.com';
+      const toDDMM = (offsetDays) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+        const [, m, day] = iso.split('-');
+        return `${day}${m}`;
+      };
+      const depDDMM = toDDMM(10);
+      const retDDMM = toDDMM(17);
+
+      section.querySelectorAll('.inbound-route-link[data-inbound-origin]').forEach((link) => {
+        const orig = (link.getAttribute('data-inbound-origin') || '').toUpperCase();
+        const dest = (link.getAttribute('data-inbound-dest') || 'DAC').toUpperCase();
+        if (!orig) return;
+        const flightSearch = `${orig}${depDDMM}${dest}${retDDMM}1`;
+        link.setAttribute('href', `${searchHost}/?flightSearch=${encodeURIComponent(flightSearch)}`);
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initDirectAirlines);
+    document.addEventListener('astro:page-load', initDirectAirlines);
+  })();
+</script>

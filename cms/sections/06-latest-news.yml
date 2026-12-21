@@ -1,0 +1,37 @@
+name: latest_news
+label: 5. Latest News & Guides (Homepage)
+type: file
+path: src/data/latestNews.json
+fields:
+  - name: enabled
+    label: Show This Section on Homepage
+    type: boolean
+    default: true
+  - name: eyebrow
+    label: Eyebrow Label
+    type: string
+    default: Travel News & Guides
+  - name: heading
+    label: Section Heading
+    type: string
+    required: true
+    default: Latest News Update
+  - name: viewAllText
+    label: View All Link Text
+    type: string
+    default: View All Guides →
+  - name: viewAllHref
+    label: View All Link URL
+    type: string
+    default: /blog
+  - name: sourceMode
+    label: Which Blog Articles to Display
+    type: select
+    default: non_safety_blog
+    description: Pulling non-safety posts avoids repeating the 4 Airport Safety Tips shown above
+    options:
+      values:
+        - value: non_safety_blog
+          label: Latest Travel News, Airline Guides & Flight Tips (Recommended)
+        - value: all_blog
+          label: All Newest Blog Posts (Including Safety Tips)

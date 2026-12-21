@@ -1,0 +1,209 @@
+name: routes
+label: Flight Routes & Guides
+path: src/content/routes
+type: collection
+filename:
+  template: "{fields.originCity}-to-{fields.destCity}.md"
+  field: create
+view:
+  fields: [title, originCode, destCode, typicalFare, published]
+  primary: title
+  search: [title, originCity, originCode, destCity]
+fields:
+  - name: title
+    label: Page Title (H1)
+    type: string
+    required: true
+  - name: description
+    label: SEO Meta Description
+    type: text
+    required: true
+  - name: heroImage
+    label: Route Hero Cover Photo (Optional - upload unique city/flight photo)
+    type: image
+  - name: corridorHighlight
+    label: Editor Special Route Note (Optional - shown inside Corridor Playbook)
+    type: text
+  - name: showPlaybook
+    label: Show Corridor Playbook Section?
+    type: boolean
+    default: true
+  - name: playbookEyebrow
+    label: Playbook Eyebrow Label (e.g. UK to Bangladesh Playbook)
+    type: string
+  - name: playbookHeading
+    label: Playbook Section Heading (e.g. Smart Planning for London → Dhaka)
+    type: string
+  - name: playbookSubtitle
+    label: Playbook Subtitle (Short summary below heading)
+    type: text
+  - name: playbookCards
+    label: Playbook Strategy Cards (Section stays hidden if empty)
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{title} ({tag})"
+    fields:
+      - name: tag
+        label: Card Tag (e.g. Airport Strategy, Baggage Rules)
+        type: string
+        required: true
+      - name: title
+        label: Card Title
+        type: string
+        required: true
+      - name: body
+        label: Card Description
+        type: text
+        required: true
+  - name: originCity
+    label: Origin City (e.g. London, New York, Toronto)
+    type: string
+    required: true
+  - name: originCode
+    label: Origin Airport IATA Code (e.g. LHR, JFK, YYZ)
+    type: string
+    required: true
+  - name: originAirport
+    label: Origin Airport Full Name (e.g. London Heathrow Airport)
+    type: string
+  - name: originCountry
+    label: Origin Country (e.g. UK, USA, Canada, Italy)
+    type: string
+  - name: destCity
+    label: Destination City
+    type: string
+    required: true
+    default: Dhaka
+  - name: destCode
+    label: Destination Airport IATA Code
+    type: string
+    required: true
+    default: DAC
+  - name: destAirport
+    label: Destination Airport Full Name
+    type: string
+    default: Hazrat Shahjalal International Airport
+  - name: distance
+    label: Air Distance (e.g. ~8,020 km / 4,980 mi)
+    type: string
+  - name: timeDiff
+    label: Time Difference to Dhaka (e.g. +6h GMT · +5h BST)
+    type: string
+  - name: duration
+    label: Fastest Typical Duration (e.g. 10h 30m – 11h 30m)
+    type: string
+    required: true
+  - name: direct
+    label: Non-stop / Direct Flights Available?
+    type: boolean
+    default: true
+  - name: typicalFare
+    label: Indicative Economy Return Range (Optional, e.g. ~£500–£880 seasonal est.)
+    type: string
+  - name: routeSummary
+    label: Airlines Table Intro Paragraph (Optional - auto-generated if empty)
+    type: text
+  - name: airlineOptions
+    label: Airline Comparison Rows (SEO-Rich Details & Baggage kg)
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name} ({stops})"
+    fields:
+      - name: code
+        label: IATA Airline Code (e.g. BG, QR, EK, TK, SV)
+        type: string
+        required: true
+      - name: name
+        label: Airline Name
+        type: string
+        required: true
+      - name: stops
+        label: Stops / Hub (e.g. Direct or 1-stop via Doha)
+        type: string
+        required: true
+      - name: duration
+        label: Typical Travel Time (e.g. 10h 30m)
+        type: string
+        required: true
+      - name: baggage
+        label: Checked Baggage Allowance (e.g. 2 × 23 kg or 25–35 kg)
+        type: string
+      - name: note
+        label: Helpful Route Note (e.g. Terminal or transit insight)
+        type: string
+      - name: badge
+        label: Highlight Badge (Optional, e.g. Fastest or Popular Hub)
+        type: string
+  - name: airlines
+    label: Airlines Fallback List (Comma separated - used if Airline Comparison Rows is empty)
+    type: string
+    default: Biman Bangladesh Airlines, Qatar Airways, Emirates, Turkish Airlines
+  - name: bestMonths
+    label: Best Booking Window Summary
+    type: string
+    default: Feb–Mar, May, Sep–Nov
+  - name: cheapMonths
+    label: Best Value Months (Green in 12-Month Strip)
+    type: select
+    options:
+      multiple: true
+      values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+  - name: peakMonths
+    label: Peak / Expensive Months (Red in 12-Month Strip)
+    type: select
+    options:
+      multiple: true
+      values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+  - name: tips
+    label: Travel & Booking Tips
+    type: string
+    list: true
+  - name: faqs
+    label: Custom Route FAQs (Optional - auto-generates if empty)
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{q}"
+    fields:
+      - name: q
+        label: Question
+        type: string
+        required: true
+      - name: a
+        label: Answer
+        type: text
+        required: true
+  - name: sources
+    label: Official Sources & References (Section stays hidden if empty)
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{title}"
+    fields:
+      - name: title
+        label: Source Name (e.g. Birmingham Airport (BHX))
+        type: string
+        required: true
+      - name: description
+        label: Short Description (e.g. Official terminal maps & departure guides)
+        type: string
+      - name: domain
+        label: Display Domain (Optional - auto-extracted from URL if empty)
+        type: string
+      - name: url
+        label: Official URL (https://...)
+        type: string
+        required: true
+  - name: published
+    label: Published
+    type: boolean
+    default: true
+  - name: body
+    label: Travel Guide Article Content
+    type: rich-text

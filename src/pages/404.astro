@@ -1,0 +1,85 @@
+---
+// src/pages/404.astro
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+let featuredRoutes: any[] = [];
+try {
+  featuredRoutes = (await getCollection('routes', ({ data }) => data.published !== false)).slice(0, 4);
+} catch {
+  featuredRoutes = [];
+}
+---
+
+<Layout
+  title="Page Not Found (404) | DhakaFlights.com"
+  description="The page you are looking for could not be found. Search flights to Dhaka (DAC) or browse our Bangladesh travel guides."
+  noindex={true}
+>
+  <section class="bg-dhaka-mist/60 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 flex-1">
+    <div class="max-w-3xl mx-auto bg-white border border-dhaka-border rounded-3xl p-8 sm:p-12 shadow-2xs text-center space-y-6">
+      <div class="inline-flex items-center gap-2 bg-lalbagh-soft text-lalbagh border border-lalbagh/20 text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full">
+        <span>404 · Flight Path Not Found</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-dhaka-night tracking-tight">
+        Sorry, this page has landed elsewhere
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+        The link may be outdated or mistyped. You can jump straight back to flight search or explore our Bangladesh route guides and arrival tools below.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          href="/#search"
+          class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl shadow-xs transition"
+        >
+          Search Flights to Dhaka
+        </a>
+        <a
+          href="/flights/"
+          class="bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition"
+        >
+          Browse All Routes
+        </a>
+        <a
+          href="/blog/"
+          class="bg-dhaka-mist hover:bg-dhaka-green-soft text-dhaka-night hover:text-dhaka-green border border-dhaka-border text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition"
+        >
+          Travel Blog
+        </a>
+        <a
+          href="/tools/"
+          class="bg-dhaka-mist hover:bg-dhaka-green-soft text-dhaka-night hover:text-dhaka-green border border-dhaka-border text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition"
+        >
+          Customs &amp; Transit Tools
+        </a>
+      </div>
+
+      {featuredRoutes.length > 0 && (
+        <div class="pt-6 border-t border-slate-100 text-left space-y-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 text-center">
+            Popular Routes to Bangladesh
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {featuredRoutes.map((r) => {
+              const slug = r.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+              return (
+                <a
+                  href={`/flights/${slug}/`}
+                  class="px-4 py-2.5 rounded-xl bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green text-xs sm:text-sm font-bold text-dhaka-night hover:text-dhaka-green flex items-center justify-between transition"
+                >
+                  <span>
+                    {r.data.originCity} ({r.data.originCode}) → {r.data.destCity} ({r.data.destCode})
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>

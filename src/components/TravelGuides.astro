@@ -1,0 +1,191 @@
+---
+// src/components/TravelGuides.astro
+import faqData from '../data/faqGuides.json';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { withTrailingSlash } from '../lib/url';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface RouteGuideItem {
+  label: string;
+  href: string;
+}
+
+const sectionEnabled = faqData?.enabled ?? true;
+const heading =
+  faqData?.heading || 'Frequently asked questions about flying to Dhaka (DAC)';
+const subheading =
+  faqData?.subheading ||
+  'Practical answers on airlines, direct & 1-stop routes, NVR/visa rules, airport arrivals, and booking lower fares to Bangladesh.';
+const showAlertButton = faqData?.showAlertButton ?? true;
+const alertButtonText = faqData?.alertButtonText || 'Set a Free Price Alert';
+
+const faqs: FaqItem[] = (faqData?.faqs ?? []).filter(
+  (item) => Boolean(item?.q?.trim()) && Boolean(item?.a?.trim())
+);
+
+const showRouteGuides = faqData?.showRouteGuides ?? true;
+const routeGuidesLabel = faqData?.routeGuidesLabel || 'Route Guides:';
+
+let publishedRoutes: CollectionEntry<'routes'>[] = [];
+try {
+  publishedRoutes = await getCollection('routes', ({ data }) => data.published !== false);
+} catch {
+  publishedRoutes = [];
+}
+
+const routeGuides: RouteGuideItem[] = [...publishedRoutes]
+  .sort((a, b) => {
+    const aDac = String(a.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
+    const bDac = String(b.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
+    if (aDac !== bDac) return aDac - bDac;
+    return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
+  })
+  .slice(0, 6)
+  .map((entry) => {
+    const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+    const originCity = entry.data.originCity || entry.data.originCode;
+    const destCity = entry.data.destCity || entry.data.destCode || 'Dhaka';
+    const originCode = String(entry.data.originCode || '').toUpperCase();
+    return {
+      label: originCode
+        ? `${originCity} to ${destCity} (${originCode})`
+        : `${originCity} to ${destCity}`,
+      href: `/flights/${slug}/`,
+    };
+  });
+
+const bottomLinkText = faqData?.bottomLinkText || 'Explore Travel Blog →';
+const bottomLinkHref = withTrailingSlash(faqData?.bottomLinkHref || '/blog/');
+
+const faqSchema =
+  faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+    : null;
+
+const safeFaqJsonLd = faqSchema
+  ? JSON.stringify(faqSchema).replace(/</g, '\\u003c')
+  : '';
+---
+
+{sectionEnabled && (
+  <>
+    {safeFaqJsonLd && <script type="application/ld+json" set:html={safeFaqJsonLd} />}
+
+    <section
+      id="guides"
+      aria-label="Frequently asked questions and Dhaka inbound flight guides"
+      class="bg-dhaka-mist border-b border-dhaka-border/70 py-14 sm:py-16 relative z-10 text-left"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+              {heading}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
+              {subheading}
+            </p>
+          </div>
+
+          {showAlertButton && (
+            <button
+              type="button"
+              data-open-alert
+              class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dhaka-green hover:text-dhaka-green-dark transition cursor-pointer shrink-0"
+            >
+              <span>{alertButtonText}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
+
+        <!-- Clean Hairline Accordion List -->
+        {faqs.length > 0 && (
+          <div class="divide-y divide-dhaka-border border-y border-dhaka-border">
+            {faqs.map((faq) => (
+              <details class="group">
+                <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
+                  <h3 class="text-sm sm:text-[15px] font-bold text-dhaka-night group-hover:text-dhaka-green group-open:text-dhaka-green transition-colors leading-snug">
+                    {faq.q}
+                  </h3>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    aria-hidden="true"
+                    class="w-4 h-4 text-slate-400 group-hover:text-dhaka-green group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </summary>
+
+                <div class="pb-5 pr-4 sm:pr-8 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                  {faq.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+
+        <!-- Popular Inbound Route Guides Strip -->
+        {(showRouteGuides && routeGuides.length > 0) || bottomLinkText ? (
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {showRouteGuides && routeGuides.length > 0 ? (
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                  {routeGuidesLabel}
+                </span>
+                {routeGuides.map((route) => (
+                  <a
+                    href={route.href}
+                    class="px-3.5 py-1.5 rounded-full bg-white border border-dhaka-border hover:border-dhaka-green hover:text-dhaka-green text-xs font-semibold text-dhaka-night transition"
+                  >
+                    {route.label}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div></div>
+            )}
+
+            {bottomLinkText && (
+              <a
+                href={bottomLinkHref}
+                class="text-xs font-extrabold text-dhaka-green hover:underline shrink-0"
+              >
+                {bottomLinkText}
+              </a>
+            )}
+          </div>
+        ) : null}
+
+      </div>
+    </section>
+  </>
+)}
+
+<style>
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

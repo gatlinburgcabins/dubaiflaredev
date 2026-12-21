@@ -1,0 +1,28 @@
+{
+  "brandName": "DhakaFlights",
+  "brandTld": ".com",
+  "summary": "Compare flights to Dhaka (DAC), Sylhet (ZYL) & Chattogram (CGP), Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore. Discover airline routes, arrival safety checklists, and set free price drop alerts.",
+  "tagline": "Fly Smart to Bangladesh. Travel Better.",
+  "routesColumnTitle": "Popular Routes to Dhaka",
+  "routeLinks": [
+    { "label": "London → Dhaka (LHR)", "href": "/flights/london-to-dhaka", "enabled": true },
+    { "label": "London → Sylhet (ZYL)", "href": "/flights/london-to-sylhet", "enabled": true },
+    { "label": "New York → Dhaka (JFK)", "href": "/flights/new-york-to-dhaka", "enabled": true },
+    { "label": "Rome → Dhaka (FCO)", "href": "/flights/rome-to-dhaka", "enabled": true },
+    { "label": "All Routes to Bangladesh", "href": "/flights", "enabled": true },
+    { "label": "Toronto → Dhaka (YYZ)", "href": "/flights/toronto-to-dhaka", "enabled": false },
+    { "label": "Singapore → Dhaka (SIN)", "href": "/flights/singapore-to-dhaka", "enabled": false },
+    { "label": "Manchester → Dhaka (MAN)", "href": "/flights/manchester-to-dhaka", "enabled": false }
+  ],
+  "infoColumnTitle": "Explore & Info",
+  "infoLinks": [
+    { "label": "Search Flights", "href": "/#search", "enabled": true },
+    { "label": "Travel Tools & Checkers", "href": "/tools", "enabled": true },
+    { "label": "Travel Blog & Guides", "href": "/blog", "enabled": true },
+    { "label": "DAC Airport Safety", "href": "/blog?category=airport-safety", "enabled": true },
+    { "label": "About DhakaFlights", "href": "/about", "enabled": true },
+    { "label": "Contact Us", "href": "/contact", "enabled": true }
+  ],
+  "affiliateDisclosure": "Disclosure: DhakaFlights.com is an independent flight comparison and travel guide platform. When you click an outbound link to book with an airline or travel partner, we may earn a commission at no additional cost to you.",
+  "copyrightNote": "Serving travelers flying to Bangladesh worldwide."
+}

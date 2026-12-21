@@ -1,0 +1,110 @@
+---
+// src/pages/index.astro
+import Layout from '../layouts/Layout.astro';
+import HeroSearch from '../components/HeroSearch.astro';
+import AirlinesBar from '../components/AirlinesBar.astro';
+import AirportSafetyTips from '../components/AirportSafetyTips.astro';
+import DirectAirlines from '../components/DirectAirlines.astro';
+import DealsGrid from '../components/DealsGrid.astro';
+import TravelGuides from '../components/TravelGuides.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const pageTitle =
+  'DhakaFlights.com — Cheap Flights to Dhaka (DAC), Bangladesh from USA, UK, Canada & Europe';
+const pageDescription =
+  'Compare flights to Dhaka (DAC), Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore. Check non-stop & 1-stop airlines, fare tips, and DAC arrival safety guides.';
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: 'DhakaFlights.com',
+      alternateName: 'Dhaka Flights',
+      url: `${siteOrigin}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}/images/favicon-192x192.png`,
+        width: 192,
+        height: 192,
+      },
+      description:
+        'Independent flight comparison meta-search and Bangladesh travel guide platform helping international travelers fly to Dhaka (DAC), Sylhet (ZYL), and Chattogram (CGP).',
+      founder: {
+        '@type': 'Person',
+        name: 'Mohammed Rakib',
+        jobTitle: 'Founder & Lead Editor',
+        url: `${siteOrigin}/about/`,
+      },
+      email: 'support@dhakaflights.com',
+      knowsAbout: [
+        'Flight Comparison Meta-Search',
+        'Flights to Dhaka (DAC)',
+        'Bangladesh Airport Customs & Transit Rules',
+        'International Airlines to Bangladesh',
+      ],
+      areaServed: [
+        'United Kingdom',
+        'United States',
+        'Canada',
+        'Italy',
+        'Europe',
+        'Singapore',
+        'Australia',
+        'Bangladesh',
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: 'support@dhakaflights.com',
+        contactType: 'customer support',
+        availableLanguage: ['English', 'Bengali'],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      name: 'DhakaFlights.com',
+      alternateName: 'DhakaFlights',
+      url: `${siteOrigin}/`,
+      description: pageDescription,
+      inLanguage: 'en',
+      publisher: {
+        '@id': `${siteOrigin}/#organization`,
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${siteOrigin}/#webpage`,
+      url: `${siteOrigin}/`,
+      name: pageTitle,
+      description: pageDescription,
+      isPartOf: {
+        '@id': `${siteOrigin}/#website`,
+      },
+      about: {
+        '@type': 'Airport',
+        name: 'Hazrat Shahjalal International Airport',
+        iataCode: 'DAC',
+      },
+      primaryImageOfPage: `${siteOrigin}/hero-bg.jpg`,
+    },
+  ],
+};
+
+const safeHomeSchema = JSON.stringify(homeSchema).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  transparentNav={true}
+>
+  <script type="application/ld+json" set:html={safeHomeSchema} slot="head" />
+  <HeroSearch />
+  <AirlinesBar />
+  <AirportSafetyTips />
+  <DirectAirlines />
+  <DealsGrid />
+  <TravelGuides />
+</Layout>

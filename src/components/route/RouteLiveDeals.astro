@@ -1,0 +1,580 @@
+---
+// src/components/route/RouteLiveDeals.astro
+import type { RouteDealsResult, DealCard } from '../../lib/dealsFetcher';
+
+interface Props {
+  apiBase: string;
+  originCode: string;
+  originCity: string;
+  destCode: string;
+  destCity: string;
+  apiCurrency: string;
+  whiteLabelUrl: string;
+  ssrDeals: RouteDealsResult;
+  ssrSearchHref: string;
+  typicalFare: string;
+  bestMonths: string;
+  /**
+   * Optional: override the feeder airline list for a specific route.
+   * - Not passed  -> default global list is used (works for every route page).
+   * - Pass []     -> disables the "feeder airline" rule (the stops >= 2 rule still applies).
+   */
+  feederAirlines?: string[];
+}
+
+const {
+  apiBase,
+  originCode,
+  originCity,
+  destCode,
+  destCity,
+  apiCurrency,
+  whiteLabelUrl,
+  ssrDeals,
+  ssrSearchHref,
+  typicalFare,
+  bestMonths,
+  feederAirlines,
+} = Astro.props;
+
+/* ------------------------------------------------------------------ */
+/* Shared logic (single source of truth: the client script reads the   */
+/* same list through a data attribute, so SSR and client never differ) */
+/* ------------------------------------------------------------------ */
+
+// Budget / regional airlines that only operate feeder legs, not long-haul to Bangladesh.
+const DEFAULT_FEEDER_AIRLINES = [
+  'U2', 'FR', 'W6', 'VY', 'NK', 'F9', 'B6', 'WS', '6E', 'SG', 'AK', 'FD', 'TR',
+];
+
+const feederList: string[] = (feederAirlines ?? DEFAULT_FEEDER_AIRLINES).map((c) =>
+  String(c).trim().toUpperCase()
+);
+const feederSet = new Set(feederList);
+
+const isMultiAirline = (item: DealCard): boolean => {
+  const stops = Number(item.stops ?? 0);
+  const code = String(item.airlineCode ?? '').toUpperCase();
+  return stops >= 2 || (stops >= 1 && feederSet.has(code));
+};
+
+const getAirlineLabel = (item: DealCard): string =>
+  isMultiAirline(item) ? `${item.airlineName} + Partners` : String(item.airlineName ?? '');
+
+const getDurationLabel = (item: DealCard): string => {
+  if (!item.durationText) return '';
+  return Number(item.stops ?? 0) === 0
+    ? `${item.durationText} non-stop`
+    : `${item.durationText} in air`;
+};
+
+// Fixed locale so server and browser always print the same number format.
+const fmtPrice = (n: unknown): string => Number(n).toLocaleString('en-US');
+
+const SECTION_SUBTITLE =
+  'Cached fares found by travelers recently (may include multi-airline connections). Click to verify live seats and layovers.';
+
+/* ------------------------------------------------------------------ */
+
+const initialActiveTab: 'round' | 'oneway' | 'direct' =
+  ssrDeals.tabs.round.length > 0
+    ? 'round'
+    : ssrDeals.tabs.oneway.length > 0
+      ? 'oneway'
+      : ssrDeals.tabs.direct.length > 0
+        ? 'direct'
+        : 'round';
+
+const initialDealsList: DealCard[] = ssrDeals.tabs[initialActiveTab] || [];
+const hasSsrDeals =
+  ssrDeals.tabs.round.length > 0 ||
+  ssrDeals.tabs.oneway.length > 0 ||
+  ssrDeals.tabs.direct.length > 0;
+
+const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
+---
+
+<section
+  id="liveRouteDeals"
+  data-api-base={apiBase}
+  data-origin={originCode}
+  data-dest={destCode}
+  data-currency={apiCurrency}
+  data-search-host={whiteLabelUrl}
+  data-has-ssr={hasSsrDeals ? '1' : '0'}
+  data-initial-tab={initialActiveTab}
+  data-feeder-airlines={feederList.join(',')}
+  data-fallback-fare-label={typicalFare ? 'Typical Return Fare' : 'Best Value Months'}
+  data-fallback-fare-value={typicalFare || bestMonths}
+  data-fallback-fare-highlight={typicalFare ? '1' : '0'}
+  aria-label={`Recent flight deals from ${originCity} to ${destCity}`}
+  class={`${hasSsrDeals ? '' : 'hidden '}bg-white border-y border-dhaka-border/80 py-12 text-left`}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+          Cheapest Recent Flights from {originCity} to {destCity}
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          {SECTION_SUBTITLE}
+        </p>
+      </div>
+
+      <div id="liveDealTabs" class="inline-flex items-center bg-dhaka-mist border border-dhaka-border rounded-xl p-1 gap-1 self-start md:self-auto shrink-0">
+        {(['round', 'oneway', 'direct'] as const).map((tabKey) => {
+          const tabLabels = { round: 'Return', oneway: 'One-way', direct: 'Direct' };
+          const count = ssrDeals.tabs[tabKey]?.length || 0;
+          const isActive = initialActiveTab === tabKey;
+          return (
+            <button
+              type="button"
+              data-deal-tab={tabKey}
+              class={`${count === 0 ? 'hidden ' : ''}${
+                isActive
+                  ? 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-dhaka-green text-white'
+                  : 'px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-dhaka-green'
+              }`}
+            >
+              {tabLabels[tabKey]}{' '}
+              <span data-tab-count={tabKey} class="opacity-85">
+                {count > 0 ? `(${count})` : ''}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+
+    <div
+      id="liveDealsSkeleton"
+      class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+    >
+      {[1, 2, 3].map(() => (
+        <div class="bg-dhaka-mist/50 border border-dhaka-border rounded-2xl p-5 space-y-4 animate-pulse">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-slate-200"></div>
+              <div class="space-y-1.5">
+                <div class="w-28 h-3.5 bg-slate-200 rounded"></div>
+                <div class="w-16 h-2.5 bg-slate-100 rounded"></div>
+              </div>
+            </div>
+            <div class="w-14 h-5 bg-slate-200 rounded-full"></div>
+          </div>
+          <div class="h-4 w-3/4 bg-slate-100 rounded"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <div class="w-16 h-6 bg-slate-200 rounded"></div>
+            <div class="w-24 h-8 bg-slate-200 rounded-xl"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div
+      id="liveDealsGrid"
+      class={initialDealsList.length > 0 ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' : 'hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}
+    >
+      {initialDealsList.map((item) => {
+        const dateStr = item.returnLabel ? `${item.departLabel} – ${item.returnLabel}` : item.departLabel;
+        const priceStr = `${item.symbol}${fmtPrice(item.price)}`;
+        const tripLabel = item.returnLabel ? 'Return' : 'One-way';
+        const multi = isMultiAirline(item);
+        const airlineLabel = getAirlineLabel(item);
+        const durationLabel = getDurationLabel(item);
+        return (
+          <article class="bg-dhaka-mist/40 hover:bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-5 hover:shadow-sm transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-white border border-dhaka-border/60 flex items-center justify-center p-1 shrink-0">
+                  <img
+                    src={`https://images.kiwi.com/airlines/64/${item.airlineCode}.png`}
+                    alt={item.airlineName}
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    class="w-7 h-7 object-contain rounded"
+                    onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                  />
+                  <span class="hidden w-7 h-7 rounded bg-dhaka-green text-white text-[10px] font-black items-center justify-center">
+                    {item.airlineCode}
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold text-dhaka-night truncate" title={airlineLabel}>{airlineLabel}</h3>
+                  <span class="text-[11px] text-slate-500 block">
+                    {item.originAirport} → {item.destAirport}
+                    {item.flightNumber ? ` · ${multi ? '1st leg ' : ''}${item.flightNumber}` : ''}
+                    {multi ? ' · Multi-airline' : ''}
+                  </span>
+                </div>
+              </div>
+              {item.stops === 0 ? (
+                <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-dhaka-green-soft text-dhaka-green">
+                  Direct
+                </span>
+              ) : (
+                <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-dhaka-border text-slate-700">
+                  {item.stops} {item.stops === 1 ? 'stop' : 'stops'}
+                </span>
+              )}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+              <span class="font-bold text-dhaka-night">{dateStr}</span>
+              {durationLabel && (
+                <>
+                  <span class="text-slate-300">•</span>
+                  <span>{durationLabel}</span>
+                </>
+              )}
+              <span class="text-slate-300">•</span>
+              <span>{tripLabel}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-3 border-t border-dhaka-border/60">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block leading-none">
+                  Recent Fare
+                </span>
+                <span class="text-xl font-black text-dhaka-green">{priceStr}</span>
+              </div>
+              <a
+                href={item.searchUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition shrink-0"
+              >
+                Find Deal →
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div id="liveDealsEmpty" class="hidden bg-dhaka-mist/50 border border-dhaka-border rounded-2xl p-6 sm:p-8 text-center space-y-3">
+      <h3 class="text-base font-extrabold text-dhaka-night">
+        No recent cached deals available for this filter right now
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
+        Run a real-time search to check every live airline seat and fare for your preferred travel dates.
+      </p>
+      <a
+        href={ssrSearchHref}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        data-route-live-link
+        data-origin={originCode}
+        data-dest={destCode}
+        data-search-host={whiteLabelUrl}
+        class="inline-flex items-center gap-2 bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl transition"
+      >
+        <span>Search Live {originCode} → {destCode} Deals</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script id="ssrDealsDataStore" type="application/json" set:html={safeSsrDealsJson} />
+
+<script is:inline>
+  (() => {
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const fmtPrice = (n) => Number(n).toLocaleString('en-US');
+
+    const initLiveDeals = async () => {
+      const dealsSection = document.getElementById('liveRouteDeals');
+      if (!dealsSection || dealsSection.dataset.bound) return;
+      dealsSection.dataset.bound = 'true';
+
+      /* ---- Shared logic (same list as SSR, read from data attribute) ---- */
+      const feederSet = new Set(
+        (dealsSection.getAttribute('data-feeder-airlines') || '')
+          .split(',')
+          .map((c) => c.trim().toUpperCase())
+          .filter(Boolean)
+      );
+
+      const isMultiAirline = (item) => {
+        const stops = Number(item.stops ?? 0);
+        const code = String(item.airlineCode ?? '').toUpperCase();
+        return stops >= 2 || (stops >= 1 && feederSet.has(code));
+      };
+
+      const getAirlineLabel = (item) =>
+        isMultiAirline(item) ? `${item.airlineName} + Partners` : String(item.airlineName ?? '');
+
+      const getDurationLabel = (item) => {
+        if (!item.durationText) return '';
+        return Number(item.stops ?? 0) === 0
+          ? `${item.durationText} non-stop`
+          : `${item.durationText} in air`;
+      };
+
+      const toDhakaISO = (offsetDays) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+      };
+      const toDDMM = (offsetDays) => {
+        const [, m, day] = toDhakaISO(offsetDays).split('-');
+        return `${day}${m}`;
+      };
+
+      const todayISO = toDhakaISO(0);
+      const depDDMM = toDDMM(10);
+      const retDDMM = toDDMM(17);
+
+      dealsSection.querySelectorAll('[data-route-live-link]').forEach((link) => {
+        const host = (link.getAttribute('data-search-host') || 'https://search.dhakaflights.com').replace(/\/$/, '');
+        const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
+        const dest = (link.getAttribute('data-dest') || 'DAC').toUpperCase();
+        const cabin = link.getAttribute('data-cabin') || '';
+        link.setAttribute('href', `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}${cabin}1`)}`);
+      });
+
+      const apiBase = (dealsSection.getAttribute('data-api-base') || '').replace(/\/$/, '');
+      const orig = dealsSection.getAttribute('data-origin') || 'LHR';
+      const dest = dealsSection.getAttribute('data-dest') || 'DAC';
+      const curr = dealsSection.getAttribute('data-currency') || 'USD';
+
+      const skeleton = document.getElementById('liveDealsSkeleton');
+      const grid = document.getElementById('liveDealsGrid');
+      const emptyBox = document.getElementById('liveDealsEmpty');
+      const tabButtons = Array.from(dealsSection.querySelectorAll('[data-deal-tab]'));
+      const fareLabelEl = document.getElementById('routeFareLabel');
+      const fareValueEl = document.getElementById('routeFareValue');
+      const ssrStore = document.getElementById('ssrDealsDataStore');
+
+      const pruneStaleDeals = (rawTabs) => {
+        const clean = { round: [], oneway: [], direct: [] };
+        ['round', 'oneway', 'direct'].forEach((k) => {
+          const arr = Array.isArray(rawTabs?.[k]) ? rawTabs[k] : [];
+          clean[k] = arr.filter(
+            (item) => item && Number(item.price) > 0 && (!item.departDate || item.departDate >= todayISO)
+          );
+        });
+        return clean;
+      };
+
+      const countTotalDeals = (tabsObj) =>
+        (tabsObj.round?.length || 0) +
+        (tabsObj.oneway?.length || 0) +
+        (tabsObj.direct?.length || 0);
+
+      const syncTabCounts = (tabsObj) => {
+        ['round', 'oneway', 'direct'].forEach((k) => {
+          const countEl = dealsSection.querySelector(`[data-tab-count="${k}"]`);
+          const len = Array.isArray(tabsObj[k]) ? tabsObj[k].length : 0;
+          if (countEl) countEl.textContent = len > 0 ? `(${len})` : '';
+          const tabBtn = dealsSection.querySelector(`[data-deal-tab="${k}"]`);
+          if (tabBtn) tabBtn.classList.toggle('hidden', len === 0);
+        });
+      };
+
+      const syncSummaryFare = (tabsObj) => {
+        if (!fareLabelEl || !fareValueEl) return;
+        const bestRound = tabsObj.round?.[0];
+        const bestAny = bestRound || tabsObj.oneway?.[0] || tabsObj.direct?.[0];
+        if (bestAny) {
+          fareLabelEl.textContent = bestRound ? 'Lowest Recent Return' : 'Lowest Recent One-Way';
+          fareValueEl.textContent = `From ${bestAny.symbol}${fmtPrice(bestAny.price)}`;
+          fareValueEl.classList.remove('text-dhaka-night');
+          fareValueEl.classList.add('text-lalbagh');
+        } else {
+          fareLabelEl.textContent = dealsSection.getAttribute('data-fallback-fare-label') || 'Best Value Months';
+          fareValueEl.textContent = dealsSection.getAttribute('data-fallback-fare-value') || '';
+          const isHighlight = dealsSection.getAttribute('data-fallback-fare-highlight') === '1';
+          fareValueEl.classList.toggle('text-lalbagh', isHighlight);
+          fareValueEl.classList.toggle('text-dhaka-night', !isHighlight);
+        }
+      };
+
+      let activeTab = dealsSection.getAttribute('data-initial-tab') || 'round';
+      let rawSsrTabs = { round: [], oneway: [], direct: [] };
+      try {
+        const parsed = JSON.parse(ssrStore?.textContent || '{}');
+        if (parsed && typeof parsed === 'object') rawSsrTabs = parsed;
+      } catch {}
+
+      const rawSsrTotal = countTotalDeals(rawSsrTabs);
+      let tabsData = pruneStaleDeals(rawSsrTabs);
+      const validSsrTotal = countTotalDeals(tabsData);
+      const hasValidSsr = validSsrTotal > 0;
+
+      const renderTabDeals = () => {
+        if (!grid || !emptyBox) return;
+
+        tabButtons.forEach((btn) => {
+          const tabKey = btn.getAttribute('data-deal-tab');
+          const isMatch = tabKey === activeTab;
+          const isEmptyTab = !(Array.isArray(tabsData[tabKey]) && tabsData[tabKey].length > 0);
+          btn.className =
+            (isEmptyTab ? 'hidden ' : '') +
+            (isMatch
+              ? 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-dhaka-green text-white'
+              : 'px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-dhaka-green');
+        });
+
+        const list = Array.isArray(tabsData[activeTab]) ? tabsData[activeTab] : [];
+        if (!list.length) {
+          grid.classList.add('hidden');
+          grid.classList.remove('grid');
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+
+        emptyBox.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.classList.add('grid');
+
+        grid.innerHTML = list
+          .map((item) => {
+            const stopsNum = Number(item.stops ?? 0);
+            const multi = isMultiAirline(item);
+            const airlineLabel = getAirlineLabel(item);
+            const durationLabel = getDurationLabel(item);
+
+            const stopBadge =
+              stopsNum === 0
+                ? '<span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-dhaka-green-soft text-dhaka-green">Direct</span>'
+                : `<span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-dhaka-border text-slate-700">${esc(stopsNum)} ${stopsNum === 1 ? 'stop' : 'stops'}</span>`;
+
+            const dateStr = item.returnLabel
+              ? `${esc(item.departLabel)} – ${esc(item.returnLabel)}`
+              : esc(item.departLabel);
+
+            const priceStr = `${esc(item.symbol)}${fmtPrice(item.price)}`;
+            const tripLabel = item.returnLabel ? 'Return' : 'One-way';
+
+            const flightPart = item.flightNumber
+              ? ` · ${multi ? '1st leg ' : ''}${esc(item.flightNumber)}`
+              : '';
+            const multiPart = multi ? ' · Multi-airline' : '';
+
+            return `
+              <article class="bg-dhaka-mist/40 hover:bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-5 hover:shadow-sm transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-white border border-dhaka-border/60 flex items-center justify-center p-1 shrink-0">
+                      <img
+                        src="https://images.kiwi.com/airlines/64/${esc(item.airlineCode)}.png"
+                        alt="${esc(item.airlineName)}"
+                        width="28"
+                        height="28"
+                        loading="lazy"
+                        class="w-7 h-7 object-contain rounded"
+                        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                      />
+                      <span class="hidden w-7 h-7 rounded bg-dhaka-green text-white text-[10px] font-black items-center justify-center">
+                        ${esc(item.airlineCode)}
+                      </span>
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-extrabold text-dhaka-night truncate" title="${esc(airlineLabel)}">${esc(airlineLabel)}</h3>
+                      <span class="text-[11px] text-slate-500 block">
+                        ${esc(item.originAirport)} → ${esc(item.destAirport)}${flightPart}${multiPart}
+                      </span>
+                    </div>
+                  </div>
+                  ${stopBadge}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                  <span class="font-bold text-dhaka-night">${dateStr}</span>
+                  ${durationLabel ? `<span class="text-slate-300">•</span><span>${esc(durationLabel)}</span>` : ''}
+                  <span class="text-slate-300">•</span>
+                  <span>${tripLabel}</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-dhaka-border/60">
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block leading-none">Recent Fare</span>
+                    <span class="text-xl font-black text-dhaka-green">${priceStr}</span>
+                  </div>
+                  <a
+                    href="${esc(item.searchUrl)}"
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition shrink-0"
+                  >
+                    Find Deal →
+                  </a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      };
+
+      if (validSsrTotal !== rawSsrTotal) {
+        syncTabCounts(tabsData);
+        syncSummaryFare(tabsData);
+        if (!tabsData[activeTab]?.length) {
+          if (tabsData.round?.length) activeTab = 'round';
+          else if (tabsData.oneway?.length) activeTab = 'oneway';
+          else if (tabsData.direct?.length) activeTab = 'direct';
+        }
+        if (hasValidSsr) {
+          dealsSection.classList.remove('hidden');
+          renderTabDeals();
+        } else {
+          dealsSection.classList.add('hidden');
+          grid?.classList.add('hidden');
+          grid?.classList.remove('grid');
+          emptyBox?.classList.add('hidden');
+        }
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.getAttribute('data-deal-tab') || 'round';
+          renderTabDeals();
+        });
+      });
+
+      try {
+        const res = await fetch(
+          `${apiBase}/api/deals?origin=${encodeURIComponent(orig)}&dest=${encodeURIComponent(dest)}&currency=${encodeURIComponent(curr)}`
+        );
+        const json = await res.json().catch(() => null);
+        skeleton?.classList.add('hidden');
+
+        if (!res.ok || !json?.ok || !json?.tabs) {
+          if (!hasValidSsr) dealsSection.classList.add('hidden');
+          return;
+        }
+
+        const freshTabs = pruneStaleDeals(json.tabs);
+        const freshTotal = countTotalDeals(freshTabs);
+
+        if (freshTotal === 0) {
+          if (!hasValidSsr) dealsSection.classList.add('hidden');
+          return;
+        }
+
+        dealsSection.classList.remove('hidden');
+        tabsData = freshTabs;
+        syncTabCounts(tabsData);
+
+        if (!tabsData[activeTab]?.length) {
+          if (tabsData.round?.length) activeTab = 'round';
+          else if (tabsData.oneway?.length) activeTab = 'oneway';
+          else if (tabsData.direct?.length) activeTab = 'direct';
+        }
+
+        syncSummaryFare(tabsData);
+        renderTabDeals();
+      } catch {
+        skeleton?.classList.add('hidden');
+        if (!hasValidSsr) dealsSection.classList.add('hidden');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', initLiveDeals);
+    document.addEventListener('astro:page-load', initLiveDeals);
+  })();
+</script>

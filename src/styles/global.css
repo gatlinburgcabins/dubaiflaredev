@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* 👇 নোটপ্যাড থেকে Inter এবং Poppins-এর সব @font-face { ... } কোড এখানে পেস্ট করুন 👇 */
+/* inter-regular - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/inter-v21-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* inter-500 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/fonts/inter-v21-latin-500.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* inter-600 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/fonts/inter-v21-latin-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* inter-700 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/inter-v21-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* inter-800 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/fonts/inter-v21-latin-800.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+/* poppins-600 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/fonts/poppins-v24-latin-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* poppins-700 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/poppins-v24-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* poppins-800 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/fonts/poppins-v24-latin-800.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* poppins-900 - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 900;
+  src: url('/fonts/poppins-v24-latin-900.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+
+/* 👆 @font-face কোড পেস্ট করার শেষ 👆 */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Primary Brand: Dhaka Emerald Green */
+  --color-dhaka-green: #006A4E;
+  --color-dhaka-green-dark: #00523C;
+  --color-dhaka-green-soft: #E8F4F0;
+
+  /* Primary CTA: Lalbagh Terracotta / Krishnochura */
+  --color-lalbagh: #C9381E;
+  --color-lalbagh-dark: #AC2E17;
+  --color-lalbagh-soft: #FDF0ED;
+
+  /* Secondary Highlight: Rickshaw Gold */
+  --color-rickshaw-gold: #F5A623;
+  --color-rickshaw-gold-dark: #D98E14;
+
+  /* Deep Dark: Dhaka Night Sky & Footer */
+  --color-dhaka-night: #0A2239;
+  --color-dhaka-footer: #061727;
+
+  /* Surfaces & Borders */
+  --color-dhaka-mist: #F5F8F6;
+  --color-dhaka-border: #DCE5E1;
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .sky-hero {
+    background:
+      radial-gradient(ellipse 75% 55% at 85% 25%, rgba(245, 166, 35, 0.24) 0%, rgba(245, 166, 35, 0) 65%),
+      radial-gradient(ellipse 70% 50% at 15% 85%, rgba(0, 106, 78, 0.35) 0%, rgba(0, 106, 78, 0) 65%),
+      linear-gradient(125deg, #061727 0%, #0A2239 48%, #0C473C 100%);
+  }
+
+  .autocomplete-list {
+    max-height: 270px;
+    overflow-y: auto;
+  }
+
+  /* Airlines Marquee Animation */
+  @keyframes dfMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .df-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: dfMarquee 34s linear infinite;
+  }
+
+  .df-marquee-wrap:hover .df-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .df-marquee-track {
+      animation: none;
+    }
+  }
+}

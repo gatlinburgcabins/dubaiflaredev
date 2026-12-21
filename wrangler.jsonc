@@ -1,0 +1,11 @@
+{
+  "name": "dhakaflights",
+  "compatibility_date": "2026-11-23",
+  "pages_build_output_dir": "./dist",
+  "kv_namespaces": [
+    {
+      "binding": "ALERTS_KV",
+      "id": "b237044d20514684a9f5f5e403061193"
+    }
+  ]
+}

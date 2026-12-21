@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "eyebrow": "Travel News & Guides",
+  "heading": "Latest News Update",
+  "viewAllText": "View All Guides →",
+  "viewAllHref": "/blog",
+  "sourceMode": "non_safety_blog"
+}

@@ -1,0 +1,67 @@
+{
+  "brandName": "DhakaFlights",
+  "brandTld": ".com",
+  "currencyCode": "BDT",
+  "showCurrencyBadge": false,
+  "alertButtonText": "Price Alerts",
+  "showAlertButton": true,
+  "mainLinks": [
+    {
+      "label": "Flight",
+      "href": "/#search",
+      "enabled": true
+    },
+    {
+      "label": "Safety Tips",
+      "href": "/#airport-safety",
+      "enabled": true
+    },
+    {
+      "label": "Airlines",
+      "href": "/#airlines",
+      "enabled": true
+    },
+    {
+      "label": "Blog",
+      "href": "/blog",
+      "enabled": true
+    },
+    {
+      "label": "About Us",
+      "href": "/about",
+      "enabled": true
+    },
+    {
+      "label": "Contact Us",
+      "href": "/contact",
+      "enabled": true
+    },
+    {
+      "label": "Live DAC Board",
+      "href": "/dhaka-flights-today",
+      "enabled": false
+    }
+  ],
+  "routesMenu": {
+    "label": "Routes",
+    "enabled": true
+  },
+  "othersMenu": {
+    "label": "Tools",
+    "enabled": true,
+    "items": [
+      {
+        "label": "All Travel Tools",
+        "href": "/tools"
+      },
+      {
+        "label": "Customs & Baggage Checker",
+        "href": "/tools/dac-baggage-customs-checker"
+      },
+      {
+        "label": "Transit & DAC Transfer",
+        "href": "/tools/bangladesh-transfer-transit-checker"
+      }
+    ]
+  }
+}

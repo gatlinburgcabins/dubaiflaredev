@@ -1,0 +1,186 @@
+---
+// src/pages/terms.astro
+import Layout from '../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const contactEmail = 'support@dhakaflights.com';
+
+const sections = [
+  { id: 'acceptance', title: '1. Acceptance & Independent Status' },
+  { id: 'bookings', title: '2. Third-Party Bookings & Affiliate Links' },
+  { id: 'fares', title: '3. Indicative Fares & Flight Schedules' },
+  { id: 'tools', title: '4. Customs, Transit Visa & Safety Tools' },
+  { id: 'alerts', title: '5. Free Flight Price Alerts' },
+  { id: 'acceptable-use', title: '6. Intellectual Property & Acceptable Use' },
+  { id: 'liability', title: '7. Limitation of Liability & Updates' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: `${siteOrigin}/terms/` },
+  ],
+};
+---
+
+<Layout
+  title="Terms of Use | DhakaFlights.com"
+  description="Terms of Use, flight pricing disclaimers, affiliate disclosures, and Bangladesh customs/transit tool notices for DhakaFlights.com."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} slot="head" />
+
+  <!-- 1. Clean Pure White Header + Key Points -->
+  <header class="bg-white border-b border-dhaka-border/80 pt-12 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center">
+    <div class="max-w-4xl mx-auto space-y-4">
+      <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-dhaka-night" aria-current="page">Terms of Use</span>
+      </nav>
+
+      <span class="inline-block bg-dhaka-green-soft text-dhaka-green text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
+        Terms &amp; Disclaimers
+      </span>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-dhaka-night tracking-tight">
+        Terms of Use
+      </h1>
+
+      <p class="text-xs sm:text-sm text-slate-500 font-medium">
+        Last updated: December 15, 2026 &nbsp;•&nbsp; Independent Comparison &amp; Travel Information Platform
+      </p>
+
+      <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-left">
+        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">Comparison Only</div>
+          <p class="text-xs text-slate-600 mt-1">We do not sell airline tickets, take payments, or modify reservations.</p>
+        </div>
+        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">Indicative Fares</div>
+          <p class="text-xs text-slate-600 mt-1">Cached fares &amp; schedules change quickly; always verify at airline checkout.</p>
+        </div>
+        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">Advisory Tools</div>
+          <p class="text-xs text-slate-600 mt-1">Customs &amp; transit checkers are guidance only; authorities enforce final rules.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Main 2-Column Legal Reader -->
+  <section class="bg-dhaka-mist/50 py-12 sm:py-14 px-4 sm:px-6 lg:px-8 flex-1 text-left">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      
+      <!-- Sticky Left Table of Contents -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <nav aria-label="Terms sections" class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+            Quick Navigation
+          </div>
+          <ul class="space-y-2 text-xs sm:text-[13px]">
+            {sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`} class="text-slate-600 hover:text-dhaka-green font-semibold block py-0.5 transition">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            Also review our <a href="/privacy-policy/" class="text-dhaka-green font-bold underline">Privacy Policy</a>.
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Right Terms Body -->
+      <article class="lg:col-span-8 bg-white border border-dhaka-border rounded-2xl p-6 sm:p-10 shadow-2xs space-y-8 text-sm sm:text-base text-slate-700 leading-[1.75]">
+        
+        <div id="acceptance" class="scroll-mt-24 space-y-2.5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">1. Acceptance &amp; Independent Status</h2>
+          <p>
+            By accessing or using <strong>DhakaFlights.com</strong> (operated independently by <strong>Mohammed Rakib</strong>), you agree to these Terms of Use. DhakaFlights.com is not an airline, travel agency, ticket issuer, or government/airport authority.
+          </p>
+        </div>
+
+        <div id="bookings" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">2. Third-Party Bookings &amp; Affiliate Disclosure</h2>
+          <p>
+            All flight searches and deal links redirect you to third-party partner portals (including <code>search.dhakaflights.com</code>, airlines, or online travel agencies). Any ticket purchase, seat selection, baggage add-on, schedule change, cancellation, or refund occurs strictly between you and that external booking provider under their terms and conditions.
+          </p>
+          <p class="text-sm text-slate-600">
+            <strong>Affiliate Disclosure:</strong> DhakaFlights.com participates in travel affiliate programs and may earn a commission when you book through outbound partner links, at zero additional cost to you.
+          </p>
+        </div>
+
+        <div id="fares" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">3. Indicative Fares &amp; Flight Schedules</h2>
+          <p>
+            Recent flight deals, 30-day tracked fare history, seasonal month guides, flight durations, and checked baggage summaries published on route pages are indicative only. Airfares and airline terminal assignments (including Dhaka Airport Terminals 1, 2, and 3) fluctuate continuously. Always verify the live final price, taxes, refundability, and exact baggage allowance (weight vs. piece concept) directly on the partner checkout page before paying.
+          </p>
+        </div>
+
+        <div id="tools" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">4. Customs, Transit Visa &amp; Airport Safety Tools</h2>
+          <p>
+            Our interactive tools—including the <a href="/tools/dac-baggage-customs-checker/" class="text-dhaka-green font-bold underline">DAC Customs &amp; Baggage Checker</a> and <a href="/tools/bangladesh-transfer-transit-checker/" class="text-dhaka-green font-bold underline">Transit &amp; DAC Transfer Planner</a>—as well as our Bangladesh airport safety guides are provided for general informational convenience only.
+          </p>
+          <p class="text-sm text-slate-600">
+            Immigration laws, transit visa rules (such as UK DATV, Schengen ATV, and IATA Timatic checks), and Bangladesh NBR Customs duty thresholds may change without notice and are enforced solely by airlines and official government authorities. Travelers remain solely responsible for holding valid passports (typically 6+ months validity), visas/NVR seals, and accurate customs declarations.
+          </p>
+        </div>
+
+        <div id="alerts" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">5. Free Flight Price Alerts</h2>
+          <p>
+            Our automated Price Alert service monitors cached route fares on a best-effort daily basis and sends notifications when matching deals are detected. Because flight prices change rapidly, DhakaFlights.com cannot guarantee that a notified fare will still be available by the time you click through or that every brief fare drop will trigger an email.
+          </p>
+        </div>
+
+        <div id="acceptable-use" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">6. Intellectual Property &amp; Acceptable Use</h2>
+          <p>
+            Original guides, route comparisons, tools, and branding on DhakaFlights.com may not be copied or republished commercially without permission. Automated scraping, spamming of API endpoints (such as <code>/api/alerts</code> or <code>/api/deals</code>), or attempting to bypass rate limits or security controls is strictly prohibited.
+          </p>
+        </div>
+
+        <div id="liability" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">7. Limitation of Liability &amp; Updates</h2>
+          <p>
+            DhakaFlights.com is provided &ldquo;as is&rdquo; without warranties of any kind. To the fullest extent permitted by law, DhakaFlights.com and its operator shall not be liable for denied boarding, missed connections, customs assessments, fare discrepancies, or losses resulting from reliance on site content or third-party booking services.
+          </p>
+          <p class="text-sm text-slate-600">
+            We may revise these Terms of Use periodically. Continued use of the site constitutes acceptance of updated terms. Questions? Email <a href={`mailto:${contactEmail}`} class="text-dhaka-green font-bold underline">{contactEmail}</a>.
+          </p>
+        </div>
+
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. Soft Green Band: Help & Contact CTA -->
+  <section class="bg-[#EAF3ED] border-t border-dhaka-border/70 py-12 px-4 sm:px-6 lg:px-8 text-left">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+          Questions or Feedback
+        </span>
+        <h2 class="text-xl font-extrabold text-dhaka-night">
+          Want to Report an Error or Learn About Our Team?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-700">
+          Read about our editorial verification process or reach us directly anytime.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="/about/" class="bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
+          About DhakaFlights →
+        </a>
+        <a href="/contact/" class="bg-white hover:bg-dhaka-mist text-dhaka-night border border-dhaka-border text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

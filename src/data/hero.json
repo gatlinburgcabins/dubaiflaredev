@@ -1,0 +1,26 @@
+{
+  "headline": "Flights to Dhaka, Bangladesh",
+  "subheadline": "Compare Cheap Flights to Dhaka (DAC) from the UK, USA, Canada, Italy, Europe, Singapore & Australia",
+  "backgroundImage": "/images/Dhaka-Flights.webp",
+  "searchHostUrl": "https://search.dhakaflights.com",
+  "defaultTripType": "round",
+  "defaultOriginCode": "DAC",
+  "enableGeoAutoDetect": true,
+  "defaultDepartDays": 7,
+  "defaultReturnDays": 14,
+  "maxAdvanceDays": 330,
+  "showQuickTripButtons": true,
+  "labels": {
+    "oneWay": "One Way",
+    "roundTrip": "Round Trip",
+    "fromLabel": "From",
+    "fromPlaceholder": "City or airport",
+    "toLabel": "To",
+    "toPlaceholder": "Select destination",
+    "toSubPlaceholder": "City or airport",
+    "departLabel": "Departure",
+    "returnLabel": "Return",
+    "travellerLabel": "Traveller, Class",
+    "searchButtonText": "Search Flights"
+  }
+}

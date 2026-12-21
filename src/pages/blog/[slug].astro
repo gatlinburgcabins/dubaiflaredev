@@ -1,0 +1,449 @@
+---
+// src/pages/blog/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = (await getCollection('blog', ({ data }) => data.published !== false)).sort(
+    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+  );
+
+  return allPosts.map((post) => ({
+    params: { slug: post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '') },
+    props: { post, allPosts },
+  }));
+}
+
+const { post, allPosts } = Astro.props;
+const { Content, headings } = await render(post);
+
+let activeRoutes: any[] = [];
+try {
+  activeRoutes = (await getCollection('routes', ({ data }) => data.published !== false))
+    .sort((a, b) =>
+      String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id))
+    )
+    .slice(0, 5);
+} catch {
+  activeRoutes = [];
+}
+
+const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/blog/${slug}/`;
+const coverImage = (post.data.coverImage || '/hero-bg.jpg').trim() || '/hero-bg.jpg';
+const resolvedOgImage = coverImage.startsWith('http')
+  ? coverImage
+  : new URL(coverImage, siteOrigin).href;
+
+const rawAuthor = String(post.data.author || '').trim();
+const authorName =
+  !rawAuthor || /^(dhakaflights(\s+editorial)?|editorial(\s+team)?|admin)$/i.test(rawAuthor)
+    ? 'Mohammed Rakib'
+    : rawAuthor;
+const authorInitials =
+  authorName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w: string) => w[0].toUpperCase())
+    .join('') || 'MR';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'airport-safety': 'DAC Airport Safety',
+  'travel-news': 'Travel News',
+  'airline-guides': 'Airline Guides',
+  'flight-tips': 'Flight Tips',
+};
+
+const categoryLabel = CATEGORY_LABELS[post.data.category] || 'Travel Guide';
+const tipOrder =
+  post.data.safetyTipOrder && post.data.safetyTipOrder !== 'none'
+    ? post.data.safetyTipOrder
+    : '';
+
+const tocHeadings = (headings || []).filter((h) => h.depth === 2 || h.depth === 3);
+
+const wordCount = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+
+const sameCategory = allPosts.filter(
+  (p: any) => p.id !== post.id && p.data.category === post.data.category
+);
+const otherPosts = allPosts.filter(
+  (p: any) => p.id !== post.id && p.data.category !== post.data.category
+);
+const relatedPosts = [...sameCategory, ...otherPosts].slice(0, 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteOrigin}/blog/` },
+        { '@type': 'ListItem', position: 3, name: post.data.title, item: pageUrl },
+      ],
+    },
+    {
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      url: pageUrl,
+      datePublished: post.data.pubDate.toISOString(),
+      image: resolvedOgImage,
+      author: {
+        '@type': 'Person',
+        name: authorName,
+        url: `${siteOrigin}/about/`,
+        ...(authorName === 'Mohammed Rakib' ? { jobTitle: 'Founder & Lead Editor' } : {}),
+      },
+      publisher: {
+        '@type': 'Organization',
+        '@id': `${siteOrigin}/#organization`,
+        name: 'DhakaFlights.com',
+        url: `${siteOrigin}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteOrigin}/images/favicon-192x192.png`,
+          width: 192,
+          height: 192,
+        },
+      },
+      mainEntityOfPage: pageUrl,
+    },
+  ],
+};
+
+const safeSchema = JSON.stringify(articleSchema).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title={`${post.data.title} | DhakaFlights.com`}
+  description={post.data.description}
+  image={coverImage}
+>
+  <script type="application/ld+json" set:html={safeSchema} slot="head" />
+
+  <!-- 1. Clean Editorial Magazine Header (Aligned max-w-7xl, Light Surface) -->
+  <header class="bg-white border-b border-dhaka-border pt-16 sm:pt-20 pb-8 sm:pb-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/blog/" class="hover:text-dhaka-green transition">Blog</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/blog/?category=${post.data.category}`} class="text-dhaka-green hover:underline">
+          {categoryLabel}
+        </a>
+      </nav>
+
+      <div class="max-w-4xl space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
+            {categoryLabel}
+          </span>
+          {tipOrder && (
+            <>
+              <span class="text-slate-300" aria-hidden="true">•</span>
+              <span class="bg-rickshaw-gold/20 text-rickshaw-gold-dark text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                DAC Safety Tip {tipOrder}
+              </span>
+            </>
+          )}
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-dhaka-night tracking-tight leading-[1.15]">
+          {post.data.title}
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+          {post.data.description}
+        </p>
+
+        <!-- Author, Date, Read Time & Share Strip -->
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-500 font-medium">
+            <a href="/about/" class="inline-flex items-center gap-2 text-dhaka-night hover:text-dhaka-green font-bold transition">
+              <span class="w-6 h-6 rounded-full bg-dhaka-green text-white text-[10px] font-black inline-flex items-center justify-center">
+                {authorInitials}
+              </span>
+              <span>{authorName}</span>
+            </a>
+            <span class="text-slate-300" aria-hidden="true">•</span>
+            <time datetime={post.data.pubDate.toISOString().split('T')[0]}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <span class="text-slate-300" aria-hidden="true">•</span>
+            <span>{readMinutes} min read</span>
+          </div>
+
+          <button
+            type="button"
+            id="copyBlogLinkBtn"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-dhaka-green border border-dhaka-border hover:border-dhaka-green bg-dhaka-mist/50 px-3 py-1.5 rounded-full transition cursor-pointer"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+            <span id="copyBlogLinkText">Copy Link</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Main 2-Column Magazine Body + Sticky Sidebar -->
+  <div class="bg-dhaka-mist/50 py-10 sm:py-12 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        
+        <!-- LEFT COLUMN: Wide Cover Image + Open Editorial Prose -->
+        <div class="lg:col-span-8 space-y-8">
+          <figure class="rounded-2xl overflow-hidden bg-dhaka-night aspect-[16/9] max-h-[430px] w-full shadow-xs">
+            <img
+              src={coverImage}
+              alt={post.data.title}
+              onerror="this.onerror=null;this.src='/hero-bg.jpg';"
+              class="w-full h-full object-cover object-center"
+            />
+          </figure>
+
+          <!-- Clean Open Magazine Prose (Mobile-scrollable tables) -->
+          <article
+            class="space-y-5 text-slate-700 text-[15px] sm:text-[17px] leading-[1.8] [&_h2]:text-xl [&_h2]:sm:text-2xl [&_h2]:font-extrabold [&_h2]:text-dhaka-night [&_h2]:pt-6 [&_h2]:pb-2 [&_h2]:border-b [&_h2]:border-dhaka-border/80 [&_h2]:scroll-mt-24 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-dhaka-night [&_h3]:pt-3 [&_h3]:scroll-mt-24 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2.5 [&_strong]:text-dhaka-night [&_strong]:font-bold [&_code]:font-bold [&_code]:text-dhaka-night [&_code]:bg-slate-200/70 [&_code]:px-1 [&_code]:rounded [&_code]:text-[0.92em] [&_a]:text-dhaka-green [&_a]:font-bold [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-rickshaw-gold [&_blockquote]:bg-white [&_blockquote]:py-3 [&_blockquote]:px-5 [&_blockquote]:rounded-r-xl [&_blockquote]:italic [&_blockquote]:text-slate-600 [&_table]:block [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:text-xs [&_table]:sm:text-sm [&_table]:bg-white [&_table]:border [&_table]:border-dhaka-border [&_table]:rounded-xl [&_table]:my-6 [&_thead]:bg-dhaka-mist [&_th]:text-left [&_th]:font-extrabold [&_th]:text-dhaka-night [&_th]:px-4 [&_th]:py-3 [&_th]:border-b [&_th]:border-dhaka-border [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0"
+          >
+            <Content />
+          </article>
+
+          {post.data.category === 'airport-safety' && (
+            <div class="bg-white border border-dhaka-border rounded-2xl p-6 shadow-2xs space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-dhaka-green">
+                Official Dhaka Airport (HSIA) 24/7 Helplines
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-dhaka-night">
+                <div class="bg-dhaka-mist/70 border border-dhaka-border/70 rounded-xl px-4 py-3">
+                  <span class="block text-[11px] text-slate-500">Airport Helpline</span>
+                  <strong class="font-extrabold">13600 / 09614-013600</strong>
+                </div>
+                <div class="bg-dhaka-mist/70 border border-dhaka-border/70 rounded-xl px-4 py-3">
+                  <span class="block text-[11px] text-slate-500">Emergency (Police/Medical)</span>
+                  <strong class="font-extrabold">999 (Toll-Free)</strong>
+                </div>
+                <div class="bg-dhaka-mist/70 border border-dhaka-border/70 rounded-xl px-4 py-3">
+                  <span class="block text-[11px] text-slate-500">Airport Magistrate</span>
+                  <strong class="font-extrabold">+8801304050603</strong>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <!-- Inbound Flight Search & Alert CTA -->
+          <div class="bg-dhaka-green text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
+            <div class="space-y-1">
+              <h2 class="text-xl font-extrabold">Planning Your Next Flight to Dhaka?</h2>
+              <p class="text-xs sm:text-sm text-white/85">
+                Compare fares into Hazrat Shahjalal International Airport (DAC) from USA, UK, Canada, Europe &amp; Singapore.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <a
+                href="/#search"
+                class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition"
+              >
+                Search Flights
+              </a>
+              <button
+                type="button"
+                data-open-alert
+                data-origin="LHR"
+                data-dest="DAC"
+                class="bg-rickshaw-gold hover:bg-rickshaw-gold-dark text-dhaka-night text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition cursor-pointer"
+              >
+                Set Price Alert
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Sticky Blog Sidebar -->
+        <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+          
+          {/* Auto Table of Contents */}
+          {tocHeadings.length > 0 && (
+            <nav aria-label="In this guide" class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-3">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+                In This Guide
+              </div>
+              <ul class="space-y-2 text-xs sm:text-[13px]">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-3 border-l border-dhaka-border' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      class="text-slate-600 hover:text-dhaka-green font-semibold leading-snug block transition"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {/* Active Routes to Dhaka */}
+          {activeRoutes.length > 0 && (
+            <div class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-3">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+                Popular Routes to Dhaka
+              </div>
+              <div class="space-y-2">
+                {activeRoutes.map((r: any) => {
+                  const rSlug = r.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+                  const rDest = r.data.destCity || r.data.destCode || 'Dhaka';
+                  return (
+                    <a
+                      href={`/flights/${rSlug}/`}
+                      class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-dhaka-mist/60 hover:bg-dhaka-green-soft text-xs font-bold text-dhaka-night hover:text-dhaka-green transition"
+                    >
+                      <span>{r.data.originCity} ({r.data.originCode}) → {rDest}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Blog Categories */}
+          <div class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-3">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              Browse Topics
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                <a
+                  href={`/blog/?category=${key}`}
+                  class={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                    post.data.category === key
+                      ? 'bg-dhaka-green text-white border-dhaka-green'
+                      : 'bg-dhaka-mist/60 text-slate-600 border-dhaka-border hover:border-dhaka-green hover:text-dhaka-green'
+                  }`}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Price Alert Box */}
+          <div class="bg-dhaka-night text-white rounded-2xl p-5 shadow-xs space-y-3">
+            <h3 class="text-base font-extrabold">Track Airfare Drops to DAC</h3>
+            <p class="text-xs text-white/80 leading-relaxed">
+              Flying from the US, UK, Canada, Italy, or Singapore? Save your target route for fare notifications.
+            </p>
+            <button
+              type="button"
+              data-open-alert
+              data-origin="LHR"
+              data-dest="DAC"
+              class="w-full bg-rickshaw-gold hover:bg-rickshaw-gold-dark text-dhaka-night text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer"
+            >
+              Create Free Price Alert
+            </button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Full 3-Column Photo Cards for Related Posts -->
+  {relatedPosts.length > 0 && (
+    <section class="bg-white border-t border-dhaka-border py-12 text-left">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">Keep Reading</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night">More Dhaka Travel Guides</h2>
+          </div>
+          <a href="/blog/" class="text-xs font-extrabold text-dhaka-green hover:underline shrink-0">
+            View All Articles →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedPosts.map((rel: any) => {
+            const relSlug = rel.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+            const relCover = rel.data.coverImage || '/hero-bg.jpg';
+            return (
+              <article class="bg-white border border-dhaka-border hover:border-dhaka-green/60 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col group">
+                <a href={`/blog/${relSlug}/`} class="relative block h-44 bg-dhaka-night overflow-hidden shrink-0">
+                  <img
+                    src={relCover}
+                    alt={rel.data.title}
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.onerror=null;this.src='/hero-bg.jpg';"
+                    class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span class="absolute top-3 left-3 bg-dhaka-green text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs">
+                    {CATEGORY_LABELS[rel.data.category] || 'Travel Guide'}
+                  </span>
+                </a>
+                <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <time datetime={rel.data.pubDate.toISOString().split('T')[0]} class="text-[11px] text-slate-400 font-medium block">
+                      {formatDate(rel.data.pubDate)}
+                    </time>
+                    <h3 class="text-base font-extrabold text-dhaka-night leading-snug group-hover:text-dhaka-green transition-colors line-clamp-2">
+                      <a href={`/blog/${relSlug}/`}>{rel.data.title}</a>
+                    </h3>
+                    <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {rel.data.description}
+                    </p>
+                  </div>
+                  <a href={`/blog/${relSlug}/`} class="text-xs font-extrabold text-dhaka-green hover:underline pt-1">
+                    Read Article →
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
+
+<script is:inline>
+  (() => {
+    const initCopyLink = () => {
+      const btn = document.getElementById('copyBlogLinkBtn');
+      const txt = document.getElementById('copyBlogLinkText');
+      if (!btn || !txt || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          txt.textContent = 'Copied!';
+          setTimeout(() => { txt.textContent = 'Copy Link'; }, 1800);
+        } catch {
+          txt.textContent = 'Copy URL';
+        }
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initCopyLink);
+    document.addEventListener('astro:page-load', initCopyLink);
+  })();
+</script>

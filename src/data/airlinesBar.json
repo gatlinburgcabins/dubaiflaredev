@@ -1,0 +1,24 @@
+{
+  "enabled": true,
+  "heading": "Trusted International Airlines Flying to Bangladesh",
+  "subheading": "Compare top global and national carriers connecting the UK, USA, Canada, Italy, Europe, Singapore & Australia with Dhaka (DAC)",
+  "airlines": [
+    { "code": "BG", "name": "Biman Bangladesh Airlines" },
+    { "code": "BS", "name": "US-Bangla Airlines" },
+    { "code": "QR", "name": "Qatar Airways" },
+    { "code": "EK", "name": "Emirates" },
+    { "code": "TK", "name": "Turkish Airlines" },
+    { "code": "SQ", "name": "Singapore Airlines" },
+    { "code": "EY", "name": "Etihad Airways" },
+    { "code": "SV", "name": "Saudia" },
+    { "code": "BA", "name": "British Airways" },
+    { "code": "AC", "name": "Air Canada" },
+    { "code": "AZ", "name": "ITA Airways" },
+    { "code": "LH", "name": "Lufthansa" },
+    { "code": "AF", "name": "Air France" },
+    { "code": "MH", "name": "Malaysia Airlines" },
+    { "code": "CX", "name": "Cathay Pacific" },
+    { "code": "TG", "name": "Thai Airways" },
+    { "code": "QF", "name": "Qantas" }
+  ]
+}

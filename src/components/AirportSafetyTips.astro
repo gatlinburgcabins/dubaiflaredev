@@ -1,0 +1,461 @@
+---
+// src/components/AirportSafetyTips.astro
+import { getCollection } from 'astro:content';
+import safetyConfig from '../data/safetyTips.json';
+import { withTrailingSlash } from '../lib/url';
+
+interface TipCard {
+  id: string;
+  num: string;
+  title: string;
+  readTitle: string;
+  description: string;
+  image: string;
+  href: string;
+  points: string[];
+}
+
+const sectionEnabled = safetyConfig?.enabled ?? true;
+const eyebrow = safetyConfig?.eyebrow || 'Bangladesh Airport (DAC)';
+const heading = safetyConfig?.heading || 'Safety Tips';
+const intro =
+  safetyConfig?.intro ||
+  'Landing at Hazrat Shahjalal International Airport? Follow these simple safety checks from baggage claim to your ride home.';
+const openMode = safetyConfig?.openMode === 'modal' ? 'modal' : 'blog';
+const ctaText = safetyConfig?.ctaText || 'Learn About Dhaka Airport Safety';
+const ctaHref = withTrailingSlash(safetyConfig?.ctaHref || '/blog/?category=airport-safety');
+const fallbackImage = safetyConfig?.fallbackImage || '/hero-bg.jpg';
+const helplinesTitle = safetyConfig?.helplinesTitle || 'Official Dhaka Airport (HSIA) Contacts';
+const helplines = (safetyConfig?.helplines ?? []).filter(
+  (h) => Boolean(h?.label) && Boolean(h?.value)
+);
+
+const extractPreviewPoints = (rawBody: string | undefined, fallbackDesc: string): string[] => {
+  if (!rawBody) return [fallbackDesc];
+  const bullets = rawBody
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => /^([-*]|\d+\.)\s+/.test(line))
+    .map((line) =>
+      line
+        .replace(/^([-*]|\d+\.)\s+/, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[*_`]/g, '')
+        .trim()
+    )
+    .filter((text) => text.length > 15);
+
+  return bullets.length > 0 ? bullets.slice(0, 4) : [fallbackDesc];
+};
+
+const fallbackCards: Record<'01' | '02' | '03' | '04', TipCard> = {
+  '01': {
+    id: 'tip-01',
+    num: '01',
+    title: 'DAC Arrival & Safe Exit',
+    readTitle: 'Safe Transport After Landing at Dhaka Airport (DAC)',
+    description:
+      'Skip unsolicited touts outside the terminal and use verified airport taxis, shuttle buses, or pre-arranged rides...',
+    image: fallbackImage,
+    href: '/blog/?category=airport-safety',
+    points: [
+      'After exiting via Gates 1 & 2, decline unsolicited taxi or CNG touts approaching inside or right outside the arrivals hall.',
+      'Use official airport car rental counters, the airport shuttle bus, verified ride-sharing pickup zones, or pre-arranged family drivers.',
+      'If arriving late at night, share your live location with family on WhatsApp as soon as you activate Wi-Fi or a local SIM.',
+    ],
+  },
+  '02': {
+    id: 'tip-02',
+    num: '02',
+    title: 'Keep Passport, Cash & Baggage Tags Secure',
+    readTitle: 'Passport, Cash & Baggage Claim Safety',
+    description:
+      'Keep your passport, boarding pass, and baggage claim stickers inside a zipped cross-body bag until you reach home.',
+    image: fallbackImage,
+    href: '/blog/?category=airport-safety',
+    points: [
+      'Keep your passport, boarding pass, and baggage claim stickers inside a zipped cross-body bag until you reach home.',
+      'Hold onto your checked-baggage tag stubs—airport security may verify luggage tags near the exit gate.',
+      'Never hand your passport, phone, or luggage over to strangers or unauthorized helpers offering to speed up exit lines.',
+    ],
+  },
+  '03': {
+    id: 'tip-03',
+    num: '03',
+    title: 'Baggage Belt, Seals & Customs Green Channel',
+    readTitle: 'Baggage Claim & Customs Rules at DAC',
+    description:
+      'Confirm your flight number on luggage belt monitors, check locks and seals, and use the proper Customs channel.',
+    image: fallbackImage,
+    href: '/blog/?category=airport-safety',
+    points: [
+      'Confirm your flight number on the luggage belt identification monitors beside the Arrival Help Desks.',
+      'Use free airport trolleys inside the baggage hall and inspect luggage locks or wrapping seals before leaving the belt area.',
+      'If carrying no dutiable items, pass smoothly through the Customs Green Channel; declare taxable goods beforehand.',
+    ],
+  },
+  '04': {
+    id: 'tip-04',
+    num: '04',
+    title: 'Official SIM, Bank Exchange & 24/7 Helplines',
+    readTitle: 'SIM Cards, Currency Exchange & Emergency Contacts',
+    description:
+      'Buy Bangladeshi SIM cards and exchange currency only at authorized telecom and bank counters inside Arrivals.',
+    image: fallbackImage,
+    href: '/blog/?category=airport-safety',
+    points: [
+      'Buy Bangladeshi SIM cards and exchange currency only at authorized telecom & bank counters inside the Arrivals hall.',
+      'HSIA Official Airport Helpline: dial 13600 or 09614-013600, or visit the free Arrival Help Desks.',
+      'For urgent police/ambulance assistance dial 999 (toll-free), or call the Airport Magistrate (+8801304050603) for overcharging complaints.',
+    ],
+  },
+};
+
+let safetyPosts: any[] = [];
+try {
+  const allBlog = await getCollection('blog', ({ data }) => data.published !== false);
+  safetyPosts = allBlog
+    .filter((post) => post.data.category === 'airport-safety')
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+} catch {
+  safetyPosts = [];
+}
+
+const slotKeys = ['01', '02', '03', '04'] as const;
+const slotMap: Record<(typeof slotKeys)[number], TipCard> = {
+  '01': fallbackCards['01'],
+  '02': fallbackCards['02'],
+  '03': fallbackCards['03'],
+  '04': fallbackCards['04'],
+};
+
+const usedPostIds = new Set<string>();
+const assignedPosts: Partial<Record<(typeof slotKeys)[number], any>> = {};
+
+// 1. Match newest blog post explicitly assigned to Tip 01..04
+for (const slot of slotKeys) {
+  const match = safetyPosts.find(
+    (p) => p.data.safetyTipOrder === slot && !usedPostIds.has(p.id)
+  );
+  if (match) {
+    assignedPosts[slot] = match;
+    usedPostIds.add(match.id);
+  }
+}
+
+// 2. Fill any remaining slot with other newest airport-safety blog posts
+for (const slot of slotKeys) {
+  if (assignedPosts[slot]) continue;
+  const filler = safetyPosts.find((p) => !usedPostIds.has(p.id));
+  if (filler) {
+    assignedPosts[slot] = filler;
+    usedPostIds.add(filler.id);
+  }
+}
+
+for (const slot of slotKeys) {
+  const post = assignedPosts[slot];
+  if (!post) continue;
+  const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+  slotMap[slot] = {
+    id: `tip-${slot}`,
+    num: slot,
+    title: post.data.shortTitle || post.data.title,
+    readTitle: post.data.title,
+    description: post.data.description,
+    image: post.data.coverImage || fallbackImage,
+    href: `/blog/${slug}/`,
+    points: extractPreviewPoints(post.body, post.data.description),
+  };
+}
+
+const featuredTip = slotMap['01'];
+const sideTips = [slotMap['02'], slotMap['03'], slotMap['04']];
+const allTipsMap = Object.fromEntries([featuredTip, ...sideTips].map((t) => [t.id, t]));
+const safeTipsJson = JSON.stringify(allTipsMap).replace(/</g, '\\u003c');
+---
+
+{sectionEnabled && (
+  <section
+    id="airport-safety"
+    data-open-mode={openMode}
+    data-cta-href={ctaHref}
+    aria-label="Bangladesh Airport Arrival Safety Tips"
+    class="bg-dhaka-mist border-b border-dhaka-border/70 py-14 sm:py-20 relative z-10 text-left overflow-x-clip"
+  >
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Single 12-Col, 3-Row Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_auto_auto] items-stretch">
+        
+        <!-- Contained Sandstone Band (Row 2 Behind Card & Tips on Desktop) -->
+        <div
+          aria-hidden="true"
+          class="hidden lg:block lg:col-start-1 lg:col-end-13 lg:row-start-2 lg:row-end-3 -mx-8 xl:-mx-12 bg-[#EAE2CE] border-y-2 border-dashed border-[#D6CBB0] rounded-xl pointer-events-none"
+        ></div>
+
+        <!-- LEFT: Tall Full-Height Portrait Photo Card (Tip 01 from Blog) -->
+        <div class="lg:col-start-1 lg:col-end-6 lg:row-start-1 lg:row-end-4 relative z-20 mb-8 lg:mb-0">
+          <article class="relative w-full h-full min-h-[430px] sm:min-h-[490px] lg:min-h-[540px] rounded-2xl overflow-hidden shadow-[0_22px_50px_rgba(10,34,57,0.22)] flex flex-col justify-end p-6 sm:p-8 bg-dhaka-night text-white group">
+            
+            <img
+              src={featuredTip.image}
+              alt={featuredTip.readTitle}
+              loading="lazy"
+              decoding="async"
+              onerror="if(this.getAttribute('src')!=='/hero-bg.jpg'){this.setAttribute('src','/hero-bg.jpg');}"
+              class="absolute inset-0 w-full h-full object-cover object-[70%_50%] transition-transform duration-500 group-hover:scale-105"
+            />
+
+            <div
+              aria-hidden="true"
+              class="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent pointer-events-none"
+            ></div>
+
+            <div class="relative z-10 space-y-2">
+              <h3 class="text-xl sm:text-2xl font-extrabold leading-snug text-white">
+                <a
+                  href={featuredTip.href}
+                  data-open-safety-tip={openMode === 'modal' ? featuredTip.id : undefined}
+                  class="hover:text-rickshaw-gold transition"
+                >
+                  {featuredTip.title}
+                </a>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
+                {featuredTip.description}
+              </p>
+              <a
+                href={featuredTip.href}
+                data-open-safety-tip={openMode === 'modal' ? featuredTip.id : undefined}
+                class="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-white hover:text-rickshaw-gold pt-1 transition"
+              >
+                <span>Read More</span>
+                <span aria-hidden="true">›</span>
+              </a>
+            </div>
+
+          </article>
+        </div>
+
+        <!-- RIGHT ROW 1: Bold Poster Headline + Intro -->
+        <div class="lg:col-start-6 lg:col-end-13 lg:row-start-1 lg:pl-12 pb-6 lg:pb-8 flex flex-col justify-end">
+          <span class="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-dhaka-green">
+            {eyebrow}
+          </span>
+          <h2 class="text-4xl sm:text-5xl lg:text-[54px] font-black uppercase tracking-tight text-[#2F3233] leading-[0.98] mt-1">
+            {heading}
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-3 max-w-lg leading-relaxed">
+            {intro}
+          </p>
+        </div>
+
+        <!-- RIGHT ROW 2: Tips 02, 03, 04 (Pulled dynamically from Blog) -->
+        <div class="lg:col-start-6 lg:col-end-13 lg:row-start-2 lg:pl-12 py-7 lg:py-9 px-5 sm:px-6 lg:px-0 bg-[#EAE2CE] lg:bg-transparent border-y-2 border-dashed border-[#D6CBB0] lg:border-0 rounded-xl lg:rounded-none relative z-10 space-y-6">
+          {sideTips.map((tip) => (
+            <div class="flex items-start gap-4 sm:gap-5 group">
+              <div class="w-14 h-16 rounded-sm bg-dhaka-green text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
+                <span class="text-[11px] font-extrabold uppercase tracking-widest leading-none opacity-95">
+                  Tip
+                </span>
+                <span class="text-2xl font-black leading-none mt-1">
+                  {tip.num}
+                </span>
+              </div>
+
+              <div class="space-y-1 pt-0.5 max-w-sm">
+                <h3 class="text-base sm:text-[17px] font-extrabold text-[#2F3233] leading-snug group-hover:text-dhaka-green transition-colors">
+                  <a
+                    href={tip.href}
+                    data-open-safety-tip={openMode === 'modal' ? tip.id : undefined}
+                  >
+                    {tip.title}
+                  </a>
+                </h3>
+                <a
+                  href={tip.href}
+                  data-open-safety-tip={openMode === 'modal' ? tip.id : undefined}
+                  class="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-[#2F3233] hover:text-dhaka-green transition"
+                >
+                  <span>Read More</span>
+                  <span aria-hidden="true">›</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- RIGHT ROW 3: Single Rounded Pill CTA -->
+        <div class="lg:col-start-6 lg:col-end-13 lg:row-start-3 lg:pl-12 pt-7 lg:pt-8 flex items-start">
+          <a
+            href={ctaHref}
+            data-open-safety-tip={openMode === 'modal' ? 'all' : undefined}
+            class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide px-8 py-4 rounded-full shadow-sm transition active:scale-95"
+          >
+            {ctaText}
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Quick Checklist Modal (Used when openMode = "modal") -->
+  <dialog
+    id="safetyTipModal"
+    aria-labelledby="safetyModalTitle"
+    class="fixed inset-0 m-auto z-50 w-full h-full max-w-none max-h-none p-4 bg-transparent backdrop:bg-slate-900/60 backdrop:backdrop-blur-xs border-0 overflow-y-auto [&:not([open])]:hidden [&[open]]:flex items-center justify-center"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative text-left text-dhaka-night border border-dhaka-border">
+      <button
+        type="button"
+        id="closeSafetyModalBtn"
+        aria-label="Close safety guide"
+        class="absolute right-5 top-5 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-dhaka-mist hover:text-dhaka-night font-bold text-lg transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <span id="safetyModalBadge" class="inline-block bg-dhaka-green text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-md mb-3">
+        DAC Arrival Guide
+      </span>
+
+      <h3 id="safetyModalTitle" class="text-xl font-extrabold text-dhaka-night pr-8">
+        Dhaka Airport Safety Tips
+      </h3>
+
+      <div id="safetyModalBody" class="mt-4 space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed max-h-[48vh] overflow-y-auto pr-1"></div>
+
+      {helplines.length > 0 && (
+        <div class="mt-5 pt-4 border-t border-dhaka-border/80 bg-dhaka-mist rounded-2xl p-4 text-xs space-y-1.5">
+          <div class="font-extrabold text-dhaka-night uppercase tracking-wider text-[11px]">
+            {helplinesTitle}
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-slate-700">
+            {helplines.map((h) => (
+              <span>
+                <strong>{h.label}:</strong> {h.value}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <a id="safetyModalFullLink" href={ctaHref} class="text-xs font-extrabold text-dhaka-green hover:underline">
+          Read Full Blog Guide →
+        </a>
+        <button
+          type="button"
+          id="doneSafetyModalBtn"
+          class="bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl transition cursor-pointer"
+        >
+          Got It
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script id="safetyTipsDataStore" type="application/json" set:html={safeTipsJson} />
+
+  <script is:inline>
+    (() => {
+      const esc = (s) =>
+        String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      const initSafetyModal = () => {
+        const section = document.getElementById('airport-safety');
+        const modal = document.getElementById('safetyTipModal');
+        const closeBtn = document.getElementById('closeSafetyModalBtn');
+        const doneBtn = document.getElementById('doneSafetyModalBtn');
+        const badgeEl = document.getElementById('safetyModalBadge');
+        const titleEl = document.getElementById('safetyModalTitle');
+        const bodyEl = document.getElementById('safetyModalBody');
+        const fullLinkEl = document.getElementById('safetyModalFullLink');
+        const storeEl = document.getElementById('safetyTipsDataStore');
+
+        if (!section || !modal || modal.dataset.bound) return;
+        modal.dataset.bound = 'true';
+
+        let tipsMap = {};
+        try { tipsMap = JSON.parse(storeEl?.textContent || '{}'); } catch { tipsMap = {}; }
+
+        const defaultCtaHref = section.getAttribute('data-cta-href') || '/blog/?category=airport-safety';
+
+        const openTip = (id) => {
+          if (!badgeEl || !titleEl || !bodyEl) return;
+
+          if (id === 'all') {
+            badgeEl.textContent = 'Full DAC Checklist';
+            titleEl.textContent = 'Bangladesh Airport Arrival Safety Checklist';
+            if (fullLinkEl) {
+              fullLinkEl.setAttribute('href', defaultCtaHref);
+              fullLinkEl.textContent = 'Browse All DAC Safety Blogs →';
+            }
+            const list = Object.values(tipsMap);
+            bodyEl.innerHTML = list
+              .map(
+                (t) => `
+                <div class="border border-dhaka-border rounded-xl p-3.5 bg-white">
+                  <div class="font-extrabold text-dhaka-night text-sm mb-1.5">
+                    <span class="text-dhaka-green mr-1">Tip ${esc(t.num)}:</span>
+                    <a href="${esc(t.href)}" class="hover:text-dhaka-green hover:underline">${esc(t.readTitle)}</a>
+                  </div>
+                  <ul class="space-y-1.5 list-disc pl-4 text-xs text-slate-600">
+                    ${(t.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}
+                  </ul>
+                </div>`
+              )
+              .join('');
+          } else {
+            const tip = tipsMap[id];
+            if (!tip) return;
+            badgeEl.textContent = `Tip ${tip.num}`;
+            titleEl.textContent = tip.readTitle;
+            if (fullLinkEl) {
+              fullLinkEl.setAttribute('href', tip.href || defaultCtaHref);
+              fullLinkEl.textContent = 'Read Full Blog Article →';
+            }
+            bodyEl.innerHTML = `
+              <ul class="space-y-2.5">
+                ${(tip.points || [])
+                  .map(
+                    (p) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                    <span>${esc(p)}</span>
+                  </li>`
+                  )
+                  .join('')}
+              </ul>
+            `;
+          }
+
+          if (!modal.open) modal.showModal();
+        };
+
+        const closeModal = () => {
+          if (modal.open) modal.close();
+        };
+
+        section.addEventListener('click', (e) => {
+          if (section.getAttribute('data-open-mode') !== 'modal') return;
+          const trigger = e.target?.closest?.('[data-open-safety-tip]');
+          if (!trigger) return;
+          e.preventDefault();
+          openTip(trigger.getAttribute('data-open-safety-tip') || 'all');
+        });
+
+        closeBtn?.addEventListener('click', closeModal);
+        doneBtn?.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      };
+
+      document.addEventListener('DOMContentLoaded', initSafetyModal);
+      document.addEventListener('astro:page-load', initSafetyModal);
+    })();
+  </script>
+)}

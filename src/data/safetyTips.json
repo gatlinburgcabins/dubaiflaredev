@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "eyebrow": "Bangladesh Airport (DAC)",
+  "heading": "Safety Tips",
+  "intro": "Landing at Hazrat Shahjalal International Airport? Follow these simple safety checks from baggage claim to your ride home.",
+  "openMode": "blog",
+  "ctaText": "Learn About Dhaka Airport Safety",
+  "ctaHref": "/blog?category=airport-safety",
+  "fallbackImage": "/hero-bg.jpg",
+  "helplinesTitle": "Official Dhaka Airport (HSIA) Contacts",
+  "helplines": [
+    {
+      "label": "Airport Helpline",
+      "value": "13600 / 09614-013600"
+    },
+    {
+      "label": "Emergency (Police/Ambulance)",
+      "value": "999"
+    },
+    {
+      "label": "Magistrate (Complaints)",
+      "value": "+8801304050603"
+    }
+  ]
+}

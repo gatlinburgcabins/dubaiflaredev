@@ -1,0 +1,26 @@
+name: airports
+label: 2b. Search Airports List
+type: file
+path: src/data/airports.json
+fields:
+  - name: airports
+    label: Airports Directory
+    type: object
+    list: true
+    fields:
+      - name: code
+        label: IATA Code (e.g. DAC)
+        type: string
+        required: true
+      - name: city
+        label: City Name
+        type: string
+        required: true
+      - name: country
+        label: Country
+        type: string
+        required: true
+      - name: name
+        label: Airport Name
+        type: string
+        required: true

@@ -1,0 +1,347 @@
+---
+// src/pages/contact.astro
+import Layout from '../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const supportEmail = 'support@dhakaflights.com';
+const infoEmail = 'info@dhakaflights.com';
+
+const contactFaqs = [
+  {
+    q: 'Can DhakaFlights.com cancel, modify, or refund my flight ticket?',
+    a: 'No. DhakaFlights.com is an independent flight comparison and travel guide website—we do not sell tickets or handle payments. For booking changes, seat upgrades, or refunds, please contact the airline or online travel agency (OTA) shown on your booking confirmation email.',
+  },
+  {
+    q: 'How long does it take to get a reply from DhakaFlights support?',
+    a: 'We typically respond to route corrections, technical feedback, and price alert inquiries within 24–48 hours (Sunday–Thursday, Bangladesh Standard Time).',
+  },
+  {
+    q: 'How do I update or unsubscribe from a Flight Price Alert?',
+    a: 'Every price drop email from alerts@dhakaflights.com includes a 1-click Unsubscribe link at the bottom. You can also email support@dhakaflights.com from the address you registered and we will remove your record manually.',
+  },
+];
+
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ContactPage',
+      name: 'Contact DhakaFlights.com',
+      url: `${siteOrigin}/contact/`,
+      mainEntity: {
+        '@type': 'Organization',
+        name: 'DhakaFlights.com',
+        url: `${siteOrigin}/`,
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            email: supportEmail,
+            contactType: 'customer support',
+            availableLanguage: ['English', 'Bengali'],
+          },
+          {
+            '@type': 'ContactPoint',
+            email: infoEmail,
+            contactType: 'partnerships',
+            availableLanguage: ['English', 'Bengali'],
+          },
+        ],
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Contact Us', item: `${siteOrigin}/contact/` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: contactFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
+---
+
+<Layout
+  title="Contact DhakaFlights.com — Support, Route Updates & Inquiries"
+  description="Contact DhakaFlights.com for flight route corrections, terminal updates, price alert assistance, privacy requests, or partnership inquiries."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(contactSchema).replace(/</g, '\\u003c')} slot="head" />
+
+  <!-- 1. Clean Pure White Contact Hero -->
+  <section class="bg-white pt-12 sm:pt-16 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 border-b border-dhaka-border/80 text-center">
+    <div class="max-w-4xl mx-auto space-y-4">
+      <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-dhaka-night" aria-current="page">Contact Us</span>
+      </nav>
+
+      <span class="inline-block bg-dhaka-green-soft text-dhaka-green text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
+        Support &amp; Editorial Desk
+      </span>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-dhaka-night tracking-tight leading-[1.14]">
+        Get in Touch With DhakaFlights.com
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        Flying to Dhaka from the UK, USA, Canada, Italy, Europe, Singapore, or Australia? Reach out for route schedule updates, price alert help, privacy requests, or partnerships.
+      </p>
+
+      <!-- Direct Email Copy Strip -->
+      <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={`mailto:${supportEmail}`}
+          class="inline-flex items-center gap-2 bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-2xs transition"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+          </svg>
+          <span>{supportEmail}</span>
+        </a>
+
+        <button
+          type="button"
+          id="copySupportEmailBtn"
+          data-email={supportEmail}
+          class="inline-flex items-center gap-1.5 bg-dhaka-mist hover:bg-dhaka-green-soft text-dhaka-night hover:text-dhaka-green border border-dhaka-border text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition cursor-pointer"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+          </svg>
+          <span id="copySupportEmailLabel">Copy Email</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Contact Channel Cards -->
+    <div class="max-w-6xl mx-auto mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-2.5 py-1 rounded-full">
+            Editorial &amp; Corrections
+          </span>
+          <h2 class="text-lg font-extrabold text-dhaka-night">Route &amp; Schedule Feedback</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Spotted a terminal switch (DAC T1/T2/T3), baggage rule change, or airline schedule update? Help us keep every route guide accurate.
+          </p>
+        </div>
+        <a
+          href={`mailto:${supportEmail}?subject=Route%20Guide%20Correction%20-%20DhakaFlights`}
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
+        >
+          <span>{supportEmail}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark bg-amber-50 px-2.5 py-1 rounded-full">
+            Price Alerts &amp; Privacy
+          </span>
+          <h2 class="text-lg font-extrabold text-dhaka-night">Alert &amp; Data Requests</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Need help updating a fare alert, managing unsubscription, or requesting deletion of your saved email record under our Privacy Policy?
+          </p>
+        </div>
+        <a
+          href={`mailto:${supportEmail}?subject=Price%20Alert%20or%20Privacy%20Request`}
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
+        >
+          <span>Request Alert / Privacy Help</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-night bg-slate-200/70 px-2.5 py-1 rounded-full">
+            Media &amp; Partnerships
+          </span>
+          <h2 class="text-lg font-extrabold text-dhaka-night">Business &amp; General Inquiries</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Travel partners, aviation media, or Bangladesh travel organizations wishing to collaborate with DhakaFlights.com can reach us directly.
+          </p>
+        </div>
+        <a
+          href={`mailto:${infoEmail}?subject=Partnership%20Inquiry%20-%20DhakaFlights`}
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
+        >
+          <span>{infoEmail}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Soft Green Band: Booking & Dhaka Airport Clarifications (Clean Open Layout) -->
+  <section class="bg-[#EAF3ED] border-b border-dhaka-border/70 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-left">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start">
+      <div class="space-y-3">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-lalbagh">
+          Ticket &amp; Booking Notice
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+          Need Help With an Existing Flight Booking?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong>DhakaFlights.com</strong> is an independent flight comparison and informational guide platform. We never process ticket payments, hold reservations, or issue boarding passes.
+        </p>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          To change travel dates, add extra baggage, or request a refund, please check your confirmation email and contact the <strong>airline or booking partner</strong> where you completed checkout.
+        </p>
+      </div>
+
+      <div class="space-y-3 md:border-l md:border-dhaka-green/20 md:pl-10">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-dhaka-green">
+          Official Airport Assistance
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+          Landing at Dhaka Airport (DAC) Today?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          For urgent lost luggage, terminal directions, or transport complaints inside Hazrat Shahjalal International Airport (HSIA), contact official airport desks directly:
+        </p>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-dhaka-night font-semibold">
+          <li>• <strong>HSIA Airport Helpline:</strong> 13600 / 09614-013600</li>
+          <li>• <strong>National Emergency (Police / Medical):</strong> 999 (Toll-Free)</li>
+          <li>• <strong>Airport Magistrate (Complaints):</strong> +8801304050603</li>
+        </ul>
+        <div class="pt-1">
+          <a href="/blog/dac-official-sim-exchange-helplines/" class="text-xs font-extrabold text-dhaka-green hover:underline">
+            Read Full DAC Helplines &amp; SIM Guide →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Self-Service Shortcuts & Contact FAQs (White Section) -->
+  <section class="bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-left">
+    <div class="max-w-6xl mx-auto space-y-12">
+      
+      <!-- Fast Self-Service Tools -->
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">Instant Answers</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight mt-0.5">
+              Helpful Self-Service Resources
+            </h2>
+          </div>
+          <a href="/about/" class="text-xs font-extrabold text-dhaka-green hover:underline">
+            About Mohammed Rakib &amp; Editorial Standards →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <a href="/flights/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">Route Directory</span>
+            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+              All Flights to Dhaka →
+            </span>
+          </a>
+
+          <a href="/tools/dac-baggage-customs-checker/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark block">Customs Tool</span>
+            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+              NBR Baggage Checker →
+            </span>
+          </a>
+
+          <a href="/tools/bangladesh-transfer-transit-checker/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-lalbagh block">Transit Tool</span>
+            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+              Transit &amp; DAC Transfer →
+            </span>
+          </a>
+
+          <button
+            type="button"
+            data-open-alert
+            data-origin="LHR"
+            data-dest="DAC"
+            class="text-left bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group cursor-pointer"
+          >
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">Fare Tracker</span>
+            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+              Set Free Price Alert →
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean Hairline FAQs -->
+      <div class="space-y-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+          Common Support Questions
+        </h2>
+        <div class="divide-y divide-dhaka-border border-y border-dhaka-border">
+          {contactFaqs.map((faq, idx) => (
+            <details class="group" open={idx === 0}>
+              <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
+                <h3 class="text-sm sm:text-[15px] font-bold text-dhaka-night group-hover:text-dhaka-green group-open:text-dhaka-green transition-colors">
+                  {faq.q}
+                </h3>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  aria-hidden="true"
+                  class="w-4 h-4 text-slate-400 group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <p class="pb-5 pr-4 sm:pr-8 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                {faq.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<style>
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const initContactCopy = () => {
+      const btn = document.getElementById('copySupportEmailBtn');
+      const label = document.getElementById('copySupportEmailLabel');
+      if (!btn || !label || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-email') || 'support@dhakaflights.com';
+        try {
+          await navigator.clipboard.writeText(email);
+          label.textContent = 'Email Copied!';
+          setTimeout(() => { label.textContent = 'Copy Email'; }, 1800);
+        } catch {
+          label.textContent = email;
+        }
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initContactCopy);
+    document.addEventListener('astro:page-load', initContactCopy);
+  })();
+</script>

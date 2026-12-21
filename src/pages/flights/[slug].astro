@@ -1,0 +1,329 @@
+---
+// src/pages/flights/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import HeroSearch from '../../components/HeroSearch.astro';
+import RouteFactsStrip from '../../components/route/RouteFactsStrip.astro';
+import RouteLiveDeals from '../../components/route/RouteLiveDeals.astro';
+import RouteAirlinesTable from '../../components/route/RouteAirlinesTable.astro';
+import CorridorPlaybook from '../../components/route/CorridorPlaybook.astro';
+import RouteSeasonalityChart from '../../components/route/RouteSeasonalityChart.astro';
+import RouteEditorialGuide from '../../components/route/RouteEditorialGuide.astro';
+import RouteFaqs from '../../components/route/RouteFaqs.astro';
+import RouteSources from '../../components/route/RouteSources.astro';
+import heroData from '../../data/hero.json';
+import { getCollection, render } from 'astro:content';
+import { fetchRouteDeals } from '../../lib/dealsFetcher';
+import {
+  buildAirlineRows,
+  buildMonthTrends,
+  buildRouteSchema,
+  buildRouteSearchLink,
+  getDestProfile,
+  resolveRouteCurrency,
+  type AlternateHub,
+  type RelatedRouteLink,
+} from '../../lib/routeHelpers';
+
+export async function getStaticPaths() {
+  let cmsEntries: any[] = [];
+  try {
+    cmsEntries = await getCollection('routes', ({ data }) => data.published !== false);
+  } catch {
+    cmsEntries = [];
+  }
+
+  return cmsEntries.map((entry) => {
+    const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+    return {
+      params: { slug },
+      props: { entry, allEntries: cmsEntries },
+    };
+  });
+}
+
+const { entry, allEntries } = Astro.props;
+const { Content } = await render(entry);
+
+const d = entry.data;
+const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+const originCode = (d.originCode || 'LHR').toUpperCase();
+const originCity = d.originCity || originCode;
+const originAirport = d.originAirport || `${originCity} (${originCode})`;
+const originCountry = d.originCountry || '';
+const destCode = (d.destCode || 'DAC').toUpperCase();
+const destCity = d.destCity || 'Dhaka';
+const destAirport = d.destAirport || 'Hazrat Shahjalal International Airport';
+const distance = d.distance || `${originCode} → ${destCode} Route`;
+const timeDiff = d.timeDiff || 'Bangladesh (GMT+6)';
+const duration = d.duration || '10h 30m';
+const direct = d.direct ?? true;
+const bestMonths = d.bestMonths || 'Feb–Mar, May, Sep–Nov';
+const typicalFare = d.typicalFare || '';
+const routeHeroImage = d.heroImage || '/hero-bg.jpg';
+const corridorHighlight = d.corridorHighlight || null;
+
+const apiCurrency = resolveRouteCurrency(d.currency, originCode, originCountry);
+const apiBase = (import.meta.env.PUBLIC_WORKER_URL || '').replace(/\/$/, '');
+const whiteLabelUrl = (
+  heroData?.searchHostUrl ||
+  import.meta.env.PUBLIC_WHITE_LABEL_URL ||
+  'https://search.dhakaflights.com'
+).replace(/\/$/, '');
+
+const ssrDeals = await fetchRouteDeals({
+  origin: originCode,
+  dest: destCode,
+  currency: apiCurrency,
+  searchHost: whiteLabelUrl,
+});
+
+const initialFareLabel = ssrDeals.lowestRound
+  ? 'Lowest Recent Return'
+  : ssrDeals.lowestAny
+    ? 'Lowest Recent One-Way'
+    : typicalFare
+      ? 'Typical Return Fare'
+      : 'Best Value Months';
+
+const initialFareValue = ssrDeals.lowestAny
+  ? `From ${ssrDeals.lowestAny.symbol}${ssrDeals.lowestAny.price.toLocaleString()}`
+  : typicalFare || bestMonths;
+
+const airlineRows = buildAirlineRows({
+  airlineOptions: d.airlineOptions,
+  airlines: d.airlines,
+  direct,
+  duration,
+  originCode,
+  destCode,
+});
+const airlineNames = airlineRows.map((a) => a.name);
+const routeSummary =
+  d.routeSummary ||
+  `Compare ${airlineNames.slice(0, 4).join(', ')} flying between ${originAirport} (${originCode}) and ${destAirport} (${destCode}).`;
+
+const { nowDhakaISO, monthPoints, seasonLinePath, seasonAreaPath } = buildMonthTrends({
+  originCode,
+  destCode,
+  whiteLabelUrl,
+  cheapMonths: d.cheapMonths,
+  peakMonths: d.peakMonths,
+});
+
+const validCmsTips = (d.tips ?? []).filter((t: any): t is string => typeof t === 'string' && t.trim().length > 0);
+const tips =
+  validCmsTips.length > 0
+    ? validCmsTips
+    : [
+        `Compare non-stop and 1-stop carriers flying from ${originCity} (${originCode}) to ${destCity} (${destCode}).`,
+        'Book 6 to 10 weeks ahead for lower economy fares outside winter and Eid travel peaks.',
+        'Verify baggage allowance, transit rules, and Bangladesh visa or NVR requirements before departure.',
+      ];
+
+const validCmsFaqs = (d.faqs ?? []).filter(
+  (f: any): f is { q: string; a: string } => Boolean(f?.q?.trim()) && Boolean(f?.a?.trim())
+);
+const faqs =
+  validCmsFaqs.length > 0
+    ? validCmsFaqs
+    : [
+        {
+          q: `How long is a flight from ${originCity} (${originCode}) to ${destCity} (${destCode})?`,
+          a: `Travel time from ${originCity} (${originCode}) to ${destCity} (${destCode}) is around ${duration} on ${direct ? 'non-stop or fastest direct' : 'the fastest 1-stop'} flights. Connecting itineraries vary depending on layover duration.`,
+        },
+        {
+          q: `Which airlines fly from ${originCity} to ${destCity}?`,
+          a: `Popular carriers operating on the ${originCity} to ${destCity} route include ${airlineNames.join(', ')}.`,
+        },
+        {
+          q: `When is it usually cheaper to fly from ${originCity} to ${destCity}?`,
+          a: `Lower fares are typically found outside winter and Eid travel peaks—often during ${bestMonths}, especially when booking 6 to 10 weeks in advance for mid-week departures.`,
+        },
+      ];
+
+const ssrSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode);
+const businessSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode, 'c');
+
+const alternateHubs: AlternateHub[] = [
+  { code: 'DAC', city: 'Dhaka' },
+  { code: 'ZYL', city: 'Sylhet' },
+  { code: 'CGP', city: 'Chattogram' },
+]
+  .filter((h) => h.code !== destCode)
+  .slice(0, 2)
+  .map((h) => {
+    const internalMatch = allEntries.find(
+      (item: any) =>
+        String(item.data.originCode || '').toUpperCase() === originCode &&
+        String(item.data.destCode || '').toUpperCase() === h.code
+    );
+    if (internalMatch) {
+      const matchSlug = internalMatch.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+      return { ...h, isInternal: true, href: `/flights/${matchSlug}/` };
+    }
+    return { ...h, isInternal: false, href: buildRouteSearchLink(whiteLabelUrl, originCode, h.code) };
+  });
+
+const otherRoutes: RelatedRouteLink[] = [...allEntries]
+  .filter((item: any) => item.id !== entry.id)
+  .sort((a: any, b: any) =>
+    String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id))
+  )
+  .slice(0, 6)
+  .map((r: any) => ({
+    slug: r.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, ''),
+    originCity: r.data.originCity || r.data.originCode,
+    originCode: r.data.originCode,
+    destCity: r.data.destCity || r.data.destCode || 'Dhaka',
+  }));
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/flights/${slug}/`;
+const updatedLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Dhaka',
+}).format(new Date());
+
+const routeSchema = buildRouteSchema({
+  siteOrigin,
+  pageUrl,
+  title: d.title,
+  description: d.description,
+  nowDhakaISO,
+  originAirport,
+  originCode,
+  originCity,
+  destAirport,
+  destCode,
+  destCity,
+  airlineRows,
+  faqs,
+});
+
+const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
+const pageTitleSuffix = ssrDeals.lowestRound
+  ? ` from ${ssrDeals.lowestRound.symbol}${ssrDeals.lowestRound.price.toLocaleString()}`
+  : '';
+---
+
+<Layout
+  title={`Cheap Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})${pageTitleSuffix} | DhakaFlights.com`}
+  description={d.description}
+  image={routeHeroImage}
+  transparentNav={true}
+>
+  <script type="application/ld+json" set:html={safeSchema} slot="head" />
+
+  <!-- BAND 1: Hero Banner + Search + Route Facts Strip -->
+  <HeroSearch
+    customHeadline={d.title}
+    customSubheadline={d.description}
+    customBgImage={routeHeroImage}
+    breadcrumbParentLabel="Flight Routes"
+    breadcrumbParentHref="/flights/"
+    breadcrumbLabel={`Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
+    presetOriginCode={originCode}
+    presetOriginCity={originCity}
+    presetOriginAirport={originAirport}
+    presetDestCode={destCode}
+    presetDestCity={destCity}
+    presetDestAirport={destAirport}
+    disableGeo={true}
+    compact={true}
+    containerWidth="max-w-7xl"
+  />
+  <RouteFactsStrip
+    distance={distance}
+    duration={duration}
+    direct={direct}
+    timeDiff={timeDiff}
+    initialFareLabel={initialFareLabel}
+    initialFareValue={initialFareValue}
+    highlightFare={Boolean(ssrDeals.lowestAny || typicalFare)}
+  />
+
+  <!-- BAND 2: Live / Recent Flight Deals -->
+  <RouteLiveDeals
+    apiBase={apiBase}
+    originCode={originCode}
+    originCity={originCity}
+    destCode={destCode}
+    destCity={destCity}
+    apiCurrency={apiCurrency}
+    whiteLabelUrl={whiteLabelUrl}
+    ssrDeals={ssrDeals}
+    ssrSearchHref={ssrSearchHref}
+    typicalFare={typicalFare}
+    bestMonths={bestMonths}
+  />
+
+  <!-- BAND 3: Airlines Table + Corridor Playbook -->
+  <div class="bg-dhaka-mist pb-12 text-left">
+    <RouteAirlinesTable
+      originCode={originCode}
+      originCity={originCity}
+      destCode={destCode}
+      destCity={destCity}
+      routeSummary={routeSummary}
+      airlineRows={airlineRows}
+      ssrSearchHref={ssrSearchHref}
+      whiteLabelUrl={whiteLabelUrl}
+    />
+    <CorridorPlaybook
+      originCode={originCode}
+      originCity={originCity}
+      originCountry={originCountry}
+      destCode={destCode}
+      destCity={destCity}
+      direct={direct}
+      showPlaybook={d.showPlaybook}
+      corridorHighlight={corridorHighlight}
+      playbookEyebrow={d.playbookEyebrow}
+      playbookHeading={d.playbookHeading}
+      playbookSubtitle={d.playbookSubtitle}
+      playbookCards={d.playbookCards}
+    />
+  </div>
+
+  <!-- BAND 4: 12-Month Seasonality Graph + Editorial Guide & Sidebar -->
+  <div class="bg-white border-y border-dhaka-border py-12 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <RouteSeasonalityChart
+        originCode={originCode}
+        originCity={originCity}
+        destCode={destCode}
+        destCity={destCity}
+        whiteLabelUrl={whiteLabelUrl}
+        monthPoints={monthPoints}
+        seasonLinePath={seasonLinePath}
+        seasonAreaPath={seasonAreaPath}
+      />
+      <RouteEditorialGuide
+        originCode={originCode}
+        originCity={originCity}
+        originCountry={originCountry}
+        destCode={destCode}
+        destCity={destCity}
+        nowDhakaISO={nowDhakaISO}
+        updatedLabel={updatedLabel}
+        tips={tips}
+        businessSearchHref={businessSearchHref}
+        alternateHubs={alternateHubs}
+        whiteLabelUrl={whiteLabelUrl}
+        destProfile={getDestProfile(destCode)}
+      >
+        <Content />
+      </RouteEditorialGuide>
+    </div>
+  </div>
+
+  <!-- BAND 5: Route FAQs & More Routes -->
+  <RouteFaqs
+    originCity={originCity}
+    destCity={destCity}
+    faqs={faqs}
+    otherRoutes={otherRoutes}
+  />
+  <RouteSources updatedLabel={updatedLabel} sources={d.sources} />
+</Layout>

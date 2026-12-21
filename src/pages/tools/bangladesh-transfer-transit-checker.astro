@@ -1,0 +1,560 @@
+---
+// src/pages/tools/bangladesh-transfer-transit-checker.astro
+import Layout from '../../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/tools/bangladesh-transfer-transit-checker/`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Bangladesh Transit Visa & DAC Airport Transfer Planner',
+      url: pageUrl,
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Tools', item: `${siteOrigin}/tools/` },
+        { '@type': 'ListItem', position: 3, name: 'Transit & DAC Transfer Planner', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Transit Visa Checker & Dhaka Airport (DAC) Connection Planner | DhakaFlights.com"
+  description="Interactive tool to check UK DATV, Schengen ATV, EU Permesso exemptions, and separate-ticket transit risks when flying to Bangladesh, plus plan your Dhaka (DAC) transfer buffer."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} slot="head" />
+
+  <header class="bg-white border-b border-dhaka-border pt-12 sm:pt-14 pb-8 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+          <a href="/" class="hover:text-dhaka-green transition">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools/" class="hover:text-dhaka-green transition">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-dhaka-night" aria-current="page">Transit &amp; DAC Transfer Planner</span>
+        </nav>
+
+        <!-- Tool Suite Switcher -->
+        <div class="inline-flex items-center bg-dhaka-mist border border-dhaka-border rounded-xl p-1 gap-1 text-xs">
+          <a
+            href="/tools/dac-baggage-customs-checker/"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-dhaka-green font-bold transition"
+          >
+            ← Customs &amp; Baggage
+          </a>
+          <span class="px-3 py-1.5 rounded-lg bg-dhaka-green text-white font-extrabold">
+            Transit &amp; DAC Transfer
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-dhaka-green bg-dhaka-green-soft px-3 py-1 rounded-full">
+          Pre-Flight Connection &amp; Dhaka Arrival Utility
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-dhaka-night tracking-tight leading-tight">
+          Transit Visa Checker &amp; Dhaka (DAC) Transfer Planner
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+          Check whether your layover requires an airport transit visa before booking, and calculate safe arrival buffers at Hazrat Shahjalal International Airport (DAC).
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-dhaka-mist/70 py-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      
+      <!-- TOOL 1: Interactive Transit Visa Risk Checker -->
+      <div class="bg-white border border-dhaka-border rounded-3xl p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <span class="w-9 h-9 rounded-xl bg-dhaka-green text-white flex items-center justify-center font-black text-sm shrink-0">
+            1
+          </span>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">
+              Mid-Journey Layover Check
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night leading-tight">
+              Do You Need a Transit Visa?
+            </h2>
+          </div>
+        </div>
+
+        <!-- Passport Toggle -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            1. Your Traveling Passport
+          </span>
+          <div id="trPassportTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-tr-passport="bd"
+              aria-pressed="true"
+              class="px-3.5 py-2.5 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer"
+            >
+              Bangladeshi Passport
+            </button>
+            <button
+              type="button"
+              data-tr-passport="tier1"
+              aria-pressed="false"
+              class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer"
+            >
+              US / UK / CA / EU / AU / SG
+            </button>
+          </div>
+        </div>
+
+        <!-- Valid Visa / Permit Pills (BD Passport) -->
+        <div id="trExemptionWrap" class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            2. Valid Visas or Residence Permits Held
+          </span>
+          <div id="trExemptionTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-tr-ex="none" aria-pressed="true" class="px-3 py-2 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer">
+              None of these
+            </button>
+            <button type="button" data-tr-ex="us_ca_au" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              Valid US / CA / AU Visa or PR
+            </button>
+            <button type="button" data-tr-ex="uk" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              Valid UK Visa / eVisa
+            </button>
+            <button type="button" data-tr-ex="eu_permit" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              EU Residence Permit / Type D
+            </button>
+            <button type="button" data-tr-ex="schengen_c" aria-pressed="false" class="sm:col-span-2 px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              Schengen Tourist Visa (Type C Short-Stay)
+            </button>
+          </div>
+        </div>
+
+        <!-- Layover Hub Pills -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            3. Layover Hub / Country
+          </span>
+          <div id="trHubTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-tr-hub="gulf" aria-pressed="true" class="sm:col-span-2 px-3 py-2 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer">
+              Doha / Dubai / Abu Dhabi / Istanbul / Riyadh
+            </button>
+            <button type="button" data-tr-hub="uk" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              UK (LHR / LGW / MAN)
+            </button>
+            <button type="button" data-tr-hub="schengen_1" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              1 Schengen Stop (FCO / FRA)
+            </button>
+            <button type="button" data-tr-hub="schengen_2" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              2 Schengen Stops (MXP+FRA)
+            </button>
+            <button type="button" data-tr-hub="india" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              India (DEL / BOM / CCU)
+            </button>
+          </div>
+        </div>
+
+        <!-- Booking Type Pills -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            4. Ticket Structure
+          </span>
+          <div id="trTicketTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-tr-ticket="single" aria-pressed="true" class="px-3 py-2.5 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer">
+              Single Ticket (Through-Checked)
+            </button>
+            <button type="button" data-tr-ticket="separate" aria-pressed="false" class="px-3 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer">
+              Separate Self-Transfer Tickets
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Transit Verdict Card -->
+        <div id="trResultBox" class="rounded-2xl border-2 border-dhaka-green bg-dhaka-green-soft/40 p-5 space-y-2">
+          <span id="trBadge" class="inline-block bg-dhaka-green text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            Low Transit Risk
+          </span>
+          <h3 id="trTitle" class="text-base font-extrabold text-dhaka-night"></h3>
+          <p id="trBody" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Advisory only: Airlines enforce official IATA Timatic rules at check-in. Always verify exact transit requirements with your airline before purchase.
+        </p>
+      </div>
+
+      <!-- TOOL 2: Interactive Dhaka Airport (DAC) Transfer Planner -->
+      <div class="bg-white border border-dhaka-border rounded-3xl p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <span class="w-9 h-9 rounded-xl bg-dhaka-night text-white flex items-center justify-center font-black text-sm shrink-0">
+            2
+          </span>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">
+              Upon Landing at Dhaka (DAC)
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night leading-tight">
+              DAC Transfer &amp; City Arrival Planner
+            </h2>
+          </div>
+        </div>
+
+        <!-- Arrival Window Segmented Toggle -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            1. Estimated DAC Landing Window
+          </span>
+          <div id="dacTimeTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-dac-time="night" aria-pressed="true" class="px-3.5 py-2.5 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-left transition cursor-pointer">
+              <span class="block text-xs font-extrabold">Late Night / Early AM</span>
+              <span class="block text-[11px] opacity-80">10:30 PM – 6:30 AM</span>
+            </button>
+            <button type="button" data-dac-time="day" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-left transition cursor-pointer">
+              <span class="block text-xs font-extrabold">Daytime / Evening</span>
+              <span class="block text-[11px] text-slate-500">8:00 AM – 10:00 PM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Destination Selectors -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            2. Where Are You Heading Next?
+          </span>
+          <div id="dacStepTabs" class="grid grid-cols-1 gap-2">
+            <button type="button" data-dac-step="dom_sep" aria-pressed="true" class="px-3.5 py-2.5 rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer flex items-center justify-between">
+              <span>Domestic Flight (ZYL / CGP / CXB) — Separate Ticket</span>
+              <span class="text-[11px] opacity-80">~3.5–4h</span>
+            </button>
+            <button type="button" data-dac-step="dom_single" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between">
+              <span>Domestic Flight — Single Through-Ticket</span>
+              <span class="text-[11px] text-slate-500">~2–3h</span>
+            </button>
+            <button type="button" data-dac-step="uttara" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between">
+              <span>Uttara (~3.5 km from DAC)</span>
+              <span class="text-[11px] text-slate-500">10–30m</span>
+            </button>
+            <button type="button" data-dac-step="gulshan" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between">
+              <span>Gulshan / Banani / Baridhara (~10–12 km)</span>
+              <span class="text-[11px] text-slate-500">20–75m</span>
+            </button>
+            <button type="button" data-dac-step="dhanmondi" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between">
+              <span>Central Dhaka (Farmgate / Dhanmondi / Motijheel)</span>
+              <span class="text-[11px] text-slate-500">30–90+m</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live DAC Transfer Timeline Box -->
+        <div id="dacResultBox" class="rounded-2xl border border-dhaka-border bg-dhaka-mist/70 overflow-hidden">
+          <div class="bg-dhaka-night text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold block">
+                Recommended Buffer / ETA
+              </span>
+              <h3 id="dacTitle" class="text-sm sm:text-base font-extrabold leading-snug mt-0.5"></h3>
+            </div>
+            <span id="dacBufferPill" class="bg-[#E12D39] text-white text-xs font-black px-3 py-1.5 rounded-full shrink-0"></span>
+          </div>
+
+          <div class="p-5 space-y-3">
+            <ul id="dacBullets" class="space-y-2.5 text-xs sm:text-sm text-slate-700"></ul>
+            <div class="pt-3 border-t border-dhaka-border/80 flex flex-wrap gap-4 text-xs font-extrabold text-dhaka-green">
+              <a href="/blog/dac-arrival-safe-exit-transport/" class="hover:underline">Safe Exit Guide →</a>
+              <a href="/blog/dhaka-airport-dac-terminals-arrival-immigration-guide/" class="hover:underline">Terminal 1/2/3 Info →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<script is:inline>
+  (() => {
+    const initTransitTools = () => {
+      const trPassTabs = document.getElementById('trPassportTabs');
+      const trExWrap = document.getElementById('trExemptionWrap');
+      const trExTabs = document.getElementById('trExemptionTabs');
+      const trHubTabs = document.getElementById('trHubTabs');
+      const trTicketTabs = document.getElementById('trTicketTabs');
+
+      const trBox = document.getElementById('trResultBox');
+      const trBadge = document.getElementById('trBadge');
+      const trTitle = document.getElementById('trTitle');
+      const trBody = document.getElementById('trBody');
+
+      const dacTimeTabs = document.getElementById('dacTimeTabs');
+      const dacStepTabs = document.getElementById('dacStepTabs');
+      const dacPill = document.getElementById('dacBufferPill');
+      const dacTitle = document.getElementById('dacTitle');
+      const dacBullets = document.getElementById('dacBullets');
+
+      if (!trPassTabs || !dacStepTabs || trPassTabs.dataset.bound) return;
+      trPassTabs.dataset.bound = 'true';
+
+      const trState = {
+        passport: 'bd',
+        exemption: 'none',
+        hub: 'gulf',
+        ticket: 'single',
+      };
+
+      const dacState = {
+        time: 'night',
+        step: 'dom_sep',
+      };
+
+      const syncTabGroup = (container, attr, activeVal, extraBase = 'px-3 py-2') => {
+        if (!container) return;
+        container.querySelectorAll(`[${attr}]`).forEach((btn) => {
+          const isMatch = btn.getAttribute(attr) === activeVal;
+          btn.setAttribute('aria-pressed', String(isMatch));
+          const spanSuffix = btn.className.includes('sm:col-span-2') ? ' sm:col-span-2' : '';
+          const flexSuffix = btn.className.includes('flex items-center justify-between')
+            ? ' flex items-center justify-between'
+            : '';
+          btn.className = isMatch
+            ? `${extraBase} rounded-xl border-2 border-dhaka-green bg-dhaka-green-soft/60 text-dhaka-green text-xs font-extrabold text-left transition cursor-pointer${spanSuffix}${flexSuffix}`
+            : `${extraBase} rounded-xl border border-dhaka-border bg-white hover:border-dhaka-green/60 text-dhaka-night text-xs font-bold text-left transition cursor-pointer${spanSuffix}${flexSuffix}`;
+        });
+      };
+
+      const updateTransit = () => {
+        const { passport: pass, exemption: ex, hub, ticket } = trState;
+        if (trExWrap) trExWrap.classList.toggle('hidden', pass !== 'bd');
+
+        let level = 'green';
+        let badgeTxt = 'Typically Airside / Visa-Free Transit';
+        let titleTxt = 'Low transit visa risk on standard airside transit';
+        let bodyTxt = '';
+
+        if (ticket === 'separate') {
+          level = 'red';
+          badgeTxt = 'High Risk — Landside Entry Required';
+          titleTxt = 'Separate tickets usually require clearing border control';
+          bodyTxt =
+            'When flying on separate self-transfer tickets, you normally must pass passport immigration to collect bags and check in again. Check full visitor/entry authorization rules—even US/UK/EU citizens may need UK ETA or Indian e-Visa.';
+        } else if (pass === 'tier1') {
+          if (hub === 'india') {
+            level = 'amber';
+            badgeTxt = 'Check Airline / Single-PNR Rules';
+            titleTxt = 'Verify airside baggage transfer in India';
+            bodyTxt =
+              'On a single through-ticket (same PNR), airside transit at Delhi/Mumbai without clearing immigration is typically allowed, whereas any terminal change requiring landside exit requires an Indian e-Visa or regular visa.';
+          } else {
+            level = 'green';
+            badgeTxt = 'Standard Single-Ticket Transit';
+            titleTxt = 'Smooth airside transit on single-ticket itineraries';
+            bodyTxt =
+              'Ensure your passport has 6+ months validity and verify your destination Bangladesh entry document (30-day Visa on Arrival, NVR seal, or pre-arranged visa).';
+          }
+        } else {
+          if (hub === 'gulf') {
+            level = 'green';
+            badgeTxt = 'Typically Airside Exempt';
+            titleTxt = 'Doha, Dubai, Abu Dhabi & Istanbul keep you airside';
+            bodyTxt =
+              'Single-ticket connections via DOH, DXB, AUH, IST, or Saudia hubs generally allow Bangladeshi passport holders to remain inside the international transit zone without a transit visa (unless leaving the airport).';
+          } else if (hub === 'uk') {
+            if (ex === 'us_ca_au' || ex === 'uk' || ex === 'eu_permit') {
+              level = 'amber';
+              badgeTxt = 'Potential UK DATV Exemption';
+              titleTxt = 'Eligible US/CA/AU/UK visas or EU Residence Permits often exempt UK airside transit';
+              bodyTxt =
+                'Bangladesh is a UK DATV nationality, but valid US/CA/AU/NZ visas, UK visas, or uniform-format EU/EEA Residence Permits (e.g. Italian Permesso) / Type D visas frequently qualify for UK airside DATV exemption under GOV.UK rules. Verify exact validity dates and transit hours with your airline.';
+            } else {
+              level = 'red';
+              badgeTxt = 'UK Transit Visa Required (DATV)';
+              titleTxt = 'Bangladeshi passports require a UK Direct Airside Transit Visa here';
+              bodyTxt =
+                'Even when staying airside at Heathrow, Gatwick, or Manchester, Bangladeshi nationals need a UK DATV. A standard Schengen Type C tourist visa does NOT exempt you—you need an eligible US/CA/AU/UK/EU residence exemption or a UK DATV.';
+            }
+          } else if (hub === 'schengen_1') {
+            if (ex === 'eu_permit' || ex === 'schengen_c' || ex === 'us_ca_au') {
+              level = 'amber';
+              badgeTxt = 'Possible Schengen ATV Exemption';
+              titleTxt = 'EU/Schengen permits & valid US/CA visas usually exempt Category A ATV';
+              bodyTxt =
+                'Valid Schengen visas, EU/Schengen residence permits (e.g. Italian Permesso), or valid US/Canadian/Japanese visas generally exempt Bangladeshi nationals from an Airport Transit Visa (Category A) when staying airside at ONE Schengen airport.';
+            } else {
+              level = 'red';
+              badgeTxt = 'Schengen ATV Required';
+              titleTxt = 'Single Schengen stops require an Airport Transit Visa (Category A)';
+              bodyTxt =
+                'Under EU Visa Code Annex IV, Bangladeshi passport holders transiting Frankfurt, Paris, Rome, Amsterdam, or Lisbon need a Schengen ATV unless holding an eligible EU/US/Canada visa or residence permit. (A UK visa alone does NOT exempt you.)';
+            }
+          } else if (hub === 'schengen_2') {
+            if (ex === 'eu_permit' || ex === 'schengen_c') {
+              level = 'amber';
+              badgeTxt = 'Schengen Border Entry';
+              titleTxt = 'Two Schengen stops require crossing Schengen border control';
+              bodyTxt =
+                'Flights connecting between two Schengen airports (such as Rome → Frankfurt) operate as intra-Schengen flights—ensure your Schengen visa or EU residence permit covers entry on both dates.';
+            } else {
+              level = 'red';
+              badgeTxt = 'Full Schengen Visa Required (Category C)';
+              titleTxt = 'Double Schengen stops CANNOT use an Airport Transit Visa';
+              bodyTxt =
+                'Connecting through two Schengen airports requires clearing border control inside Europe. A valid US/UK/Canadian visa or Category A ATV is NOT enough—you need a full Schengen Visa (Category C) or a 1-stop Doha/Dubai/Istanbul flight instead.';
+            }
+          } else if (hub === 'india') {
+            level = 'red';
+            badgeTxt = 'Strict Check Required';
+            titleTxt = 'Confirm airside baggage transfer & Indian transit rules';
+            bodyTxt =
+              'While some single-PNR international transfers at Delhi/Mumbai stay airside, terminal switches or airline policies often cause boarding refusals for Bangladeshi passports without an Indian visa. Compare Doha/Dubai/Istanbul options if unsure.';
+          }
+        }
+
+        if (trBox) {
+          trBox.className =
+            level === 'red'
+              ? 'rounded-2xl border-2 border-[#E12D39] bg-red-50/60 p-5 space-y-2'
+              : level === 'amber'
+                ? 'rounded-2xl border-2 border-rickshaw-gold bg-amber-50/70 p-5 space-y-2'
+                : 'rounded-2xl border-2 border-dhaka-green bg-dhaka-green-soft/40 p-5 space-y-2';
+        }
+        if (trBadge) {
+          trBadge.className =
+            level === 'red'
+              ? 'inline-block bg-[#E12D39] text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full'
+              : level === 'amber'
+                ? 'inline-block bg-rickshaw-gold text-dhaka-night text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full'
+                : 'inline-block bg-dhaka-green text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full';
+          trBadge.textContent = badgeTxt;
+        }
+        if (trTitle) trTitle.textContent = titleTxt;
+        if (trBody) trBody.textContent = bodyTxt;
+      };
+
+      const updateDacPlan = () => {
+        const { step, time } = dacState;
+
+        let pill = '';
+        let title = '';
+        let items = [];
+
+        if (step === 'dom_sep') {
+          pill = '3.5 – 4 hrs';
+          title = 'Allow 3.5 to 4 hours between separate flights at DAC';
+          items = [
+            'DAC International (Terminals 1/2/3) and the Domestic Terminal are separate buildings with no airside link.',
+            'Clear passport immigration, claim checked luggage, pass Customs, and walk/shuttle outside to the Domestic Terminal.',
+            'Verify on your e-ticket whether your international flight lands at T1, T2, or Terminal 3.',
+            time === 'night'
+              ? 'Late-night international arrivals often mean waiting for the earliest morning domestic wave (~7:00 AM)—plan lounge or hotel rest.'
+              : 'Daytime domestic check-in desks usually close 45–60 minutes before takeoff.',
+          ];
+        } else if (step === 'dom_single') {
+          pill = '2 – 3 hrs';
+          title = 'Verify through-checked bags with your airline at check-in';
+          items = [
+            'Even on a single ticket (e.g. Biman international + domestic leg), you clear passport immigration and customs at your first port of entry unless pre-cleared.',
+            'Ask check-in staff at your origin airport whether luggage must be collected at DAC before domestic re-drop.',
+            'Keep HSIA helpline 13600 handy if a delay threatens your onward domestic connection.',
+          ];
+        } else if (step === 'uttara') {
+          pill = time === 'night' ? '10–15 min' : '15–30 min';
+          title = 'Uttara is ~3.5 km from Hazrat Shahjalal Airport';
+          items = [
+            'Exit via Gates 1 & 2 and walk past unsolicited taxi touts to your pre-arranged driver or official Uber/Pathao pickup zone.',
+            'Keep local BDT small notes ready or activate a local SIM at authorized arrival counters inside the terminal.',
+            'For late-night arrivals, share your live WhatsApp location once in the vehicle.',
+          ];
+        } else if (step === 'gulshan') {
+          pill = time === 'night' ? '20–30 min' : '45–75 min';
+          title = 'Gulshan, Banani & Baridhara (~10–12 km south)';
+          items = [
+            time === 'night'
+              ? 'Late-night Airport Road traffic moves quickly—expect 20–30 minutes to Gulshan/Banani.'
+              : 'During daytime rush hours, taking the Dhaka Elevated Expressway from the airport area toward Banani (৳80 car toll) helps bypass heavy surface jams.',
+            'Use official airport car rental counters, hotel pickup, or verified ride-share apps rather than street touts.',
+            'Emergency backup: dial 13600 for HSIA help or 999 for police/ambulance.',
+          ];
+        } else {
+          pill = time === 'night' ? '30–40 min' : '60–90+ min';
+          title = 'Central Dhaka (Farmgate / Dhanmondi / Motijheel)';
+          items = [
+            'Using the Dhaka Elevated Expressway from the airport corridor toward Farmgate/Tejgaon (৳80 private car toll) cuts cross-city travel time significantly during daytime traffic.',
+            'Exchange a small amount of USD/GBP/EUR at authorized bank booths inside the Arrivals hall for tolls and tips.',
+            'Keep your baggage claim tags handy until exiting the terminal compound.',
+          ];
+        }
+
+        if (dacPill) dacPill.textContent = pill;
+        if (dacTitle) dacTitle.textContent = title;
+        if (dacBullets) {
+          dacBullets.innerHTML = items
+            .map((t) => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span><span>${t}</span></li>`)
+            .join('');
+        }
+      };
+
+      trPassTabs.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-tr-passport]');
+        if (!btn) return;
+        trState.passport = btn.getAttribute('data-tr-passport') || 'bd';
+        syncTabGroup(trPassTabs, 'data-tr-passport', trState.passport, 'px-3.5 py-2.5');
+        updateTransit();
+      });
+
+      trExTabs?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-tr-ex]');
+        if (!btn) return;
+        trState.exemption = btn.getAttribute('data-tr-ex') || 'none';
+        syncTabGroup(trExTabs, 'data-tr-ex', trState.exemption, 'px-3 py-2');
+        updateTransit();
+      });
+
+      trHubTabs?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-tr-hub]');
+        if (!btn) return;
+        trState.hub = btn.getAttribute('data-tr-hub') || 'gulf';
+        syncTabGroup(trHubTabs, 'data-tr-hub', trState.hub, 'px-3 py-2');
+        updateTransit();
+      });
+
+      trTicketTabs?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-tr-ticket]');
+        if (!btn) return;
+        trState.ticket = btn.getAttribute('data-tr-ticket') || 'single';
+        syncTabGroup(trTicketTabs, 'data-tr-ticket', trState.ticket, 'px-3 py-2.5');
+        updateTransit();
+      });
+
+      dacTimeTabs?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-dac-time]');
+        if (!btn) return;
+        dacState.time = btn.getAttribute('data-dac-time') || 'night';
+        syncTabGroup(dacTimeTabs, 'data-dac-time', dacState.time, 'px-3.5 py-2.5');
+        updateDacPlan();
+      });
+
+      dacStepTabs.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-dac-step]');
+        if (!btn) return;
+        dacState.step = btn.getAttribute('data-dac-step') || 'dom_sep';
+        syncTabGroup(dacStepTabs, 'data-dac-step', dacState.step, 'px-3.5 py-2.5');
+        updateDacPlan();
+      });
+
+      updateTransit();
+      updateDacPlan();
+    };
+
+    document.addEventListener('DOMContentLoaded', initTransitTools);
+    document.addEventListener('astro:page-load', initTransitTools);
+  })();
+</script>

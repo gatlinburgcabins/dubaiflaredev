@@ -1,0 +1,519 @@
+---
+// src/pages/flights/index.astro — All Inbound Routes Hub Page (Pillar Page for pSEO)
+import Layout from '../../layouts/Layout.astro';
+import heroData from '../../data/hero.json';
+import { getCollection } from 'astro:content';
+import { fetchRouteDeals } from '../../lib/dealsFetcher';
+
+const whiteLabelUrl = (
+  heroData?.searchHostUrl ||
+  import.meta.env.PUBLIC_WHITE_LABEL_URL ||
+  'https://search.dhakaflights.com'
+).replace(/\/$/, '');
+
+const COUNTRY_CURRENCY_MAP: Record<string, string> = {
+  uk: 'GBP',
+  'united kingdom': 'GBP',
+  gb: 'GBP',
+  usa: 'USD',
+  us: 'USD',
+  'united states': 'USD',
+  canada: 'CAD',
+  ca: 'CAD',
+  italy: 'EUR',
+  france: 'EUR',
+  germany: 'EUR',
+  spain: 'EUR',
+  netherlands: 'EUR',
+  portugal: 'EUR',
+  europe: 'EUR',
+  switzerland: 'CHF',
+  ch: 'CHF',
+  singapore: 'SGD',
+  sg: 'SGD',
+  malaysia: 'MYR',
+  my: 'MYR',
+  australia: 'AUD',
+  au: 'AUD',
+  'new zealand': 'NZD',
+  nz: 'NZD',
+  uae: 'AED',
+  ae: 'AED',
+  'saudi arabia': 'SAR',
+  sa: 'SAR',
+  qatar: 'QAR',
+  qa: 'QAR',
+};
+
+const AIRPORT_CURRENCY_MAP: Record<string, string> = {
+  LHR: 'GBP',
+  MAN: 'GBP',
+  BHX: 'GBP',
+  EDI: 'GBP',
+  LGW: 'GBP',
+  STN: 'GBP',
+  JFK: 'USD',
+  EWR: 'USD',
+  LAX: 'USD',
+  SFO: 'USD',
+  ORD: 'USD',
+  IAD: 'USD',
+  DTW: 'USD',
+  DFW: 'USD',
+  IAH: 'USD',
+  BOS: 'USD',
+  YYZ: 'CAD',
+  YUL: 'CAD',
+  YVR: 'CAD',
+  YYC: 'CAD',
+  FCO: 'EUR',
+  MXP: 'EUR',
+  VCE: 'EUR',
+  CDG: 'EUR',
+  FRA: 'EUR',
+  AMS: 'EUR',
+  MAD: 'EUR',
+  LIS: 'EUR',
+  ZRH: 'CHF',
+  SIN: 'SGD',
+  KUL: 'MYR',
+  SYD: 'AUD',
+  MEL: 'AUD',
+  BNE: 'AUD',
+  PER: 'AUD',
+  AKL: 'NZD',
+  DXB: 'AED',
+  AUH: 'AED',
+  SHJ: 'AED',
+  RUH: 'SAR',
+  JED: 'SAR',
+  DOH: 'QAR',
+};
+
+const getRegionKey = (country?: string | null): string => {
+  const c = String(country || '').trim().toLowerCase();
+  if (['uk', 'united kingdom', 'gb', 'england', 'scotland'].includes(c)) return 'uk';
+  if (['usa', 'us', 'united states', 'america'].includes(c)) return 'usa';
+  if (['canada', 'ca'].includes(c)) return 'canada';
+  if (['italy', 'france', 'germany', 'spain', 'netherlands', 'portugal', 'sweden', 'switzerland', 'europe'].includes(c)) {
+    return 'europe';
+  }
+  if (['singapore', 'sg', 'malaysia', 'my', 'australia', 'au', 'new zealand', 'nz', 'japan', 'south korea', 'asia'].includes(c)) {
+    return 'asia';
+  }
+  return 'other';
+};
+
+let rawRoutes: any[] = [];
+try {
+  rawRoutes = (await getCollection('routes', ({ data }) => data.published !== false)).sort((a, b) =>
+    String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id))
+  );
+} catch {
+  rawRoutes = [];
+}
+
+const routeCards = await Promise.all(
+  rawRoutes.map(async (entry) => {
+    const d = entry.data;
+    const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+    const originCode = (d.originCode || 'LHR').toUpperCase();
+    const destCode = (d.destCode || 'DAC').toUpperCase();
+    const originCountry = d.originCountry || '';
+    const currency =
+      AIRPORT_CURRENCY_MAP[originCode] ||
+      COUNTRY_CURRENCY_MAP[originCountry.trim().toLowerCase()] ||
+      'USD';
+
+    const deals = await fetchRouteDeals({
+      origin: originCode,
+      dest: destCode,
+      currency,
+      searchHost: whiteLabelUrl,
+    });
+
+    const lowestLabel = deals.lowestRound
+      ? `From ${deals.lowestRound.symbol}${deals.lowestRound.price.toLocaleString()} return`
+      : deals.lowestAny
+        ? `From ${deals.lowestAny.symbol}${deals.lowestAny.price.toLocaleString()} one-way`
+        : d.typicalFare || 'Check live fares';
+
+    const airlineOptionNames = Array.isArray(d.airlineOptions)
+      ? d.airlineOptions
+          .map((a: any) => String(a?.name || '').trim())
+          .filter(Boolean)
+      : [];
+
+    const airlinesPreview = (
+      airlineOptionNames.length > 0
+        ? airlineOptionNames
+        : (d.airlines || 'Biman, Qatar Airways, Emirates')
+            .split(',')
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+    )
+      .slice(0, 3)
+      .join(' · ');
+
+    const region = getRegionKey(originCountry);
+    const haystack = `${d.originCity} ${originCode} ${originCountry} ${d.destCity} ${destCode} ${airlinesPreview}`.toLowerCase();
+
+    return {
+      slug,
+      title: d.title,
+      description: d.description,
+      originCity: d.originCity || originCode,
+      originCode,
+      originCountry: originCountry || 'International',
+      destCity: d.destCity || 'Dhaka',
+      destCode,
+      duration: d.duration || '10h 30m+',
+      direct: d.direct ?? true,
+      distance: d.distance || '',
+      airlinesPreview,
+      lowestLabel,
+      hasLivePrice: Boolean(deals.lowestAny),
+      region,
+      haystack,
+    };
+  })
+);
+
+const publishedSlugs = new Set(routeCards.map((r) => r.slug));
+
+// Quick Search Launchers for target corridors not yet published as dedicated guides
+const toSSRDDMM = (offsetDays: number) => {
+  const dateObj = new Date(Date.now() + offsetDays * 86400000);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(dateObj);
+  const [, m, day] = iso.split('-');
+  return `${day}${m}`;
+};
+
+const targetCorridors = [
+  { slug: 'new-york-to-dhaka', originCity: 'New York', originCode: 'JFK', destCity: 'Dhaka', destCode: 'DAC', country: 'USA' },
+  { slug: 'toronto-to-dhaka', originCity: 'Toronto', originCode: 'YYZ', destCity: 'Dhaka', destCode: 'DAC', country: 'Canada' },
+  { slug: 'rome-to-dhaka', originCity: 'Rome', originCode: 'FCO', destCity: 'Dhaka', destCode: 'DAC', country: 'Italy' },
+  { slug: 'singapore-to-dhaka', originCity: 'Singapore', originCode: 'SIN', destCity: 'Dhaka', destCode: 'DAC', country: 'Singapore' },
+  { slug: 'manchester-to-dhaka', originCity: 'Manchester', originCode: 'MAN', destCity: 'Dhaka', destCode: 'DAC', country: 'UK' },
+  { slug: 'milan-to-dhaka', originCity: 'Milan', originCode: 'MXP', destCity: 'Dhaka', destCode: 'DAC', country: 'Italy' },
+  { slug: 'london-to-sylhet', originCity: 'London', originCode: 'LHR', destCity: 'Sylhet', destCode: 'ZYL', country: 'UK' },
+  { slug: 'los-angeles-to-dhaka', originCity: 'Los Angeles', originCode: 'LAX', destCity: 'Dhaka', destCode: 'DAC', country: 'USA' },
+  { slug: 'sydney-to-dhaka', originCity: 'Sydney', originCode: 'SYD', destCity: 'Dhaka', destCode: 'DAC', country: 'Australia' },
+  { slug: 'chicago-to-dhaka', originCity: 'Chicago', originCode: 'ORD', destCity: 'Dhaka', destCode: 'DAC', country: 'USA' },
+  { slug: 'vancouver-to-dhaka', originCity: 'Vancouver', originCode: 'YVR', destCity: 'Dhaka', destCode: 'DAC', country: 'Canada' },
+]
+  .filter((c) => !publishedSlugs.has(c.slug))
+  .map((c) => ({
+    ...c,
+    searchUrl: `${whiteLabelUrl}/?flightSearch=${encodeURIComponent(
+      `${c.originCode}${toSSRDDMM(10)}${c.destCode}${toSSRDDMM(17)}1`
+    )}`,
+  }));
+
+const regions = [
+  { id: 'all', label: 'All Regions' },
+  { id: 'uk', label: 'United Kingdom' },
+  { id: 'usa', label: 'United States' },
+  { id: 'canada', label: 'Canada' },
+  { id: 'europe', label: 'Italy & Europe' },
+  { id: 'asia', label: 'Asia & Australia' },
+];
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const hubSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Flights to Dhaka & Bangladesh — All Route Guides',
+      url: `${siteOrigin}/flights/`,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Flight Routes', item: `${siteOrigin}/flights/` },
+      ],
+    },
+    ...(routeCards.length > 0
+      ? [
+          {
+            '@type': 'ItemList',
+            name: 'Published Flight Route Guides to Bangladesh',
+            numberOfItems: routeCards.length,
+            itemListElement: routeCards.map((r, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: `${r.originCity} (${r.originCode}) to ${r.destCity} (${r.destCode})`,
+              url: `${siteOrigin}/flights/${r.slug}/`,
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+
+const safeHubSchema = JSON.stringify(hubSchema).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title="Flights to Dhaka (DAC) & Bangladesh — All International Route Guides | DhakaFlights.com"
+  description="Browse flight guides, recent fares, airlines, and arrival tips for flying to Dhaka (DAC), Sylhet (ZYL), and Chattogram (CGP) from USA, UK, Canada, Italy & Singapore."
+>
+  <script type="application/ld+json" set:html={safeHubSchema} slot="head" />
+
+  <!-- Editorial Header -->
+  <header class="bg-white border-b border-dhaka-border pt-16 sm:pt-20 pb-8 sm:pb-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-dhaka-night" aria-current="page">Flight Routes</span>
+      </nav>
+
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
+        International Route Directory
+      </span>
+      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dhaka-night tracking-tight leading-tight">
+        Flights to Dhaka (DAC) &amp; Bangladesh
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+        Compare airlines, baggage allowances, seasonal airfare trends, and recent ticket deals from the USA, UK, Canada, Italy, Europe, Asia &amp; Australia into Bangladesh.
+      </p>
+    </div>
+  </header>
+
+  <!-- Filter & Routes Directory -->
+  <section class="bg-dhaka-mist/60 py-10 sm:py-12 flex-1 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      
+      <!-- Region Filters & Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-dhaka-border rounded-2xl p-3.5 sm:p-4 shadow-2xs">
+        <div id="routeRegionFilters" class="flex flex-wrap items-center gap-2">
+          {regions.map((reg, idx) => (
+            <button
+              type="button"
+              data-route-filter={reg.id}
+              class={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                idx === 0
+                  ? 'bg-dhaka-green text-white shadow-xs'
+                  : 'bg-dhaka-mist text-slate-600 hover:bg-dhaka-green-soft hover:text-dhaka-green'
+              }`}
+            >
+              {reg.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="relative w-full md:w-72 shrink-0">
+          <input
+            type="search"
+            id="routeHubSearch"
+            placeholder="Search city or airport (LHR, JFK, ZYL)..."
+            aria-label="Search flight routes"
+            class="w-full border border-dhaka-border focus:border-dhaka-green rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-dhaka-night placeholder:text-slate-400 focus:outline-none bg-dhaka-mist/50"
+          />
+          <svg
+            width="16"
+            height="16"
+            class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Published Route Guides Grid -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-extrabold text-dhaka-night">
+            Complete Route Guides ({routeCards.length})
+          </h2>
+          <a href="/#search" class="text-xs font-extrabold text-dhaka-green hover:underline">
+            Custom Flight Search →
+          </a>
+        </div>
+
+        <div id="routeHubGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {routeCards.map((r) => (
+            <article
+              data-route-card
+              data-region={r.region}
+              data-search={r.haystack}
+              class="bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-6 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-5 group"
+            >
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-2.5 py-1 rounded-full">
+                    {r.originCountry}
+                  </span>
+                  <span class="text-xs font-bold text-slate-500">
+                    {r.duration} · {r.direct ? 'Direct & 1-stop' : '1-stop'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-extrabold text-dhaka-night group-hover:text-dhaka-green transition-colors">
+                    <a href={`/flights/${r.slug}/`}>
+                      {r.originCity} ({r.originCode}) → {r.destCity} ({r.destCode})
+                    </a>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-1">{r.airlinesPreview}</p>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                  {r.description}
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">
+                    {r.hasLivePrice ? 'Recent Cached Deal' : 'Fare Guide'}
+                  </span>
+                  <span class="text-sm font-extrabold text-dhaka-night">{r.lowestLabel}</span>
+                </div>
+                <a
+                  href={`/flights/${r.slug}/`}
+                  class="bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition shrink-0"
+                >
+                  Open Guide →
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div id="routeHubEmpty" class="hidden bg-white border border-dhaka-border rounded-2xl p-8 text-center space-y-2">
+          <h3 class="text-base font-extrabold text-dhaka-night">No published route guides match your filter</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Try selecting All Regions or use our live flight search bar below.</p>
+          <a href="/#search" class="inline-block bg-lalbagh text-white text-xs font-extrabold px-4 py-2 rounded-xl mt-2">
+            Search Any City to Dhaka →
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Search Corridors (Auto-hides once dedicated guide is published) -->
+      {targetCorridors.length > 0 && (
+        <div class="pt-4 border-t border-dhaka-border space-y-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark block">
+              Instant Live Search
+            </span>
+            <h2 class="text-xl font-extrabold text-dhaka-night mt-0.5">
+              More Popular Corridors to Bangladesh
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Check live ticket availability immediately while full route guides are being added.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {targetCorridors.map((c) => (
+              <a
+                href={c.searchUrl}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                data-corridor-origin={c.originCode}
+                data-corridor-dest={c.destCode}
+                data-search-host={whiteLabelUrl}
+                class="corridor-live-link bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 flex items-center justify-between gap-2 transition group shadow-2xs"
+              >
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    {c.country}
+                  </span>
+                  <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green truncate block">
+                    {c.originCity} ({c.originCode}) → {c.destCode}
+                  </span>
+                </div>
+                <span class="text-xs font-extrabold text-lalbagh shrink-0">Search →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </section>
+</Layout>
+
+<script is:inline>
+  (() => {
+    const initFlightsHub = () => {
+      const filtersWrap = document.getElementById('routeRegionFilters');
+      const searchInput = document.getElementById('routeHubSearch');
+      const cards = Array.from(document.querySelectorAll('[data-route-card]'));
+      const emptyState = document.getElementById('routeHubEmpty');
+
+      // Refresh Quick Search Corridor links with real-time +10d/+17d Dhaka dates
+      const toDDMM = (offsetDays) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+        const [, m, day] = iso.split('-');
+        return `${day}${m}`;
+      };
+      const depDDMM = toDDMM(10);
+      const retDDMM = toDDMM(17);
+
+      document.querySelectorAll('.corridor-live-link[data-corridor-origin]').forEach((link) => {
+        const host = (link.getAttribute('data-search-host') || 'https://search.dhakaflights.com').replace(/\/$/, '');
+        const orig = (link.getAttribute('data-corridor-origin') || '').toUpperCase();
+        const dest = (link.getAttribute('data-corridor-dest') || 'DAC').toUpperCase();
+        if (!orig) return;
+        link.setAttribute(
+          'href',
+          `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}1`)}`
+        );
+      });
+
+      if (!filtersWrap || filtersWrap.dataset.bound) return;
+      filtersWrap.dataset.bound = 'true';
+
+      const buttons = Array.from(filtersWrap.querySelectorAll('[data-route-filter]'));
+      let activeRegion = 'all';
+
+      const applyFilters = () => {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let visible = 0;
+
+        buttons.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-route-filter') === activeRegion;
+          btn.className = isMatch
+            ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dhaka-green text-white shadow-xs'
+            : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dhaka-mist text-slate-600 hover:bg-dhaka-green-soft hover:text-dhaka-green';
+        });
+
+        cards.forEach((card) => {
+          const reg = card.getAttribute('data-region') || '';
+          const haystack = card.getAttribute('data-search') || '';
+          const matchReg = activeRegion === 'all' || reg === activeRegion;
+          const matchQuery = !q || haystack.includes(q);
+          const show = matchReg && matchQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+
+        emptyState?.classList.toggle('hidden', visible > 0 || cards.length === 0);
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.getAttribute('data-route-filter') || 'all';
+          applyFilters();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyFilters);
+      applyFilters();
+    };
+
+    document.addEventListener('DOMContentLoaded', initFlightsHub);
+    document.addEventListener('astro:page-load', initFlightsHub);
+  })();
+</script>

@@ -1,0 +1,80 @@
+name: blog
+label: Blog & Airport Safety Guides
+path: src/content/blog
+type: collection
+filename: "{primary}.md"
+view:
+  fields: [title, category, safetyTipOrder, pubDate, published]
+  primary: title
+  search: [title, description]
+  default:
+    sort: pubDate
+    order: desc
+fields:
+  - name: title
+    label: Article Title (H1)
+    type: string
+    required: true
+  - name: shortTitle
+    label: Short Card Title (Optional - for Homepage Safety Tips)
+    type: string
+  - name: description
+    label: Short Summary / SEO Meta Description
+    type: text
+    required: true
+  - name: pubDate
+    label: Publish Date
+    type: date
+    required: true
+    options:
+      format: yyyy-MM-dd
+  - name: author
+    label: Author Name
+    type: string
+    default: Mohammed Rakib
+  - name: category
+    label: Category
+    type: select
+    default: travel-news
+    options:
+      values:
+        - value: airport-safety
+          label: DAC Airport Safety
+        - value: travel-news
+          label: Travel News
+        - value: airline-guides
+          label: Airline Guides
+        - value: flight-tips
+          label: Flight Tips
+  - name: safetyTipOrder
+    label: DAC Safety Tip Slot (Homepage)
+    type: select
+    default: none
+    description: Choose Tip 01-04 to feature this post inside the Homepage Airport Safety Tips section
+    options:
+      values:
+        - value: none
+          label: None (Blog Only)
+        - value: "01"
+          label: Tip 01 (Featured Left Photo Card)
+        - value: "02"
+          label: Tip 02 (Right Side Card)
+        - value: "03"
+          label: Tip 03 (Right Side Card)
+        - value: "04"
+          label: Tip 04 (Right Side Card)
+  - name: coverImage
+    label: Cover Image
+    type: image
+    description: Upload via Media (/images/...) or leave blank for default banner
+  - name: featured
+    label: Pin as Featured Post
+    type: boolean
+    default: false
+  - name: published
+    label: Published
+    type: boolean
+    default: true
+  - name: body
+    label: Full Article Content
+    type: rich-text

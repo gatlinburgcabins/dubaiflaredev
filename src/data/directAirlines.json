@@ -1,0 +1,125 @@
+{
+  "enabled": true,
+  "heading": "Popular airlines flying to Dhaka (DAC)",
+  "subheading": "Compare non-stop and 1-stop flights to Bangladesh from the UK, USA, Canada, Italy, Europe, Singapore & Australia.",
+  "topActionText": "Browse All Route Guides →",
+  "topActionHref": "/flights",
+  "airlines": [
+    {
+      "code": "BG",
+      "name": "Biman Bangladesh Airlines",
+      "subtitle": "Non-stop & direct flights to Dhaka",
+      "defaultOrigin": "LHR",
+      "defaultOpen": true,
+      "ctaText": "Compare Biman Bangladesh flights to Dhaka",
+      "routes": [
+        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "Non-stop flights", "time": "10 hr 30 min +", "slug": "london-to-dhaka" },
+        { "city": "Manchester", "origin": "MAN", "dest": "DAC", "freq": "Direct flights", "time": "10 hr 45 min +", "slug": "" },
+        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "Direct flights", "time": "9 hr 15 min +", "slug": "rome-to-dhaka" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Rome", "time": "18 hr 30 min +", "slug": "" },
+        { "city": "Singapore", "origin": "SIN", "dest": "DAC", "freq": "Non-stop flights", "time": "4 hr 10 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "QR",
+      "name": "Qatar Airways",
+      "subtitle": "1-stop flights via Doha to Dhaka",
+      "defaultOrigin": "JFK",
+      "defaultOpen": true,
+      "ctaText": "Compare Qatar Airways flights to Dhaka",
+      "routes": [
+        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Doha", "time": "18 hr 45 min +", "slug": "new-york-to-dhaka" },
+        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Doha", "time": "13 hr 15 min +", "slug": "london-to-dhaka" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Doha", "time": "18 hr 30 min +", "slug": "" },
+        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Doha", "time": "11 hr 45 min +", "slug": "rome-to-dhaka" },
+        { "city": "Milan", "origin": "MXP", "dest": "DAC", "freq": "1-stop via Doha", "time": "12 hr 10 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "EK",
+      "name": "Emirates",
+      "subtitle": "1-stop flights via Dubai to Dhaka",
+      "defaultOrigin": "LHR",
+      "defaultOpen": false,
+      "ctaText": "Compare Emirates flights to Dhaka",
+      "routes": [
+        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr 15 min +", "slug": "new-york-to-dhaka" },
+        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Dubai", "time": "13 hr 30 min +", "slug": "london-to-dhaka" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr +", "slug": "" },
+        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Dubai", "time": "12 hr 15 min +", "slug": "rome-to-dhaka" },
+        { "city": "Sydney", "origin": "SYD", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr 30 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "TK",
+      "name": "Turkish Airlines",
+      "subtitle": "1-stop flights via Istanbul to Dhaka",
+      "defaultOrigin": "YYZ",
+      "defaultOpen": false,
+      "ctaText": "Compare Turkish Airlines flights to Dhaka",
+      "routes": [
+        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "18 hr 15 min +", "slug": "new-york-to-dhaka" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "18 hr 20 min +", "slug": "" },
+        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "12 hr 45 min +", "slug": "london-to-dhaka" },
+        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "11 hr 30 min +", "slug": "rome-to-dhaka" },
+        { "city": "Milan", "origin": "MXP", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "11 hr 45 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "SQ",
+      "name": "Singapore Airlines",
+      "subtitle": "Non-stop & global flights to Dhaka",
+      "defaultOrigin": "SIN",
+      "defaultOpen": false,
+      "ctaText": "Compare Singapore Airlines flights to Dhaka",
+      "routes": [
+        { "city": "Singapore", "origin": "SIN", "dest": "DAC", "freq": "Non-stop flights", "time": "4 hr 5 min +", "slug": "" },
+        { "city": "Sydney", "origin": "SYD", "dest": "DAC", "freq": "1-stop via Singapore", "time": "13 hr 30 min +", "slug": "" },
+        { "city": "Los Angeles", "origin": "LAX", "dest": "DAC", "freq": "1-stop via Singapore", "time": "22 hr 45 min +", "slug": "" },
+        { "city": "San Francisco", "origin": "SFO", "dest": "DAC", "freq": "1-stop via Singapore", "time": "22 hr 15 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "SV",
+      "name": "Saudia",
+      "subtitle": "1-stop flights via Jeddah / Riyadh to Dhaka",
+      "defaultOrigin": "FCO",
+      "defaultOpen": false,
+      "ctaText": "Compare Saudia flights to Dhaka",
+      "routes": [
+        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Jeddah/Riyadh", "time": "14 hr 30 min +", "slug": "london-to-dhaka" },
+        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Riyadh/Jeddah", "time": "13 hr 15 min +", "slug": "rome-to-dhaka" },
+        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Jeddah/Riyadh", "time": "19 hr 40 min +", "slug": "new-york-to-dhaka" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Jeddah", "time": "19 hr 50 min +", "slug": "" }
+      ]
+    }
+  ],
+  "airportsHeading": "Major arrival airports in Bangladesh",
+  "airportsTooltip": "Primary international and domestic arrival airports in Bangladesh for overseas travelers",
+  "airports": [
+    {
+      "code": "DAC",
+      "name": "Hazrat Shahjalal International Airport (DAC)",
+      "meta": "Dhaka · Main International Gateway · Terminals 1, 2 & 3",
+      "href": "/flights"
+    },
+    {
+      "code": "ZYL",
+      "name": "Osmani International Airport (ZYL)",
+      "meta": "Sylhet · Popular Hub for UK & Europe Travelers",
+      "href": "/flights/london-to-sylhet"
+    },
+    {
+      "code": "CGP",
+      "name": "Shah Amanat International Airport (CGP)",
+      "meta": "Chattogram · Port City & Southern Bangladesh Hub",
+      "href": "/flights"
+    },
+    {
+      "code": "CXB",
+      "name": "Cox's Bazar Airport (CXB)",
+      "meta": "Cox's Bazar · Coastal Hub via 1 hr 15 min Dhaka Connection",
+      "href": "/#search"
+    }
+  ]
+}

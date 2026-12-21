@@ -1,0 +1,785 @@
+---
+// src/components/AlertModal.astro
+import airportsData from '../data/airports.json';
+
+interface AirportItem {
+  code: string;
+  city: string;
+  country: string;
+  name: string;
+}
+
+const apiBase = import.meta.env.PUBLIC_WORKER_URL || '';
+const airports: AirportItem[] = (airportsData?.airports ?? []).filter(
+  (a) => Boolean(a?.code) && Boolean(a?.city)
+);
+const safeAirportsJson = JSON.stringify(airports).replace(/</g, '\\u003c');
+---
+
+<dialog
+  id="priceAlertModal"
+  data-api-base={apiBase}
+  aria-labelledby="priceAlertTitle"
+  class="fixed inset-0 m-auto z-50 w-full h-full max-w-none max-h-none p-4 bg-transparent backdrop:bg-slate-900/60 backdrop:backdrop-blur-xs border-0 overflow-y-auto [&:not([open])]:hidden [&[open]]:flex items-center justify-center"
+>
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative text-left text-dhaka-night border border-dhaka-border my-auto">
+    <button
+      type="button"
+      id="closeAlertModalBtn"
+      aria-label="Close modal"
+      class="absolute right-5 top-5 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-dhaka-mist hover:text-dhaka-night font-bold text-lg transition cursor-pointer"
+    >
+      ✕
+    </button>
+
+    <div class="w-11 h-11 rounded-2xl bg-dhaka-green-soft text-dhaka-green flex items-center justify-center mb-3">
+      <svg width="22" height="22" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+      </svg>
+    </div>
+
+    <h3 id="priceAlertTitle" class="text-xl font-extrabold text-dhaka-night pr-8">
+      Get Flight Price Drop Alerts
+    </h3>
+    <p class="text-sm text-slate-500 mt-1 mb-5">
+      Search your city or airport below and get notified when airfares drop.
+    </p>
+
+    <form id="priceAlertForm" class="space-y-3.5" novalidate>
+      <!-- From & To City/Airport Pickers -->
+      <div class="space-y-2.5 relative">
+        <!-- FROM -->
+        <div class="relative border border-dhaka-border hover:border-dhaka-green focus-within:border-dhaka-green rounded-xl px-3.5 py-2.5 bg-white transition">
+          <div class="flex items-center justify-between">
+            <label for="alertOriginInput" class="block text-[11px] font-bold text-slate-500">
+              From (Departure City or Airport)
+            </label>
+            <button
+              type="button"
+              id="swapAlertAirportsBtn"
+              title="Swap departure and destination"
+              aria-label="Swap departure and destination"
+              class="inline-flex items-center gap-1 text-[11px] font-extrabold text-dhaka-green hover:text-dhaka-green-dark transition cursor-pointer"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+              <span>Swap</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1 mt-0.5">
+            <input
+              type="text"
+              id="alertOriginInput"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="alertOriginList"
+              placeholder="e.g. London, New York, Dhaka"
+              required
+              class="w-full text-sm font-extrabold text-dhaka-night placeholder:text-slate-400 placeholder:font-medium bg-transparent focus:outline-none truncate"
+            />
+            <button
+              type="button"
+              id="clearAlertOriginBtn"
+              aria-label="Clear departure"
+              class="text-slate-400 hover:text-lalbagh text-xs font-bold px-1 transition cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+          <div id="alertOriginSub" class="text-[11px] text-slate-500 truncate mt-0.5">
+            LHR · Heathrow Airport
+          </div>
+          <input type="hidden" id="alertOrigin" name="origin" value="LHR" />
+
+          <div
+            id="alertOriginList"
+            role="listbox"
+            class="hidden max-h-56 overflow-y-auto absolute left-0 right-0 top-full mt-1.5 bg-white border border-dhaka-border rounded-xl shadow-2xl z-50 divide-y divide-slate-100"
+          ></div>
+        </div>
+
+        <!-- TO -->
+        <div class="relative border border-dhaka-border hover:border-dhaka-green focus-within:border-dhaka-green rounded-xl px-3.5 py-2.5 bg-white transition">
+          <label for="alertDestInput" class="block text-[11px] font-bold text-slate-500">
+            To (Destination City or Airport)
+          </label>
+          <div class="flex items-center gap-1 mt-0.5">
+            <input
+              type="text"
+              id="alertDestInput"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="alertDestList"
+              placeholder="e.g. Dhaka, Dubai, London"
+              required
+              class="w-full text-sm font-extrabold text-dhaka-night placeholder:text-slate-400 placeholder:font-medium bg-transparent focus:outline-none truncate"
+            />
+            <button
+              type="button"
+              id="clearAlertDestBtn"
+              aria-label="Clear destination"
+              class="text-slate-400 hover:text-lalbagh text-xs font-bold px-1 transition cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+          <div id="alertDestSub" class="text-[11px] text-slate-500 truncate mt-0.5">
+            DAC · Hazrat Shahjalal Intl
+          </div>
+          <input type="hidden" id="alertDest" name="destination" value="DAC" />
+
+          <div
+            id="alertDestList"
+            role="listbox"
+            class="hidden max-h-56 overflow-y-auto absolute left-0 right-0 top-full mt-1.5 bg-white border border-dhaka-border rounded-xl shadow-2xl z-50 divide-y divide-slate-100"
+          ></div>
+        </div>
+      </div>
+
+      <div>
+        <label for="alertEmail" class="block text-xs font-bold text-slate-600 mb-1">Your Email Address</label>
+        <input
+          type="email"
+          id="alertEmail"
+          name="email"
+          placeholder="you@example.com"
+          required
+          class="w-full border border-dhaka-border rounded-xl px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-dhaka-green focus:border-dhaka-green focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="alertBudget" class="block text-xs font-bold text-slate-600 mb-1">
+          Target Max Budget (Optional)
+        </label>
+        <div class="flex gap-2">
+          <select
+            id="alertCurrency"
+            name="currency"
+            aria-label="Budget Currency"
+            class="border border-dhaka-border rounded-xl px-2.5 py-2.5 text-sm font-bold text-dhaka-night bg-dhaka-mist/60 focus:ring-2 focus:ring-dhaka-green focus:border-dhaka-green focus:outline-none shrink-0"
+          >
+            <option value="USD" selected>USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CAD">CAD (CA$)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="AED">AED</option>
+            <option value="SAR">SAR</option>
+            <option value="QAR">QAR</option>
+            <option value="MYR">MYR (RM)</option>
+            <option value="CHF">CHF</option>
+            <option value="BDT">BDT (৳)</option>
+          </select>
+          <input
+            type="number"
+            id="alertBudget"
+            name="budget"
+            min="20"
+            max="10000000"
+            placeholder="e.g. 650"
+            class="w-full border border-dhaka-border rounded-xl px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-dhaka-green focus:border-dhaka-green focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        id="alertSubmitBtn"
+        class="w-full bg-lalbagh hover:bg-lalbagh-dark text-white font-extrabold py-3 rounded-xl transition cursor-pointer disabled:opacity-60"
+      >
+        Activate Free Price Alert
+      </button>
+
+      <p id="alertStatusMsg" class="hidden text-xs font-bold text-center pt-1"></p>
+    </form>
+  </div>
+</dialog>
+
+<script id="alertAirportsStore" type="application/json" set:html={safeAirportsJson} />
+
+<script is:inline>
+  (() => {
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const ORIGIN_CURRENCY_MAP = {
+      LHR: 'GBP', LGW: 'GBP', STN: 'GBP', LCY: 'GBP', LTN: 'GBP', MAN: 'GBP', BHX: 'GBP', EDI: 'GBP', GLA: 'GBP', BFS: 'GBP', BRS: 'GBP', LON: 'GBP',
+      JFK: 'USD', EWR: 'USD', LGA: 'USD', LAX: 'USD', SFO: 'USD', ORD: 'USD', MDW: 'USD', IAD: 'USD', DCA: 'USD', BWI: 'USD', DTW: 'USD', DFW: 'USD', IAH: 'USD', HOU: 'USD', BOS: 'USD', ATL: 'USD', SEA: 'USD', MIA: 'USD', NYC: 'USD', CHI: 'USD', WAS: 'USD',
+      YYZ: 'CAD', YTZ: 'CAD', YUL: 'CAD', YMQ: 'CAD', YVR: 'CAD', YYC: 'CAD', YEG: 'CAD', YOW: 'CAD', YHZ: 'CAD', YTO: 'CAD',
+      FCO: 'EUR', CIA: 'EUR', MXP: 'EUR', LIN: 'EUR', BGY: 'EUR', VCE: 'EUR', BLQ: 'EUR', NAP: 'EUR', ROM: 'EUR', MIL: 'EUR',
+      CDG: 'EUR', ORY: 'EUR', PAR: 'EUR', FRA: 'EUR', MUC: 'EUR', BER: 'EUR', DUS: 'EUR', AMS: 'EUR', MAD: 'EUR', BCN: 'EUR', LIS: 'EUR', OPO: 'EUR', BRU: 'EUR', VIE: 'EUR', DUB: 'EUR', ATH: 'EUR', HEL: 'EUR', LUX: 'EUR',
+      ZRH: 'CHF', GVA: 'CHF', BSL: 'CHF',
+      SYD: 'AUD', MEL: 'AUD', BNE: 'AUD', PER: 'AUD', ADL: 'AUD', CBR: 'AUD',
+      SIN: 'SGD',
+      KUL: 'MYR', PEN: 'MYR', JHB: 'MYR', BKI: 'MYR', KCH: 'MYR',
+      DXB: 'AED', AUH: 'AED', SHJ: 'AED', DWC: 'AED',
+      RUH: 'SAR', JED: 'SAR', DMM: 'SAR', MED: 'SAR',
+      DOH: 'QAR',
+      DAC: 'BDT', CGP: 'BDT', ZYL: 'BDT', CXB: 'BDT', JSR: 'BDT', RJH: 'BDT', SPD: 'BDT', BZL: 'BDT',
+    };
+
+    const COUNTRY_NAME_CURRENCY_MAP = {
+      uk: 'GBP', 'united kingdom': 'GBP', gb: 'GBP', 'great britain': 'GBP', england: 'GBP', scotland: 'GBP', wales: 'GBP', 'northern ireland': 'GBP',
+      usa: 'USD', us: 'USD', 'united states': 'USD', 'united states of america': 'USD',
+      canada: 'CAD', ca: 'CAD',
+      italy: 'EUR', france: 'EUR', germany: 'EUR', spain: 'EUR', netherlands: 'EUR', portugal: 'EUR', belgium: 'EUR', austria: 'EUR', ireland: 'EUR', greece: 'EUR', finland: 'EUR', luxembourg: 'EUR', malta: 'EUR', cyprus: 'EUR', slovakia: 'EUR', slovenia: 'EUR', estonia: 'EUR', latvia: 'EUR', lithuania: 'EUR', croatia: 'EUR',
+      switzerland: 'CHF', ch: 'CHF',
+      australia: 'AUD', au: 'AUD',
+      singapore: 'SGD', sg: 'SGD',
+      malaysia: 'MYR', my: 'MYR',
+      uae: 'AED', 'united arab emirates': 'AED', ae: 'AED',
+      'saudi arabia': 'SAR', sa: 'SAR',
+      qatar: 'QAR', qa: 'QAR',
+      bangladesh: 'BDT', bd: 'BDT',
+    };
+
+    const INTL_POPULAR_CODES = ['DXB', 'JED', 'RUH', 'DOH', 'KUL', 'SIN', 'LHR', 'JFK'];
+    const BD_POPULAR_CODES = ['DAC', 'ZYL', 'CGP', 'CXB'];
+
+    const initAlertModal = () => {
+      const modal = document.getElementById('priceAlertModal');
+      const closeBtn = document.getElementById('closeAlertModalBtn');
+      const form = document.getElementById('priceAlertForm');
+      const submitBtn = document.getElementById('alertSubmitBtn');
+      const msgEl = document.getElementById('alertStatusMsg');
+
+      const originInput = document.getElementById('alertOriginInput');
+      const originCodeEl = document.getElementById('alertOrigin');
+      const originSubEl = document.getElementById('alertOriginSub');
+      const originList = document.getElementById('alertOriginList');
+      const clearOriginBtn = document.getElementById('clearAlertOriginBtn');
+
+      const destInput = document.getElementById('alertDestInput');
+      const destCodeEl = document.getElementById('alertDest');
+      const destSubEl = document.getElementById('alertDestSub');
+      const destList = document.getElementById('alertDestList');
+      const clearDestBtn = document.getElementById('clearAlertDestBtn');
+
+      const swapBtn = document.getElementById('swapAlertAirportsBtn');
+      const currSelect = document.getElementById('alertCurrency');
+      const storeEl = document.getElementById('alertAirportsStore');
+
+      if (!modal || modal.dataset.bound) return;
+      modal.dataset.bound = 'true';
+
+      let airports = [];
+      try { airports = JSON.parse(storeEl?.textContent || '[]'); } catch { airports = []; }
+
+      const getAirportByCode = (code) =>
+        airports.find((a) => String(a.code || '').toUpperCase() === String(code || '').toUpperCase()) || null;
+
+      const getGeoCachedAirport = (upperCode) => {
+        try {
+          const raw = sessionStorage.getItem('df_geo_airport');
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed?.airport?.code && String(parsed.airport.code).toUpperCase() === upperCode) {
+            return parsed.airport;
+          }
+        } catch {}
+        return null;
+      };
+
+      const findAirportMatch = (rawText) => {
+        const q = String(rawText || '').trim().toLowerCase();
+        if (!q) return null;
+        return (
+          airports.find((a) => String(a.code || '').toLowerCase() === q) ||
+          airports.find((a) => String(a.city || '').toLowerCase() === q) ||
+          airports.find(
+            (a) =>
+              String(a.city || '').toLowerCase().startsWith(q) ||
+              String(a.name || '').toLowerCase().includes(q)
+          ) ||
+          null
+        );
+      };
+
+      const resolveCurrencyForOrigin = (code, airportObj = null) => {
+        const upper = String(code || '').trim().toUpperCase();
+        if (upper && ORIGIN_CURRENCY_MAP[upper]) {
+          return ORIGIN_CURRENCY_MAP[upper];
+        }
+        const countryLower = String(airportObj?.country || '').trim().toLowerCase();
+        if (countryLower && COUNTRY_NAME_CURRENCY_MAP[countryLower]) {
+          return COUNTRY_NAME_CURRENCY_MAP[countryLower];
+        }
+        return 'USD';
+      };
+
+      const syncCurrencyForOrigin = (code, airportObj = null) => {
+        if (!currSelect) return;
+        currSelect.value = resolveCurrencyForOrigin(code, airportObj);
+      };
+
+      const syncClearBtns = () => {
+        if (clearOriginBtn) clearOriginBtn.classList.toggle('hidden', !(originInput?.value || '').trim());
+        if (clearDestBtn) clearDestBtn.classList.toggle('hidden', !(destInput?.value || '').trim());
+      };
+
+      const setModalAirport = (side, airportObj, emptyLabel = 'Type city or airport name') => {
+        const inputEl = side === 'origin' ? originInput : destInput;
+        const codeEl = side === 'origin' ? originCodeEl : destCodeEl;
+        const subEl = side === 'origin' ? originSubEl : destSubEl;
+        if (!inputEl || !codeEl || !subEl) return;
+
+        if (airportObj && airportObj.code) {
+          if (!airports.some((x) => x.code === airportObj.code)) {
+            airports.push(airportObj);
+          }
+          inputEl.value = airportObj.city || airportObj.code;
+          codeEl.value = airportObj.code.toUpperCase();
+          subEl.textContent = `${airportObj.code.toUpperCase()} · ${airportObj.name || `${airportObj.city} Airport`}`;
+          if (side === 'origin') syncCurrencyForOrigin(airportObj.code, airportObj);
+        } else {
+          inputEl.value = '';
+          codeEl.value = '';
+          subEl.textContent = emptyLabel;
+        }
+        syncClearBtns();
+      };
+
+      const buildAirportObjFromCode = (code, fallbackCity = '', fallbackSub = '') => {
+        const upper = String(code || '').trim().toUpperCase().slice(0, 3);
+        if (!upper) return null;
+        const found = getAirportByCode(upper) || getGeoCachedAirport(upper);
+        if (found) return found;
+
+        const cleanSub = String(fallbackSub || '').replace(new RegExp(`^${upper}[,\\s·-]+`, 'i'), '').trim();
+        return {
+          code: upper,
+          city: fallbackCity || upper,
+          country: '',
+          name: cleanSub || `${fallbackCity || upper} Airport`,
+        };
+      };
+
+      const getDefaultSuggestions = (side) => {
+        const otherCode = (side === 'origin' ? destCodeEl?.value : originCodeEl?.value || '').toUpperCase();
+        if (side === 'dest') {
+          const priority = otherCode === 'DAC' ? INTL_POPULAR_CODES : BD_POPULAR_CODES;
+          const mapped = priority
+            .filter((c) => c !== otherCode)
+            .map((c) => getAirportByCode(c))
+            .filter(Boolean);
+          const extras = airports.filter(
+            (a) => a.code !== otherCode && !mapped.some((m) => m.code === a.code)
+          );
+          return [...mapped, ...extras].slice(0, 8);
+        }
+
+        const priority = ['LHR', 'JFK', 'YYZ', 'FCO', 'SIN', 'DXB', 'DAC', 'SYD'];
+        const mapped = priority
+          .filter((c) => c !== otherCode)
+          .map((c) => getAirportByCode(c))
+          .filter(Boolean);
+        const extras = airports.filter(
+          (a) => a.code !== otherCode && !mapped.some((m) => m.code === a.code)
+        );
+        return [...mapped, ...extras].slice(0, 8);
+      };
+
+      const bindModalAutocomplete = (side, inputEl, codeEl, listEl, clearBtn) => {
+        if (!inputEl || !codeEl || !listEl) return;
+
+        let debounceTimer = null;
+        let blurTimer = null;
+        let abortCtrl = null;
+        let activeItems = [];
+        let highlightedIdx = -1;
+        let pickingItem = false;
+
+        const applyAirport = (a) => {
+          setModalAirport(
+            side,
+            a,
+            side === 'origin' ? 'Type departure city or airport' : 'Type destination city or airport'
+          );
+          highlightedIdx = -1;
+        };
+
+        const syncHighlight = () => {
+          const btns = Array.from(listEl.querySelectorAll('button[data-idx]'));
+          btns.forEach((btn, i) => {
+            const isSel = i === highlightedIdx;
+            btn.classList.toggle('bg-dhaka-green-soft', isSel);
+            btn.setAttribute('aria-selected', String(isSel));
+          });
+          if (highlightedIdx >= 0 && btns[highlightedIdx]) {
+            btns[highlightedIdx].scrollIntoView({ block: 'nearest' });
+          }
+        };
+
+        const renderList = (items) => {
+          activeItems = items.slice(0, 8);
+          highlightedIdx = activeItems.length > 0 ? 0 : -1;
+
+          if (!activeItems.length) {
+            listEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">No matching airport found</div>`;
+          } else {
+            listEl.innerHTML = activeItems
+              .map(
+                (a, idx) => `
+                <button type="button" role="option" data-idx="${idx}" aria-selected="${idx === 0 ? 'true' : 'false'}"
+                  class="w-full text-left px-3.5 py-2.5 hover:bg-dhaka-green-soft flex items-center justify-between gap-2 transition cursor-pointer ${
+                    idx === 0 ? 'bg-dhaka-green-soft' : ''
+                  }">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-dhaka-night truncate">${esc(a.city)}${a.country ? `, ${esc(a.country)}` : ''}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${esc(a.name)}</div>
+                  </div>
+                  <span class="text-[11px] font-extrabold text-dhaka-green bg-dhaka-green-soft px-2 py-0.5 rounded shrink-0">${esc(a.code)}</span>
+                </button>`
+              )
+              .join('');
+
+            listEl.querySelectorAll('button[data-idx]').forEach((btn) => {
+              btn.addEventListener('mousedown', (e) => {
+                pickingItem = true;
+                e.preventDefault();
+                setTimeout(() => { pickingItem = false; }, 300);
+              });
+              btn.addEventListener('click', () => {
+                pickingItem = false;
+                const chosen = activeItems[Number(btn.getAttribute('data-idx'))];
+                if (chosen) applyAirport(chosen);
+                listEl.classList.add('hidden');
+              });
+            });
+          }
+          listEl.classList.remove('hidden');
+        };
+
+        const searchAirports = (rawQuery) => {
+          const q = rawQuery.trim();
+          const ql = q.toLowerCase();
+          const localMatches = ql
+            ? airports.filter(
+                (a) =>
+                  String(a.code || '').toLowerCase().includes(ql) ||
+                  String(a.city || '').toLowerCase().includes(ql) ||
+                  String(a.country || '').toLowerCase().includes(ql) ||
+                  String(a.name || '').toLowerCase().includes(ql)
+              )
+            : getDefaultSuggestions(side);
+
+          renderList(localMatches);
+
+          if (debounceTimer) clearTimeout(debounceTimer);
+          if (abortCtrl) abortCtrl.abort();
+          if (q.length < 2) return;
+
+          debounceTimer = setTimeout(async () => {
+            abortCtrl = new AbortController();
+            try {
+              const res = await fetch(
+                `https://autocomplete.travelpayouts.com/places2?locale=en&types[]=airport&types[]=city&term=${encodeURIComponent(q)}`,
+                { signal: abortCtrl.signal }
+              );
+              if (!res.ok) return;
+              const remote = await res.json();
+              if (!Array.isArray(remote) || document.activeElement !== inputEl) return;
+
+              const merged = [...localMatches];
+              const seen = new Set(merged.map((m) => m.code));
+              for (const r of remote) {
+                const code = String(r.code || '').toUpperCase();
+                if (!code || seen.has(code)) continue;
+                seen.add(code);
+                const itemObj = {
+                  code,
+                  city: r.city_name || r.name || code,
+                  country: r.country_name || '',
+                  name: r.type === 'city' ? (r.main_airport_name || 'All Airports') : (r.name || code),
+                };
+                merged.push(itemObj);
+                if (!airports.some((x) => x.code === code)) {
+                  airports.push(itemObj);
+                }
+                if (merged.length >= 8) break;
+              }
+              renderList(merged);
+            } catch {}
+          }, 220);
+        };
+
+        inputEl.addEventListener('focus', () => {
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
+          const otherList = side === 'origin' ? destList : originList;
+          otherList?.classList.add('hidden');
+          searchAirports(codeEl.value ? '' : inputEl.value);
+        });
+
+        inputEl.addEventListener('input', () => {
+          codeEl.value = '';
+          const subEl = side === 'origin' ? originSubEl : destSubEl;
+          if (subEl) subEl.textContent = 'Select a matching airport from the list';
+          syncClearBtns();
+          searchAirports(inputEl.value);
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (listEl.classList.contains('hidden') || !activeItems.length) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            highlightedIdx = (highlightedIdx + 1) % activeItems.length;
+            syncHighlight();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            highlightedIdx = (highlightedIdx - 1 + activeItems.length) % activeItems.length;
+            syncHighlight();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const picked = activeItems[highlightedIdx >= 0 ? highlightedIdx : 0];
+            if (picked) applyAirport(picked);
+            listEl.classList.add('hidden');
+          }
+        });
+
+        inputEl.addEventListener('blur', () => {
+          if (blurTimer) clearTimeout(blurTimer);
+          blurTimer = setTimeout(() => {
+            blurTimer = null;
+            if (document.activeElement === inputEl) return;
+            if (pickingItem) {
+              pickingItem = false;
+              return;
+            }
+            if (!codeEl.value && inputEl.value.trim()) {
+              const matched = findAirportMatch(inputEl.value) || activeItems[0];
+              if (matched) applyAirport(matched);
+            }
+            listEl.classList.add('hidden');
+          }, 180);
+        });
+
+        clearBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+        clearBtn?.addEventListener('click', () => {
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
+          setModalAirport(
+            side,
+            null,
+            side === 'origin' ? 'Type departure city or airport' : 'Type destination city or airport'
+          );
+          inputEl.focus();
+          searchAirports('');
+        });
+      };
+
+      bindModalAutocomplete('origin', originInput, originCodeEl, originList, clearOriginBtn);
+      bindModalAutocomplete('dest', destInput, destCodeEl, destList, clearDestBtn);
+
+      swapBtn?.addEventListener('click', () => {
+        const curOrig = originCodeEl?.value ? buildAirportObjFromCode(originCodeEl.value, originInput?.value, originSubEl?.textContent) : null;
+        const curDest = destCodeEl?.value ? buildAirportObjFromCode(destCodeEl.value, destInput?.value, destSubEl?.textContent) : null;
+        setModalAirport('origin', curDest, 'Type departure city or airport');
+        setModalAirport('dest', curOrig, 'Type destination city or airport');
+        if (!curDest && currSelect) currSelect.value = 'USD';
+      });
+
+      const openModal = (origin, dest) => {
+        const pageOriginCode = document.getElementById('originCode')?.value;
+        const pageOriginCity = document.getElementById('originInput')?.value;
+        const pageOriginSub = document.getElementById('originSubLabel')?.textContent;
+
+        const pageDestCode = document.getElementById('destCode')?.value;
+        const pageDestCity = document.getElementById('destInput')?.value;
+        const pageDestSub = document.getElementById('destSubLabel')?.textContent;
+
+        let resolvedOriginCode = (origin || pageOriginCode || 'LHR').trim().toUpperCase().slice(0, 3) || 'LHR';
+        let resolvedDestCode = (dest || pageDestCode || '').trim().toUpperCase().slice(0, 3);
+
+        if (!resolvedDestCode) {
+          resolvedDestCode = resolvedOriginCode === 'DAC' ? '' : 'DAC';
+        }
+        if (resolvedOriginCode === resolvedDestCode) {
+          resolvedOriginCode = resolvedDestCode === 'DAC' ? 'LHR' : 'DAC';
+        }
+
+        const originObj = buildAirportObjFromCode(
+          resolvedOriginCode,
+          !origin && pageOriginCode === resolvedOriginCode ? pageOriginCity : '',
+          !origin && pageOriginCode === resolvedOriginCode ? pageOriginSub : ''
+        );
+
+        const destObj = resolvedDestCode
+          ? buildAirportObjFromCode(
+              resolvedDestCode,
+              !dest && pageDestCode === resolvedDestCode ? pageDestCity : '',
+              !dest && pageDestCode === resolvedDestCode ? pageDestSub : ''
+            )
+          : null;
+
+        setModalAirport('origin', originObj, 'Type departure city or airport');
+        setModalAirport('dest', destObj, 'Select destination city or airport');
+        if (!originObj && currSelect) currSelect.value = 'USD';
+
+        originList?.classList.add('hidden');
+        destList?.classList.add('hidden');
+
+        if (msgEl) {
+          msgEl.classList.add('hidden');
+          msgEl.textContent = '';
+        }
+        if (!modal.open) modal.showModal();
+      };
+
+      const closeModal = () => {
+        originList?.classList.add('hidden');
+        destList?.classList.add('hidden');
+        if (modal.open) modal.close();
+      };
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target?.closest?.('[data-open-alert]');
+        if (trigger) {
+          e.preventDefault();
+          openModal(
+            trigger.getAttribute('data-origin'),
+            trigger.getAttribute('data-dest')
+          );
+          return;
+        }
+        if (modal.open && !originInput?.contains(e.target) && !originList?.contains(e.target)) {
+          originList?.classList.add('hidden');
+        }
+        if (modal.open && !destInput?.contains(e.target) && !destList?.contains(e.target)) {
+          destList?.classList.add('hidden');
+        }
+      });
+
+      modal.addEventListener('cancel', (e) => {
+        const hasOpenList =
+          !originList?.classList.contains('hidden') || !destList?.classList.contains('hidden');
+        if (hasOpenList) {
+          e.preventDefault();
+          originList?.classList.add('hidden');
+          destList?.classList.add('hidden');
+        }
+      });
+
+      closeBtn?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!form || !msgEl || !submitBtn) return;
+
+        const resolveSubmittedCode = (inputVal, hiddenCode) => {
+          if (hiddenCode && /^[A-Z]{3}$/i.test(hiddenCode)) return hiddenCode.toUpperCase();
+          const m = String(inputVal || '').match(/\(([A-Z]{3})\)/i) || String(inputVal || '').match(/^([A-Z]{3})$/i);
+          if (m) return m[1].toUpperCase();
+          const cityMatch = findAirportMatch(inputVal);
+          return cityMatch ? cityMatch.code.toUpperCase() : '';
+        };
+
+        const apiBase = (modal.getAttribute('data-api-base') || '').replace(/\/$/, '');
+        const origCode = resolveSubmittedCode(originInput?.value, originCodeEl?.value);
+        const destCode = resolveSubmittedCode(destInput?.value, destCodeEl?.value);
+        const emailVal = document.getElementById('alertEmail')?.value.trim() || '';
+
+        if (!/^[A-Z]{3}$/.test(origCode)) {
+          msgEl.textContent = 'Please select a valid departure city or airport from the list.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          originInput?.focus();
+          return;
+        }
+        if (!/^[A-Z]{3}$/.test(destCode)) {
+          msgEl.textContent = 'Please select a valid destination city or airport from the list.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          destInput?.focus();
+          return;
+        }
+        if (origCode === destCode) {
+          msgEl.textContent = 'Departure and destination airports cannot be the same.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          return;
+        }
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          msgEl.textContent = 'Please enter a valid email address.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          document.getElementById('alertEmail')?.focus();
+          return;
+        }
+
+        const budgetEl = document.getElementById('alertBudget');
+        const budgetRaw = budgetEl?.value.trim() || '';
+
+        if (budgetEl?.validity?.badInput) {
+          msgEl.textContent = 'Please enter a valid target budget amount.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          budgetEl?.focus();
+          return;
+        }
+
+        let cleanBudget = '';
+        if (budgetRaw !== '') {
+          const budgetNum = Number(budgetRaw);
+          if (!Number.isFinite(budgetNum) || budgetNum < 20 || budgetNum > 10000000) {
+            msgEl.textContent = 'Please enter a target budget between 20 and 10,000,000 (or leave it blank).';
+            msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+            budgetEl?.focus();
+            return;
+          }
+          cleanBudget = String(budgetNum);
+        }
+
+        const savedOriginObj = buildAirportObjFromCode(origCode, originInput?.value, originSubEl?.textContent);
+        const savedDestObj = buildAirportObjFromCode(destCode, destInput?.value, destSubEl?.textContent);
+        const chosenCurrency = currSelect?.value || 'USD';
+
+        const payload = {
+          origin: origCode,
+          destination: destCode,
+          email: emailVal,
+          budget: cleanBudget,
+          currency: chosenCurrency,
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving Alert...';
+
+        try {
+          const res = await fetch(`${apiBase}/api/alerts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok) {
+            msgEl.textContent = data.message || 'Price alert activated! Check your inbox soon.';
+            msgEl.className = 'text-xs font-bold text-center pt-1 text-dhaka-green block';
+            form.reset();
+            setModalAirport('origin', savedOriginObj, 'Type departure city or airport');
+            setModalAirport('dest', savedDestObj, 'Type destination city or airport');
+            if (currSelect) currSelect.value = chosenCurrency;
+          } else {
+            msgEl.textContent = data.error || 'Could not save alert. Please try again.';
+            msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+          }
+        } catch {
+          msgEl.textContent = 'Network error. Please check your connection.';
+          msgEl.className = 'text-xs font-bold text-center pt-1 text-lalbagh block';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Activate Free Price Alert';
+        }
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initAlertModal);
+    document.addEventListener('astro:page-load', initAlertModal);
+  })();
+</script>

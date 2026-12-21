@@ -1,0 +1,121 @@
+name: direct_airlines
+label: 4. Airlines Flying to Dhaka
+type: file
+path: src/data/directAirlines.json
+fields:
+  - name: enabled
+    label: Show This Section on Homepage
+    type: boolean
+    default: true
+  - name: heading
+    label: Section Heading
+    type: string
+    required: true
+    default: Popular airlines flying to Dhaka (DAC)
+  - name: subheading
+    label: Section Subheading
+    type: text
+    default: Compare non-stop and 1-stop flights to Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore.
+  - name: topActionText
+    label: Top-Right Link Text
+    type: string
+    default: Search Flights to Dhaka →
+  - name: topActionHref
+    label: Top-Right Link URL
+    type: string
+    default: /#search
+  - name: airlines
+    label: Airlines Accordion List
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name} ({code})"
+    fields:
+      - name: code
+        label: Airline IATA Code (e.g. BG, QR, EK, TK, SQ, SV)
+        type: string
+        required: true
+      - name: name
+        label: Airline Name
+        type: string
+        required: true
+      - name: subtitle
+        label: Subtitle (e.g. 1-stop flights via Doha to Dhaka)
+        type: string
+        default: Flights to Dhaka (DAC)
+      - name: defaultOrigin
+        label: Default Search Origin Code (e.g. LHR, JFK, SIN)
+        type: string
+        default: LHR
+      - name: defaultOpen
+        label: Expanded by Default
+        type: boolean
+        default: false
+      - name: ctaText
+        label: Bottom Button Text
+        type: string
+        default: Compare flights to Dhaka
+      - name: routes
+        label: Inbound Routes to Bangladesh
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{city} ({origin} → {dest})"
+        fields:
+          - name: city
+            label: Departure City (e.g. London, New York, Rome)
+            type: string
+            required: true
+          - name: origin
+            label: Departure Airport IATA Code (e.g. LHR, JFK)
+            type: string
+            required: true
+          - name: dest
+            label: Arrival Airport IATA Code (Default DAC)
+            type: string
+            default: DAC
+          - name: freq
+            label: Flight Type / Stop Info (e.g. Non-stop flights, 1-stop via Doha)
+            type: string
+            required: true
+          - name: time
+            label: Typical Travel Time (e.g. 10 hr 30 min +)
+            type: string
+            required: true
+          - name: slug
+            label: Internal Route Guide Slug (Optional, e.g. london-to-dhaka)
+            type: string
+  - name: airportsHeading
+    label: Bottom Airports Heading
+    type: string
+    default: Major arrival airports in Bangladesh
+  - name: airportsTooltip
+    label: Info Tooltip Text
+    type: string
+    default: Primary international and domestic arrival airports in Bangladesh for overseas travelers
+  - name: airports
+    label: Bangladesh Arrival Airports
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name}"
+    fields:
+      - name: code
+        label: Airport Code (e.g. DAC, ZYL)
+        type: string
+        required: true
+      - name: name
+        label: Airport Full Name
+        type: string
+        required: true
+      - name: meta
+        label: Subtitle Info
+        type: string
+        required: true
+      - name: href
+        label: Link URL
+        type: string
+        default: /#search

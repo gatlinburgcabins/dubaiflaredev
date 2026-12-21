@@ -1,0 +1,183 @@
+---
+// src/components/route/RouteSeasonalityChart.astro
+import type { MonthTrendPoint } from '../../lib/routeHelpers';
+
+interface Props {
+  originCode: string;
+  originCity: string;
+  destCode: string;
+  destCity: string;
+  whiteLabelUrl: string;
+  monthPoints: MonthTrendPoint[];
+  seasonLinePath: string;
+  seasonAreaPath: string;
+}
+
+const {
+  originCode,
+  originCity,
+  destCode,
+  destCity,
+  whiteLabelUrl,
+  monthPoints,
+  seasonLinePath,
+  seasonAreaPath,
+} = Astro.props;
+---
+
+<section aria-label={`Best time to fly from ${originCity} to ${destCity}`} class="space-y-4">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+        Best Time to Fly from {originCity} to {destCity}
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">
+        Click any point on the fare curve to check live {originCode} → {destCode} availability (excludes shifting Eid peaks).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 text-[11px] font-bold text-slate-600 shrink-0">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-dhaka-green"></span>
+        <span>Best Value</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rickshaw-gold"></span>
+        <span>Moderate</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-lalbagh"></span>
+        <span>Peak / Holiday</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="bg-dhaka-mist/45 border border-dhaka-border rounded-2xl p-4 sm:p-6 overflow-x-auto">
+    <div class="relative min-w-[680px]">
+      <div class="relative h-[140px] w-full">
+        <div aria-hidden="true" class="absolute inset-x-0 top-[18.57%] border-t border-dashed border-lalbagh/25 pointer-events-none"></div>
+        <div aria-hidden="true" class="absolute inset-x-0 top-[48.57%] border-t border-dashed border-rickshaw-gold/35 pointer-events-none"></div>
+        <div aria-hidden="true" class="absolute inset-x-0 top-[77.14%] border-t border-dashed border-dhaka-green/25 pointer-events-none"></div>
+
+        <svg
+          viewBox="0 0 1200 140"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          class="absolute inset-0 w-full h-full block pointer-events-none"
+        >
+          <defs>
+            <linearGradient id="seasonAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#006A4E" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#006A4E" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path d={seasonAreaPath} fill="url(#seasonAreaGrad)" />
+          <path
+            d={seasonLinePath}
+            fill="none"
+            stroke="#006A4E"
+            stroke-width="2.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
+
+      <div
+        id="routeSeasonGrid"
+        data-search-host={whiteLabelUrl}
+        data-origin={originCode}
+        data-dest={destCode}
+        class="grid grid-cols-12 -mt-[140px] relative z-10"
+      >
+        {monthPoints.map((item) => (
+          <a
+            href={item.href}
+            target="_blank"
+            rel="nofollow noopener noreferrer"
+            data-month-card={String(item.idx)}
+            title={`${item.month}: ${item.tier} — Click to check live flights`}
+            aria-label={`Search ${originCity} to ${destCity} flights in ${item.month} (${item.tier})`}
+            class="group flex flex-col items-center focus-visible:outline-none"
+          >
+            <div class="relative w-full h-[140px]">
+              <span
+                aria-hidden="true"
+                class="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-dhaka-green/35"
+              ></span>
+
+              <span
+                style={`top: ${item.yPct}%;`}
+                class={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full ${item.dotClass} ring-[3px] ring-white shadow-xs transition-transform duration-150 group-hover:scale-125`}
+              ></span>
+
+              <span
+                style={`top: ${item.yPct}%;`}
+                class="opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-7 bg-dhaka-night text-white text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap shadow-xs z-20"
+              >
+                {item.month} · {item.shortLabel}
+              </span>
+            </div>
+
+            <div class="w-full border-t border-dhaka-border/80 pt-2.5 pb-1 text-center group-hover:bg-white/80 rounded-b-xl transition-colors">
+              <span class="block text-xs font-extrabold text-dhaka-night group-hover:text-dhaka-green transition-colors">
+                {item.month}
+              </span>
+              <span class={`block text-[10px] font-extrabold mt-0.5 ${item.textClass}`}>
+                {item.shortLabel}
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const syncSeasonLinks = () => {
+      const seasonGrid = document.getElementById('routeSeasonGrid');
+      if (!seasonGrid || seasonGrid.dataset.bound) return;
+      seasonGrid.dataset.bound = 'true';
+
+      const host = (seasonGrid.getAttribute('data-search-host') || 'https://search.dhakaflights.com').replace(/\/$/, '');
+      const orig = (seasonGrid.getAttribute('data-origin') || 'LHR').toUpperCase();
+      const dest = (seasonGrid.getAttribute('data-dest') || 'DAC').toUpperCase();
+      const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+      const [curY, curM, curD] = todayISO.split('-').map(Number);
+      const todayUTC = Date.UTC(curY, curM - 1, curD);
+      const maxDepUTC = todayUTC + 322 * 86400000;
+
+      seasonGrid.querySelectorAll('[data-month-card]').forEach((card) => {
+        const mIdx = parseInt(card.getAttribute('data-month-card') || '0', 10);
+        let depUTC;
+
+        if (mIdx === curM - 1) {
+          const daysInMonth = new Date(Date.UTC(curY, curM, 0)).getUTCDate();
+          if (curD < 8) depUTC = Date.UTC(curY, mIdx, 10);
+          else if (curD + 3 <= daysInMonth) depUTC = Date.UTC(curY, mIdx, curD + 3);
+          else if (curD < daysInMonth) depUTC = Date.UTC(curY, mIdx, daysInMonth);
+          else depUTC = todayUTC + 86400000;
+        } else {
+          const targetY = mIdx < curM - 1 ? curY + 1 : curY;
+          depUTC = Date.UTC(targetY, mIdx, 10);
+          if (depUTC > maxDepUTC) {
+            const firstOfMonthUTC = Date.UTC(targetY, mIdx, 1);
+            depUTC = firstOfMonthUTC <= maxDepUTC ? firstOfMonthUTC : maxDepUTC;
+          }
+        }
+
+        const depDate = new Date(depUTC);
+        const retDate = new Date(depUTC + 7 * 86400000);
+        const fmt = (dt) =>
+          `${String(dt.getUTCDate()).padStart(2, '0')}${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+        card.setAttribute('href', `${host}/?flightSearch=${encodeURIComponent(`${orig}${fmt(depDate)}${dest}${fmt(retDate)}1`)}`);
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', syncSeasonLinks);
+    document.addEventListener('astro:page-load', syncSeasonLinks);
+  })();
+</script>

@@ -1,0 +1,110 @@
+---
+// src/components/route/CorridorPlaybook.astro
+interface PlaybookCard {
+  tag: string;
+  title: string;
+  body: string;
+}
+
+interface Props {
+  originCode?: string;
+  originCity: string;
+  originCountry?: string;
+  destCode?: string;
+  destCity: string;
+  direct?: boolean;
+  showPlaybook?: boolean | null;
+  corridorHighlight?: string | null;
+  playbookEyebrow?: string | null;
+  playbookHeading?: string | null;
+  playbookSubtitle?: string | null;
+  playbookCards?: PlaybookCard[] | null;
+}
+
+const {
+  originCity,
+  destCity,
+  showPlaybook = true,
+  corridorHighlight,
+  playbookEyebrow,
+  playbookHeading,
+  playbookSubtitle,
+  playbookCards,
+} = Astro.props;
+
+const isEnabled = showPlaybook !== false;
+const cleanHighlight = corridorHighlight?.trim() || '';
+const cleanEyebrow = playbookEyebrow?.trim() || '';
+const cleanHeading = playbookHeading?.trim() || '';
+const cleanSubtitle = playbookSubtitle?.trim() || '';
+
+const customCards = (playbookCards ?? []).filter(
+  (c): c is PlaybookCard =>
+    Boolean(c?.tag?.trim()) && Boolean(c?.title?.trim()) && Boolean(c?.body?.trim())
+);
+
+const hasContent = Boolean(cleanHighlight) || customCards.length > 0;
+
+const gridColsClass =
+  customCards.length === 1
+    ? 'grid-cols-1'
+    : customCards.length === 2
+      ? 'grid-cols-1 md:grid-cols-2'
+      : 'grid-cols-1 md:grid-cols-3';
+---
+
+{isEnabled && hasContent && (
+  <section
+    aria-label={cleanHeading || `${originCity} to ${destCity} playbook`}
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 text-left space-y-4"
+  >
+    {(cleanEyebrow || cleanHeading || cleanSubtitle) && (
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          {cleanEyebrow && (
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+              {cleanEyebrow}
+            </span>
+          )}
+          {cleanHeading && (
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight mt-0.5">
+              {cleanHeading}
+            </h2>
+          )}
+          {cleanSubtitle && (
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              {cleanSubtitle}
+            </p>
+          )}
+        </div>
+      </div>
+    )}
+
+    {cleanHighlight && (
+      <div class="bg-dhaka-green-soft/60 border border-dhaka-green/30 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-dhaka-night leading-relaxed">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green block mb-1">
+          Editor&apos;s Route Note
+        </span>
+        <p>{cleanHighlight}</p>
+      </div>
+    )}
+
+    {customCards.length > 0 && (
+      <div class={`grid gap-4 ${gridColsClass}`}>
+        {customCards.map((card) => (
+          <div class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-2">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-2.5 py-0.5 rounded-full">
+              {card.tag}
+            </span>
+            <h3 class="text-sm sm:text-base font-extrabold text-dhaka-night leading-snug">
+              {card.title}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {card.body}
+            </p>
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)}

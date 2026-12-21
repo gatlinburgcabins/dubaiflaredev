@@ -1,0 +1,1756 @@
+---
+// src/components/HeroSearch.astro
+import heroData from '../data/hero.json';
+import airportsData from '../data/airports.json';
+
+interface AirportItem {
+  code: string;
+  city: string;
+  country: string;
+  name: string;
+}
+
+interface Props {
+  customHeadline?: string;
+  customBgImage?: string;
+  customSubheadline?: string;
+  customBadge?: string;
+  breadcrumbLabel?: string;
+  breadcrumbParentLabel?: string;
+  breadcrumbParentHref?: string;
+  presetOriginCode?: string;
+  presetOriginCity?: string;
+  presetOriginAirport?: string;
+  presetDestCode?: string;
+  presetDestCity?: string;
+  presetDestAirport?: string;
+  disableGeo?: boolean;
+  compact?: boolean;
+  containerWidth?: 'max-w-7xl' | 'max-w-6xl';
+  alertOrigin?: string;
+  alertDest?: string;
+}
+
+const {
+  customHeadline,
+  customBgImage,
+  customSubheadline,
+  customBadge,
+  breadcrumbLabel,
+  breadcrumbParentLabel,
+  breadcrumbParentHref,
+  presetOriginCode,
+  presetOriginCity,
+  presetOriginAirport,
+  presetDestCode,
+  presetDestCity,
+  presetDestAirport,
+  disableGeo = false,
+  compact = false,
+  containerWidth = 'max-w-7xl',
+  alertOrigin,
+  alertDest,
+} = Astro.props;
+
+const resolvedBreadcrumbParentLabel =
+  breadcrumbParentLabel ?? (presetDestCode ? 'Flight Routes' : undefined);
+const resolvedBreadcrumbParentHref =
+  breadcrumbParentHref ?? (presetDestCode ? '/flights/' : undefined);
+
+const airports: AirportItem[] = (airportsData?.airports ?? []).filter(
+  (a) => Boolean(a?.code) && Boolean(a?.city)
+);
+
+const whiteLabelUrl = (
+  heroData?.searchHostUrl ||
+  import.meta.env.PUBLIC_WHITE_LABEL_URL ||
+  'https://search.dhakaflights.com'
+).replace(/\/$/, '');
+
+const headline = customHeadline || heroData?.headline || 'Where to Fly?';
+const subheadline =
+  customSubheadline ||
+  heroData?.subheadline ||
+  'Find Cheap Flights, Airline Tickets & Live Schedules from Bangladesh';
+const heroBgImage = customBgImage || heroData?.backgroundImage || '/hero-bg.jpg';
+const defaultTripType = heroData?.defaultTripType === 'oneway' ? 'oneway' : 'round';
+const defaultOriginCode = (presetOriginCode || heroData?.defaultOriginCode || 'DAC').toUpperCase();
+const hasPresetRoute = Boolean(presetOriginCode && presetDestCode);
+const enableGeoAutoDetect = disableGeo || hasPresetRoute ? false : (heroData?.enableGeoAutoDetect ?? true);
+
+const defaultDepartDays = Math.max(0, Number(heroData?.defaultDepartDays ?? 7));
+const defaultReturnDays = Math.max(
+  defaultDepartDays + 1,
+  Number(heroData?.defaultReturnDays ?? 14)
+);
+const maxAdvanceDays = Math.max(30, Math.min(360, Number(heroData?.maxAdvanceDays ?? 330)));
+const showQuickTripButtons = heroData?.showQuickTripButtons ?? true;
+
+const labels = {
+  oneWay: heroData?.labels?.oneWay || 'One Way',
+  roundTrip: heroData?.labels?.roundTrip || 'Round Trip',
+  fromLabel: heroData?.labels?.fromLabel || 'From',
+  fromPlaceholder: heroData?.labels?.fromPlaceholder || 'City or airport',
+  toLabel: heroData?.labels?.toLabel || 'To',
+  toPlaceholder: heroData?.labels?.toPlaceholder || 'Select destination',
+  toSubPlaceholder: heroData?.labels?.toSubPlaceholder || 'City or airport',
+  departLabel: heroData?.labels?.departLabel || 'Departure',
+  returnLabel: heroData?.labels?.returnLabel || 'Return',
+  travellerLabel: heroData?.labels?.travellerLabel || 'Traveller, Class',
+  searchButtonText: heroData?.labels?.searchButtonText || 'Search Flights',
+};
+
+const matchedOrigin = airports.find(
+  (a) => a.code.toUpperCase() === defaultOriginCode
+);
+
+const initialOrigin: AirportItem = presetOriginCode
+  ? {
+      code: defaultOriginCode,
+      city: presetOriginCity || matchedOrigin?.city || defaultOriginCode,
+      country: matchedOrigin?.country || '',
+      name: presetOriginAirport || matchedOrigin?.name || `${defaultOriginCode} Airport`,
+    }
+  : matchedOrigin ||
+    airports.find((a) => a.code.toUpperCase() === 'DAC') ||
+    airports[0] || {
+      code: 'DAC',
+      city: 'Dhaka',
+      country: 'Bangladesh',
+      name: 'Hazrat Shahjalal Intl',
+    };
+
+const matchedDest = presetDestCode
+  ? airports.find((a) => a.code.toUpperCase() === presetDestCode.toUpperCase())
+  : null;
+
+const initialDest: AirportItem | null = presetDestCode
+  ? {
+      code: presetDestCode.toUpperCase(),
+      city: presetDestCity || matchedDest?.city || presetDestCode.toUpperCase(),
+      country: matchedDest?.country || 'Bangladesh',
+      name: presetDestAirport || matchedDest?.name || 'Hazrat Shahjalal Intl',
+    }
+  : null;
+
+const formatSSRDate = (offsetDays: number) => {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+  const utcDate = new Date(`${iso}T12:00:00Z`);
+  const day = utcDate.getUTCDate();
+  const mon = utcDate.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+  const year = utcDate.getUTCFullYear();
+  const weekday = utcDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  return { main: `${day} ${mon}, ${year}`, sub: weekday };
+};
+
+const ssrDepart = formatSSRDate(defaultDepartDays);
+const ssrReturn = formatSSRDate(defaultReturnDays);
+
+const safeAirportsJson = JSON.stringify(airports).replace(/</g, '\\u003c');
+
+// The navbar is `fixed` and floats over the hero (<Navbar transparent />), so the hero
+// needs an extra 4rem (header height) of top padding, plus room for the hanging logo crest.
+// Bottom padding is always bigger than the widget overlap so copy never hides behind the form.
+const bannerPaddingClass = compact
+  ? 'pt-32 sm:pt-[152px] lg:pt-40 pb-24 sm:pb-32 lg:pb-36'
+  : 'pt-36 sm:pt-44 lg:pt-48 pb-32 sm:pb-44 lg:pb-56';
+const widgetOverlapClass = compact ? '-mt-16 sm:-mt-20' : '-mt-20 sm:-mt-24';
+---
+
+<section id="search" class="relative z-30 pb-2 sm:pb-4 bg-dhaka-mist">
+  <!-- Aviation Banner -->
+  <div class={`sky-hero text-white relative ${bannerPaddingClass}`}>
+    <!-- Background Image Layer -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {heroBgImage === '/images/Dhaka-Flights.webp' ? (
+        <picture class="block w-full h-full">
+          <source media="(max-width: 767px)" srcset="/images/Dhaka-Flights-mobile.webp" />
+          <img
+            src="/images/Dhaka-Flights.webp"
+            alt=""
+            aria-hidden="true"
+            fetchpriority="high"
+            decoding="sync"
+            onerror="var p=this.parentElement,s=p&&p.querySelector('source');if(s){p.querySelectorAll('source').forEach(function(x){x.remove();});this.src='/images/Dhaka-Flights.webp';}else if(!this.dataset.fb){this.dataset.fb='1';this.src='/hero-bg.jpg';}else{this.classList.add('hidden');}"
+            class="w-full h-full object-cover object-center"
+          />
+        </picture>
+      ) : (
+        <img
+          src={heroBgImage}
+          alt=""
+          aria-hidden="true"
+          fetchpriority="high"
+          decoding="sync"
+          onerror="if(this.getAttribute('src')!=='/hero-bg.jpg'){this.setAttribute('src','/hero-bg.jpg');}else{this.classList.add('hidden');}"
+          class="w-full h-full object-cover object-center"
+        />
+      )}
+
+      <!-- Mobile: even dark overlay so text is always readable -->
+      <div class="absolute inset-0 bg-dhaka-night/65 sm:hidden"></div>
+
+      <!-- Tablet/Desktop: left-to-right gradient -->
+      <div
+        class={`hidden sm:block absolute inset-0 ${
+          compact
+            ? 'bg-linear-to-r from-dhaka-night/85 via-dhaka-night/55 to-dhaka-night/15'
+            : 'bg-linear-to-r from-dhaka-night/80 via-dhaka-night/35 to-transparent'
+        }`}
+      ></div>
+    </div>
+
+    <!-- Header Copy -->
+    <div class={`${containerWidth} mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-10 text-left space-y-3`}>
+      {(breadcrumbLabel || (alertOrigin && alertDest)) && (
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {breadcrumbLabel ? (
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/80 font-semibold min-w-0">
+              <a href="/" class="hover:text-rickshaw-gold transition shrink-0">Home</a>
+              <span aria-hidden="true">/</span>
+              {resolvedBreadcrumbParentLabel && resolvedBreadcrumbParentHref && (
+                <>
+                  <a href={resolvedBreadcrumbParentHref} class="hover:text-rickshaw-gold transition shrink-0">
+                    {resolvedBreadcrumbParentLabel}
+                  </a>
+                  <span aria-hidden="true">/</span>
+                </>
+              )}
+              <span class="text-white" aria-current="page">{breadcrumbLabel}</span>
+            </nav>
+          ) : (
+            <div></div>
+          )}
+
+          {alertOrigin && alertDest && (
+            <button
+              type="button"
+              data-open-alert
+              data-origin={alertOrigin}
+              data-dest={alertDest}
+              aria-label={`Track ${alertOrigin} to ${alertDest} price drops`}
+              class="inline-flex items-center gap-1.5 bg-dhaka-night/60 hover:bg-dhaka-night/85 backdrop-blur-xs border border-white/25 text-rickshaw-gold text-xs font-extrabold px-3 sm:px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0"
+            >
+              <svg width="14" height="14" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+              <span class="hidden sm:inline">Track {alertOrigin} → {alertDest} Price Drops</span>
+              <span class="sm:hidden">Price Alerts</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {customBadge && (
+        <div class="inline-flex items-center gap-2 bg-dhaka-green/85 backdrop-blur-xs border border-white/20 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+          <span class="text-rickshaw-gold">{customBadge}</span>
+        </div>
+      )}
+
+      <div class="max-w-full">
+        <h1
+          class={`font-extrabold tracking-tight text-white drop-shadow-xs leading-tight ${
+            compact
+              ? 'text-[26px] sm:text-4xl lg:text-[38px]'
+              : 'text-3xl sm:text-4xl lg:text-[44px]'
+          }`}
+        >
+          {headline}
+        </h1>
+        <p class="mt-2 text-[13px] sm:text-base text-white/90 font-medium leading-snug sm:leading-relaxed max-w-4xl line-clamp-2 sm:line-clamp-none [text-shadow:0_1px_3px_rgb(0_0_0/0.45)]">
+          {subheadline}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart 5-Slot Search Widget -->
+  <div class={`${containerWidth} mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20 ${widgetOverlapClass}`}>
+    <div class="bg-white text-dhaka-night rounded-2xl shadow-[0_14px_44px_rgba(10,34,57,0.12)] border border-dhaka-border text-left">
+      <form
+        id="heroFlightForm"
+        data-search-host={whiteLabelUrl}
+        data-default-trip={defaultTripType}
+        data-default-origin={initialOrigin.code}
+        data-default-origin-city={initialOrigin.city}
+        data-default-origin-name={initialOrigin.name}
+        data-preset-dest={initialDest ? initialDest.code : ''}
+        data-preset-dest-city={initialDest ? initialDest.city : ''}
+        data-preset-dest-name={initialDest ? initialDest.name : ''}
+        data-empty-dest-label={labels.toSubPlaceholder}
+        data-geo-auto={enableGeoAutoDetect ? '1' : '0'}
+        data-depart-days={String(defaultDepartDays)}
+        data-return-days={String(defaultReturnDays)}
+        data-max-days={String(maxAdvanceDays)}
+        data-show-quick-trip={showQuickTripButtons ? '1' : '0'}
+        class="p-4 sm:p-6 lg:p-7"
+        novalidate
+      >
+
+        <!-- Row 1: Trip Type Radio Selector -->
+        <div class="flex items-center gap-5 mb-3 sm:mb-3.5">
+          <button
+            type="button"
+            data-trip-btn="oneway"
+            class={`trip-radio inline-flex items-center gap-2 text-xs sm:text-[13px] transition cursor-pointer ${
+              defaultTripType === 'oneway'
+                ? 'active-trip font-bold text-dhaka-green'
+                : 'font-medium text-slate-600 hover:text-dhaka-night'
+            }`}
+          >
+            <span
+              class={`radio-ring w-4 h-4 rounded-full border-2 flex items-center justify-center transition ${
+                defaultTripType === 'oneway' ? 'border-dhaka-green' : 'border-slate-300'
+              }`}
+            >
+              <span
+                class={`radio-dot w-2 h-2 rounded-full transition ${
+                  defaultTripType === 'oneway' ? 'bg-dhaka-green' : 'bg-transparent'
+                }`}
+              ></span>
+            </span>
+            <span>{labels.oneWay}</span>
+          </button>
+
+          <button
+            type="button"
+            data-trip-btn="round"
+            class={`trip-radio inline-flex items-center gap-2 text-xs sm:text-[13px] transition cursor-pointer ${
+              defaultTripType === 'round'
+                ? 'active-trip font-bold text-dhaka-green'
+                : 'font-medium text-slate-600 hover:text-dhaka-night'
+            }`}
+          >
+            <span
+              class={`radio-ring w-4 h-4 rounded-full border-2 flex items-center justify-center transition ${
+                defaultTripType === 'round' ? 'border-dhaka-green' : 'border-slate-300'
+              }`}
+            >
+              <span
+                class={`radio-dot w-2 h-2 rounded-full transition ${
+                  defaultTripType === 'round' ? 'bg-dhaka-green' : 'bg-transparent'
+                }`}
+              ></span>
+            </span>
+            <span>{labels.roundTrip}</span>
+          </button>
+        </div>
+
+        <!--
+          Row 2: Search bar
+          Mobile/tablet: 2-column grid (From | To, Dates full width, Traveller | Search)
+          Desktop (lg): single row with 5 slots
+        -->
+        <div class="grid grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_1.55fr_0.95fr_auto] gap-x-2.5 gap-y-2.5 items-stretch relative">
+
+          <!-- SLOT 1: FROM -->
+          <div class="col-span-1 relative border border-dhaka-border hover:border-dhaka-green focus-within:border-dhaka-green rounded-xl pl-3 pr-5 lg:px-4 py-2.5 bg-white transition flex flex-col justify-center min-w-0">
+            <label for="originInput" class="text-[11px] font-medium text-slate-500 leading-tight cursor-pointer">
+              {labels.fromLabel}
+            </label>
+            <div class="flex items-center gap-1 mt-0.5">
+              <input
+                type="text"
+                id="originInput"
+                data-airport-input="origin"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="originAutocomplete"
+                value={initialOrigin.city}
+                placeholder={labels.fromPlaceholder}
+                class="w-full min-w-0 text-[15px] font-extrabold text-dhaka-night placeholder:text-slate-400 placeholder:font-semibold bg-transparent focus:outline-none truncate leading-snug"
+                required
+              />
+              <button
+                type="button"
+                id="clearOriginBtn"
+                title="Clear origin"
+                aria-label="Clear origin"
+                class="text-slate-400 hover:text-lalbagh text-xs font-bold px-1 transition cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+            <div id="originSubLabel" class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
+              {initialOrigin.code}, {initialOrigin.name}
+            </div>
+            <input type="hidden" id="originCode" value={initialOrigin.code} />
+
+            <!-- Mobile: list spans both columns. Desktop: matches the slot width. -->
+            <div
+              id="originAutocomplete"
+              role="listbox"
+              class="hidden autocomplete-list absolute left-0 w-[calc(200%+0.625rem)] lg:w-auto lg:right-0 top-full mt-2 bg-white border border-dhaka-border rounded-xl shadow-2xl z-50 divide-y divide-slate-100"
+            ></div>
+
+            <!-- Circular Swap Button (sits between From and To on every screen size) -->
+            <button
+              type="button"
+              id="swapAirportsBtn"
+              title="Swap airports"
+              aria-label="Swap origin and destination airports"
+              class="w-8 h-8 rounded-full bg-dhaka-green hover:bg-dhaka-green-dark text-white shadow-md ring-2 ring-white flex items-center justify-center absolute -right-4.5 top-1/2 -translate-y-1/2 z-20 transition cursor-pointer active:scale-90"
+            >
+              <svg width="14" height="14" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- SLOT 2: TO -->
+          <div class="col-span-1 relative border border-dhaka-border hover:border-dhaka-green focus-within:border-dhaka-green rounded-xl pl-5 pr-3 lg:px-4 lg:pl-5 py-2.5 bg-white transition flex flex-col justify-center min-w-0">
+            <label for="destInput" class="text-[11px] font-medium text-slate-500 leading-tight cursor-pointer">
+              {labels.toLabel}
+            </label>
+            <div class="flex items-center gap-1 mt-0.5">
+              <input
+                type="text"
+                id="destInput"
+                data-airport-input="dest"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="destAutocomplete"
+                value={initialDest ? initialDest.city : ''}
+                placeholder={labels.toPlaceholder}
+                class="w-full min-w-0 text-[15px] font-extrabold text-dhaka-night placeholder:text-slate-400 placeholder:font-semibold bg-transparent focus:outline-none truncate leading-snug"
+                required
+              />
+              <button
+                type="button"
+                id="clearDestBtn"
+                title="Clear destination"
+                aria-label="Clear destination"
+                class={`${initialDest ? '' : 'hidden '}text-slate-400 hover:text-lalbagh text-xs font-bold px-1 transition cursor-pointer shrink-0`}
+              >
+                ✕
+              </button>
+            </div>
+            <div id="destSubLabel" class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
+              {initialDest ? `${initialDest.code}, ${initialDest.name}` : labels.toSubPlaceholder}
+            </div>
+            <input type="hidden" id="destCode" value={initialDest ? initialDest.code : ''} />
+
+            <div
+              id="destAutocomplete"
+              role="listbox"
+              class="hidden autocomplete-list absolute right-0 w-[calc(200%+0.625rem)] lg:w-auto lg:left-0 top-full mt-2 bg-white border border-dhaka-border rounded-xl shadow-2xl z-50 divide-y divide-slate-100"
+            ></div>
+          </div>
+
+          <!-- SLOT 3: COMBINED DEPARTURE | RETURN BOX + RANGE CALENDAR -->
+          <div class="col-span-2 lg:col-span-1 relative border border-dhaka-border hover:border-dhaka-green rounded-xl bg-white grid grid-cols-2 divide-x divide-dhaka-border transition">
+            <!-- Departure Half -->
+            <button
+              type="button"
+              id="departTriggerBtn"
+              data-open-date-popover="depart"
+              class="px-3.5 sm:px-4 py-2.5 text-left focus:outline-none cursor-pointer flex flex-col justify-center min-w-0 hover:bg-dhaka-mist/60 rounded-l-xl transition"
+            >
+              <span class="text-[11px] font-medium text-slate-500 leading-tight">{labels.departLabel}</span>
+              <span id="depDateMain" class="text-[15px] font-extrabold text-dhaka-night truncate mt-0.5 leading-snug">
+                {ssrDepart.main}
+              </span>
+              <span id="depWeekday" class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
+                {ssrDepart.sub}
+              </span>
+            </button>
+
+            <!-- Return Half -->
+            <div
+              id="returnBoxCard"
+              class={`relative flex items-center min-w-0 ${defaultTripType === 'oneway' ? 'opacity-65' : ''}`}
+            >
+              <button
+                type="button"
+                id="returnTriggerBtn"
+                data-open-date-popover="return"
+                class="w-full h-full px-3.5 sm:px-4 py-2.5 pr-8 text-left focus:outline-none cursor-pointer flex flex-col justify-center min-w-0 hover:bg-dhaka-mist/60 rounded-r-xl transition"
+              >
+                <span class="text-[11px] font-medium text-slate-500 leading-tight">{labels.returnLabel}</span>
+                <span id="retDateMain" class="text-[15px] font-extrabold text-dhaka-night truncate mt-0.5 leading-snug">
+                  {defaultTripType === 'oneway' ? 'Add Return' : ssrReturn.main}
+                </span>
+                <span id="retWeekday" class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
+                  {defaultTripType === 'oneway' ? 'Tap to select return' : ssrReturn.sub}
+                </span>
+              </button>
+
+              <!-- Clear Return -> Switch to One Way -->
+              <button
+                type="button"
+                id="clearReturnBtn"
+                title="Switch to One Way"
+                aria-label="Remove return date for one way trip"
+                class={`w-5 h-5 rounded-full bg-slate-200 hover:bg-lalbagh text-slate-600 hover:text-white text-[10px] font-bold flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition cursor-pointer ${
+                  defaultTripType === 'oneway' ? 'hidden' : ''
+                }`}
+              >
+                ✕
+              </button>
+            </div>
+
+            <input type="hidden" id="departDate" />
+            <input type="hidden" id="returnDate" />
+
+            <!--
+              Range Calendar Popover
+              Mobile: lines up with the screen edges (-left-4 cancels the form padding).
+              sm+: centered under the date box.
+            -->
+            <div
+              id="datePopover"
+              class="hidden absolute -left-4 sm:left-1/2 sm:-translate-x-1/2 top-full mt-2 w-[calc(100vw-2rem)] sm:w-[580px] max-w-[calc(100vw-1.5rem)] bg-white border border-dhaka-border rounded-2xl shadow-2xl p-4 z-50 text-dhaka-night select-none"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-xs">
+                  <button
+                    type="button"
+                    id="calTabDepart"
+                    class="px-2.5 py-1.5 rounded-lg font-bold transition cursor-pointer bg-dhaka-green-soft text-dhaka-green"
+                  >
+                    Depart: <span id="calHeaderDepart">--</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="calTabReturn"
+                    class="px-2.5 py-1.5 rounded-lg font-bold transition cursor-pointer bg-dhaka-mist text-slate-600"
+                  >
+                    Return: <span id="calHeaderReturn">--</span>
+                  </button>
+                </div>
+                <span id="calStepHint" class="text-[11px] font-semibold text-dhaka-green">
+                  Click departure date
+                </span>
+              </div>
+
+              <div class="relative">
+                <div class="relative z-10 flex items-center justify-between mb-2 pointer-events-none">
+                  <button
+                    type="button"
+                    id="calPrevBtn"
+                    aria-label="Previous month"
+                    class="pointer-events-auto w-8 h-8 rounded-full border border-dhaka-border bg-white hover:bg-dhaka-green-soft hover:text-dhaka-green flex items-center justify-center font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    id="calNextBtn"
+                    aria-label="Next month"
+                    class="pointer-events-auto w-8 h-8 rounded-full border border-dhaka-border bg-white hover:bg-dhaka-green-soft hover:text-dhaka-green flex items-center justify-center font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                  >
+                    ›
+                  </button>
+                </div>
+
+                <div id="calMonthsWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-5 -mt-8"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100">
+                <div id="calQuickTripBtns" class={`flex items-center gap-1.5 ${showQuickTripButtons ? '' : 'hidden'}`}>
+                  <button type="button" data-quick-trip="3" class="text-[11px] bg-dhaka-mist hover:bg-dhaka-green-soft hover:text-dhaka-green text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer">3 Days</button>
+                  <button type="button" data-quick-trip="7" class="text-[11px] bg-dhaka-mist hover:bg-dhaka-green-soft hover:text-dhaka-green text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer">1 Week</button>
+                  <button type="button" data-quick-trip="14" class="text-[11px] bg-dhaka-mist hover:bg-dhaka-green-soft hover:text-dhaka-green text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer">2 Weeks</button>
+                </div>
+                <button type="button" id="applyDatesBtn" class="ml-auto bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs font-bold px-4 py-1.5 rounded-lg transition cursor-pointer">
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLOT 4: TRAVELLER, CLASS -->
+          <div class="col-span-1 relative border border-dhaka-border hover:border-dhaka-green rounded-xl bg-white transition min-w-0">
+            <button
+              type="button"
+              id="paxPopoverBtn"
+              class="w-full h-full px-3.5 sm:px-4 py-2.5 text-left focus:outline-none cursor-pointer flex flex-col justify-center min-w-0 hover:bg-dhaka-mist/60 rounded-xl transition"
+            >
+              <span class="text-[11px] font-medium text-slate-500 leading-tight truncate">{labels.travellerLabel}</span>
+              <span id="paxDisplay" class="text-[15px] font-extrabold text-dhaka-night truncate mt-0.5 leading-snug">
+                1 Traveller
+              </span>
+              <span id="cabinDisplay" class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
+                Economy
+              </span>
+            </button>
+
+            <!-- Traveller & Cabin Popover (opens to the right on mobile so it never goes off-screen) -->
+            <div
+              id="paxPopover"
+              class="hidden absolute left-0 lg:left-auto lg:right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-dhaka-border rounded-2xl shadow-2xl p-4 z-50 space-y-3 text-dhaka-night"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm">Adults</div>
+                  <div class="text-xs text-slate-400">12+ years</div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" data-pax-step="adults:-1" aria-label="Decrease adults" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">−</button>
+                  <span id="adultsCount" class="w-4 text-center font-bold text-sm">1</span>
+                  <button type="button" data-pax-step="adults:1" aria-label="Increase adults" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm">Children</div>
+                  <div class="text-xs text-slate-400">2–11 years</div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" data-pax-step="children:-1" aria-label="Decrease children" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">−</button>
+                  <span id="childrenCount" class="w-4 text-center font-bold text-sm">0</span>
+                  <button type="button" data-pax-step="children:1" aria-label="Increase children" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm">Infants</div>
+                  <div class="text-xs text-slate-400">Under 2 years</div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" data-pax-step="infants:-1" aria-label="Decrease infants" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">−</button>
+                  <span id="infantsCount" class="w-4 text-center font-bold text-sm">0</span>
+                  <button type="button" data-pax-step="infants:1" aria-label="Increase infants" class="w-7 h-7 rounded-full border border-dhaka-border font-bold hover:bg-dhaka-green-soft hover:text-dhaka-green cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100">
+                <label for="cabinClass" class="block text-xs font-bold text-slate-500 mb-1">Cabin Class</label>
+                <select id="cabinClass" class="w-full border border-dhaka-border rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-dhaka-green">
+                  <option value="">Economy</option>
+                  <option value="w">Premium Economy</option>
+                  <option value="c">Business Class</option>
+                  <option value="f">First Class</option>
+                </select>
+              </div>
+
+              <button type="button" id="applyPaxBtn" class="w-full bg-dhaka-green hover:bg-dhaka-green-dark text-white py-2 rounded-xl text-sm font-bold transition cursor-pointer">Done</button>
+            </div>
+          </div>
+
+          <!-- SLOT 5: SEARCH BUTTON (sits next to Traveller on mobile, icon-only square on desktop) -->
+          <button
+            type="submit"
+            aria-label={labels.searchButtonText}
+            class="col-span-1 bg-lalbagh hover:bg-lalbagh-dark text-white font-bold rounded-xl lg:w-[68px] min-h-14 lg:min-h-0 py-3 lg:py-0 flex items-center justify-center gap-2 shadow-sm transition cursor-pointer active:scale-95 shrink-0"
+          >
+            <svg width="22" height="22" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <span class="lg:hidden text-sm">Search</span>
+          </button>
+
+        </div>
+
+        <p id="searchFormError" class="hidden bg-lalbagh-soft text-lalbagh border border-lalbagh/30 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl mt-3.5"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script id="airportsDataStore" type="application/json" set:html={safeAirportsJson} />
+
+<script is:inline>
+  (() => {
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const initHeroSearch = () => {
+      const form = document.getElementById('heroFlightForm');
+      if (!form || form.dataset.bound) return;
+      form.dataset.bound = 'true';
+
+      const storeEl = document.getElementById('airportsDataStore');
+      let airports = [];
+      try { airports = JSON.parse(storeEl?.textContent || '[]'); } catch { airports = []; }
+
+      const searchHost = form.getAttribute('data-search-host') || 'https://search.dhakaflights.com';
+      const defaultTrip = form.getAttribute('data-default-trip') === 'oneway' ? 'oneway' : 'round';
+      const defaultOriginCode = (form.getAttribute('data-default-origin') || 'DAC').toUpperCase();
+      const defaultOriginCity = form.getAttribute('data-default-origin-city') || defaultOriginCode;
+      const defaultOriginName = form.getAttribute('data-default-origin-name') || `${defaultOriginCode} Airport`;
+      const presetDestCode = (form.getAttribute('data-preset-dest') || '').toUpperCase();
+      const presetDestCity = form.getAttribute('data-preset-dest-city') || presetDestCode;
+      const presetDestName = form.getAttribute('data-preset-dest-name') || 'Hazrat Shahjalal Intl';
+      const geoAutoEnabled = !presetDestCode && form.getAttribute('data-geo-auto') !== '0';
+
+      const departOffsetDays = Math.max(0, parseInt(form.getAttribute('data-depart-days') || '7', 10) || 7);
+      const returnOffsetDays = Math.max(departOffsetDays + 1, parseInt(form.getAttribute('data-return-days') || '14', 10) || 14);
+      const maxAdvanceDays = Math.max(30, parseInt(form.getAttribute('data-max-days') || '330', 10) || 330);
+      const showQuickTrip = form.getAttribute('data-show-quick-trip') !== '0';
+
+      const tripBtns = form.querySelectorAll('[data-trip-btn]');
+      const originInput = document.getElementById('originInput');
+      const originCode = document.getElementById('originCode');
+      const originSubLabel = document.getElementById('originSubLabel');
+      const originList = document.getElementById('originAutocomplete');
+      const clearOriginBtn = document.getElementById('clearOriginBtn');
+
+      const destInput = document.getElementById('destInput');
+      const destCode = document.getElementById('destCode');
+      const destSubLabel = document.getElementById('destSubLabel');
+      const destList = document.getElementById('destAutocomplete');
+      const clearDestBtn = document.getElementById('clearDestBtn');
+      const emptyOriginLabel = 'Select departure airport';
+      const emptyDestLabel = form.getAttribute('data-empty-dest-label') || 'City or airport';
+
+      const swapBtn = document.getElementById('swapAirportsBtn');
+
+      const datePopover = document.getElementById('datePopover');
+      const departDateInput = document.getElementById('departDate');
+      const returnDateInput = document.getElementById('returnDate');
+      const returnBoxCard = document.getElementById('returnBoxCard');
+      const clearReturnBtn = document.getElementById('clearReturnBtn');
+      const applyDatesBtn = document.getElementById('applyDatesBtn');
+
+      const calTabDepart = document.getElementById('calTabDepart');
+      const calTabReturn = document.getElementById('calTabReturn');
+      const calHeaderDepart = document.getElementById('calHeaderDepart');
+      const calHeaderReturn = document.getElementById('calHeaderReturn');
+      const calStepHint = document.getElementById('calStepHint');
+      const calPrevBtn = document.getElementById('calPrevBtn');
+      const calNextBtn = document.getElementById('calNextBtn');
+      const calMonthsWrap = document.getElementById('calMonthsWrap');
+      const calQuickTripBtns = document.getElementById('calQuickTripBtns');
+
+      const depDateMain = document.getElementById('depDateMain');
+      const depWeekday = document.getElementById('depWeekday');
+      const retDateMain = document.getElementById('retDateMain');
+      const retWeekday = document.getElementById('retWeekday');
+
+      const paxPopoverBtn = document.getElementById('paxPopoverBtn');
+      const paxPopover = document.getElementById('paxPopover');
+      const paxDisplay = document.getElementById('paxDisplay');
+      const cabinDisplay = document.getElementById('cabinDisplay');
+      const cabinSelect = document.getElementById('cabinClass');
+      const applyPaxBtn = document.getElementById('applyPaxBtn');
+      const errorEl = document.getElementById('searchFormError');
+
+      let tripType = defaultTrip;
+      const pax = { adults: 1, children: 0, infants: 0 };
+      let userTouchedAirports = false;
+
+      const getAirportByCode = (code) =>
+        airports.find((a) => String(a.code || '').toUpperCase() === String(code || '').toUpperCase()) || null;
+
+      const syncClearButtons = () => {
+        if (clearOriginBtn) clearOriginBtn.classList.toggle('hidden', !(originInput?.value || '').trim());
+        if (clearDestBtn) clearDestBtn.classList.toggle('hidden', !(destInput?.value || '').trim());
+      };
+
+      const setFieldAirport = (side, airportObj, emptyLabel = 'City or airport') => {
+        const inputEl = side === 'origin' ? originInput : destInput;
+        const codeEl = side === 'origin' ? originCode : destCode;
+        const subEl = side === 'origin' ? originSubLabel : destSubLabel;
+        if (!inputEl || !codeEl || !subEl) return;
+
+        if (airportObj) {
+          inputEl.value = airportObj.city;
+          codeEl.value = airportObj.code;
+          subEl.textContent = `${airportObj.code}, ${airportObj.name}`;
+        } else {
+          inputEl.value = '';
+          codeEl.value = '';
+          subEl.textContent = emptyLabel;
+        }
+        syncClearButtons();
+      };
+
+      const COUNTRY_TO_AIRPORT = {
+        AE: 'DXB', SA: 'RUH', QA: 'DOH', KW: 'KWI', OM: 'MCT', BH: 'BAH',
+        MY: 'KUL', SG: 'SIN', TH: 'BKK', ID: 'CGK', PH: 'MNL', VN: 'SGN',
+        IN: 'DEL', PK: 'KHI', NP: 'KTM', LK: 'CMB', MV: 'MLE', TR: 'IST',
+        GB: 'LHR', IE: 'DUB', PT: 'LIS', ES: 'MAD', IT: 'FCO', FR: 'CDG',
+        DE: 'FRA', NL: 'AMS', BR: 'GRU', CH: 'ZRH', AT: 'VIE', SE: 'ARN',
+        NO: 'OSL', DK: 'CPH', GR: 'ATH', PL: 'WAW', RU: 'SVO', EG: 'CAI',
+        ZA: 'JNB', KE: 'NBO', NG: 'LOS', US: 'JFK', CA: 'YYZ', MX: 'MEX',
+        BE: 'BRU', AU: 'SYD', NZ: 'AKL', CN: 'CAN', HK: 'HKG', JP: 'NRT',
+        KR: 'ICN',
+      };
+
+      const TZ_TO_COUNTRY = {
+        'Asia/Dhaka': 'BD', 'Asia/Dacca': 'BD',
+        'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Qatar': 'QA',
+        'Asia/Kuwait': 'KW', 'Asia/Muscat': 'OM', 'Asia/Bahrain': 'BH',
+        'Asia/Kuala_Lumpur': 'MY', 'Asia/Kuching': 'MY', 'Asia/Singapore': 'SG',
+        'Asia/Bangkok': 'TH', 'Asia/Jakarta': 'ID', 'Asia/Manila': 'PH',
+        'Asia/Ho_Chi_Minh': 'VN', 'Asia/Saigon': 'VN',
+        'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Karachi': 'PK',
+        'Asia/Kathmandu': 'NP', 'Asia/Katmandu': 'NP', 'Asia/Colombo': 'LK',
+        'Indian/Maldives': 'MV', 'Europe/Istanbul': 'TR', 'Europe/London': 'GB',
+        'Europe/Dublin': 'IE', 'Europe/Lisbon': 'PT', 'Europe/Madrid': 'ES',
+        'Europe/Rome': 'IT', 'Europe/Milan': 'IT', 'Europe/Paris': 'FR', 'Europe/Berlin': 'DE',
+        'Europe/Amsterdam': 'NL', 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH',
+        'Europe/Vienna': 'AT', 'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO',
+        'Europe/Copenhagen': 'DK', 'Europe/Athens': 'GR', 'Europe/Warsaw': 'PL',
+        'Europe/Moscow': 'RU', 'Africa/Cairo': 'EG', 'Africa/Johannesburg': 'ZA',
+        'Africa/Nairobi': 'KE', 'Africa/Lagos': 'NG',
+        'America/New_York': 'US', 'America/Detroit': 'US', 'America/Indiana/Indianapolis': 'US',
+        'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US',
+        'America/Phoenix': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US',
+        'America/Toronto': 'CA', 'America/Vancouver': 'CA', 'America/Montreal': 'CA',
+        'America/Edmonton': 'CA', 'America/Winnipeg': 'CA', 'America/Halifax': 'CA',
+        'America/Mexico_City': 'MX', 'America/Sao_Paulo': 'BR',
+        'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU', 'Australia/Brisbane': 'AU',
+        'Australia/Perth': 'AU', 'Australia/Adelaide': 'AU', 'Pacific/Auckland': 'NZ',
+        'Asia/Shanghai': 'CN', 'Asia/Hong_Kong': 'HK', 'Asia/Tokyo': 'JP', 'Asia/Seoul': 'KR',
+      };
+
+      const TZ_TO_AIRPORT = {
+        'America/Los_Angeles': 'LAX',
+        'America/Chicago': 'ORD',
+        'America/Detroit': 'DTW',
+        'America/Vancouver': 'YVR',
+        'America/Montreal': 'YUL',
+        'America/Edmonton': 'YYC',
+        'Australia/Melbourne': 'MEL',
+        'Europe/Milan': 'MXP',
+      };
+
+      const resolveCountryHubDynamic = async (cc) => {
+        if (!cc || cc === 'BD' || cc === 'INTL') return;
+        let countryName = '';
+        try {
+          countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || '';
+        } catch {}
+        if (!countryName) return;
+
+        try {
+          const res = await fetch(
+            `https://autocomplete.travelpayouts.com/places2?locale=en&types[]=airport&term=${encodeURIComponent(countryName)}`
+          );
+          if (!res.ok) return;
+          const list = await res.json();
+          if (!Array.isArray(list)) return;
+          const match = list.find((item) => String(item.country_code || '').toUpperCase() === cc && item.code);
+          if (match && !userTouchedAirports) {
+            const foundObj = {
+              code: String(match.code).toUpperCase(),
+              city: match.city_name || match.name || countryName,
+              country: match.country_name || countryName,
+              name: match.name || `${countryName} Intl`,
+            };
+            if (!airports.some((x) => x.code === foundObj.code)) {
+              airports.push(foundObj);
+            }
+            setFieldAirport('origin', foundObj);
+          }
+        } catch {}
+      };
+
+      const homeAirport =
+        getAirportByCode(defaultOriginCode) ||
+        { code: defaultOriginCode, city: defaultOriginCity, country: '', name: defaultOriginName };
+
+      if (presetDestCode) {
+        const destObj =
+          getAirportByCode(presetDestCode) ||
+          { code: presetDestCode, city: presetDestCity, country: 'Bangladesh', name: presetDestName };
+        if (!getAirportByCode(homeAirport.code)) airports.push(homeAirport);
+        if (!getAirportByCode(destObj.code)) airports.push(destObj);
+        setFieldAirport('origin', homeAirport);
+        setFieldAirport('dest', destObj);
+      } else if (geoAutoEnabled) {
+        let localTz = '';
+        try { localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+        const urlGeo = (new URLSearchParams(window.location.search).get('geo') || '')
+          .toUpperCase()
+          .replace(/[^A-Z]/g, '');
+
+        const applyGeoRoute = (countryCode, useTzHub = false) => {
+          const cc = String(countryCode || 'BD').toUpperCase();
+          if (cc === 'BD') {
+            setFieldAirport('origin', homeAirport);
+            setFieldAirport('dest', null, emptyDestLabel);
+          } else {
+            const tzAirportCode = useTzHub ? TZ_TO_AIRPORT[localTz] : '';
+            const mappedCode =
+              tzAirportCode && getAirportByCode(tzAirportCode)
+                ? tzAirportCode
+                : COUNTRY_TO_AIRPORT[cc];
+            const originAirport = mappedCode ? getAirportByCode(mappedCode) : null;
+            setFieldAirport('origin', originAirport, emptyOriginLabel);
+            setFieldAirport('dest', homeAirport);
+            if (!originAirport && cc !== 'INTL') {
+              resolveCountryHubDynamic(cc);
+            }
+          }
+        };
+
+        const cachedAirportRaw = sessionStorage.getItem('df_geo_airport');
+        const cachedGeo = sessionStorage.getItem('df_geo_country') || '';
+        const tzCountry = TZ_TO_COUNTRY[localTz] || (!localTz ? 'BD' : 'INTL');
+
+        let hasCachedExact = false;
+        if (urlGeo.length !== 2 && cachedAirportRaw) {
+          try {
+            const parsed = JSON.parse(cachedAirportRaw);
+            if (parsed?.isBangladesh) {
+              setFieldAirport('origin', homeAirport);
+              setFieldAirport('dest', null, emptyDestLabel);
+              hasCachedExact = true;
+            } else if (parsed?.airport?.code) {
+              if (!airports.some((x) => x.code === parsed.airport.code)) {
+                airports.push(parsed.airport);
+              }
+              setFieldAirport('origin', parsed.airport);
+              setFieldAirport('dest', homeAirport);
+              hasCachedExact = true;
+            }
+          } catch {}
+        }
+
+        let appliedCountry = (urlGeo.length === 2 ? urlGeo : '') || cachedGeo || tzCountry;
+        if (!hasCachedExact) {
+          const canUseTzHub = urlGeo.length !== 2 && (!cachedGeo || cachedGeo === tzCountry);
+          applyGeoRoute(appliedCountry, canUseTzHub);
+        }
+
+        const detectGlobalNearestAirport = async () => {
+          if (urlGeo.length === 2 || hasCachedExact) return;
+
+          // 1. Primary: Global nearest airport API (/api/geo)
+          try {
+            const geoRes = await fetch('/api/geo', { cache: 'no-store' });
+            if (geoRes.ok) {
+              const data = await geoRes.json();
+              if (data?.isBangladesh) {
+                try {
+                  sessionStorage.setItem('df_geo_country', 'BD');
+                  sessionStorage.setItem('df_geo_airport', JSON.stringify({ isBangladesh: true }));
+                } catch {}
+                if (!userTouchedAirports) {
+                  setFieldAirport('origin', homeAirport);
+                  setFieldAirport('dest', null, emptyDestLabel);
+                }
+                return;
+              }
+
+              if (data?.airport?.code) {
+                try {
+                  if (data.country) sessionStorage.setItem('df_geo_country', data.country);
+                  sessionStorage.setItem(
+                    'df_geo_airport',
+                    JSON.stringify({ isBangladesh: false, airport: data.airport })
+                  );
+                } catch {}
+
+                if (!userTouchedAirports) {
+                  if (!airports.some((x) => x.code === data.airport.code)) {
+                    airports.push(data.airport);
+                  }
+                  setFieldAirport('origin', data.airport);
+                  setFieldAirport('dest', homeAirport);
+                }
+                return;
+              }
+            }
+          } catch {}
+
+          // 2. Fallback (local dev / offline): /cdn-cgi/trace -> api.country.is
+          if (cachedGeo) return;
+          let detected = '';
+
+          try {
+            const cfRes = await fetch('/cdn-cgi/trace', { cache: 'no-store' });
+            if (cfRes.ok) {
+              const text = await cfRes.text();
+              const match = text.match(/^loc=([A-Z]{2})$/m);
+              if (match) detected = match[1];
+            }
+          } catch {}
+
+          if (!detected) {
+            try {
+              const res = await fetch('https://api.country.is/');
+              if (res.ok) {
+                const json = await res.json();
+                if (json?.country && /^[A-Z]{2}$/i.test(json.country)) {
+                  detected = json.country.toUpperCase();
+                }
+              }
+            } catch {}
+          }
+
+          if (detected) {
+            try { sessionStorage.setItem('df_geo_country', detected); } catch {}
+            if (detected !== appliedCountry && !userTouchedAirports) {
+              appliedCountry = detected;
+              applyGeoRoute(detected, detected === tzCountry);
+            }
+          }
+        };
+
+        detectGlobalNearestAirport();
+      } else {
+        setFieldAirport('origin', homeAirport);
+        setFieldAirport('dest', null, emptyDestLabel);
+      }
+
+      // Timezone-safe date helpers (Asia/Dhaka)
+      const dhakaDateStr = (offsetDays = 0) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+      };
+
+      const addDaysISO = (isoDate, days) => {
+        const d = new Date(`${isoDate}T12:00:00Z`);
+        if (isNaN(d.getTime())) return isoDate;
+        d.setUTCDate(d.getUTCDate() + days);
+        return d.toISOString().split('T')[0];
+      };
+
+      const formatShortDate = (str) => {
+        if (!str) return { main: 'Select Date', sub: '', compact: '--' };
+        const d = new Date(`${str}T12:00:00Z`);
+        if (isNaN(d.getTime())) return { main: str, sub: '', compact: str };
+        const day = d.getUTCDate();
+        const mon = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+        const year = d.getUTCFullYear();
+        const weekday = d.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+        return { main: `${day} ${mon}, ${year}`, sub: weekday, compact: `${day} ${mon}` };
+      };
+
+      const todayISO = dhakaDateStr(0);
+      const maxISO = dhakaDateStr(maxAdvanceDays);
+      const [todayY, todayM] = todayISO.split('-').map(Number);
+      const [maxY, maxM] = maxISO.split('-').map(Number);
+
+      let departISO = dhakaDateStr(departOffsetDays);
+      let returnISO = dhakaDateStr(returnOffsetDays);
+      if (returnISO > maxISO) returnISO = maxISO;
+      if (departISO > maxISO) departISO = todayISO;
+
+      let selectingTarget = 'depart';
+
+      const initStartParts = departISO.split('-').map(Number);
+      let viewYear = initStartParts[0];
+      let viewMonth = initStartParts[1] - 1;
+
+      const syncDatesUI = () => {
+        if (departDateInput) departDateInput.value = departISO;
+        if (returnDateInput) returnDateInput.value = tripType === 'round' ? returnISO : '';
+
+        const dep = formatShortDate(departISO);
+        if (depDateMain) depDateMain.textContent = dep.main;
+        if (depWeekday) depWeekday.textContent = dep.sub;
+        if (calHeaderDepart) calHeaderDepart.textContent = dep.compact;
+
+        if (tripType === 'oneway') {
+          if (retDateMain) retDateMain.textContent = 'Add Return';
+          if (retWeekday) retWeekday.textContent = 'Tap to select return';
+          returnBoxCard?.classList.add('opacity-65');
+          clearReturnBtn?.classList.add('hidden');
+          calTabReturn?.classList.add('hidden');
+          calQuickTripBtns?.classList.add('hidden');
+        } else {
+          const ret = returnISO ? formatShortDate(returnISO) : { main: 'Select Return', sub: 'Pick return date', compact: 'Pick date' };
+          if (retDateMain) retDateMain.textContent = ret.main;
+          if (retWeekday) retWeekday.textContent = ret.sub;
+          if (calHeaderReturn) calHeaderReturn.textContent = ret.compact;
+          returnBoxCard?.classList.remove('opacity-65');
+          clearReturnBtn?.classList.remove('hidden');
+          calTabReturn?.classList.remove('hidden');
+          calQuickTripBtns?.classList.toggle('hidden', !showQuickTrip);
+        }
+
+        const isDepActive = selectingTarget === 'depart' || tripType === 'oneway';
+        calTabDepart?.classList.toggle('bg-dhaka-green-soft', isDepActive);
+        calTabDepart?.classList.toggle('text-dhaka-green', isDepActive);
+        calTabDepart?.classList.toggle('bg-dhaka-mist', !isDepActive);
+        calTabDepart?.classList.toggle('text-slate-600', !isDepActive);
+
+        calTabReturn?.classList.toggle('bg-dhaka-green-soft', !isDepActive);
+        calTabReturn?.classList.toggle('text-dhaka-green', !isDepActive);
+        calTabReturn?.classList.toggle('bg-dhaka-mist', isDepActive);
+        calTabReturn?.classList.toggle('text-slate-600', isDepActive);
+
+        if (calStepHint) {
+          calStepHint.textContent =
+            tripType === 'oneway'
+              ? 'Click a date to select'
+              : isDepActive
+                ? '1. Click departure date'
+                : '2. Click return date';
+        }
+      };
+
+      const renderMonthHTML = (year, monthIndex, hideOnMobile = false) => {
+        const monthDate = new Date(Date.UTC(year, monthIndex, 12));
+        const monthTitle = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+        const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+        const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+        let cells = '';
+        for (let i = 0; i < firstWeekday; i++) {
+          cells += `<div></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isOutOfRange = iso < todayISO || iso > maxISO;
+          const isToday = iso === todayISO;
+          const isStart = iso === departISO;
+          const isEnd = tripType === 'round' && returnISO && iso === returnISO;
+          const isInRange = tripType === 'round' && departISO && returnISO && iso > departISO && iso < returnISO;
+
+          let cls = 'h-9 w-full text-xs flex items-center justify-center transition ';
+          if (isOutOfRange) {
+            cls += 'text-slate-300 cursor-not-allowed';
+          } else if (isStart || isEnd) {
+            cls += 'bg-dhaka-green text-white font-extrabold rounded-lg shadow-xs cursor-pointer';
+          } else if (isInRange) {
+            cls += 'bg-dhaka-green-soft text-dhaka-green font-bold cursor-pointer hover:bg-dhaka-green hover:text-white rounded-md';
+          } else {
+            cls += `text-dhaka-night font-semibold hover:bg-dhaka-green-soft hover:text-dhaka-green rounded-lg cursor-pointer ${
+              isToday ? 'ring-1 ring-dhaka-green/50' : ''
+            }`;
+          }
+
+          cells += `<button type="button" ${isOutOfRange ? 'disabled' : `data-cal-date="${iso}"`} class="${cls}">${day}</button>`;
+        }
+
+        return `
+          <div class="${hideOnMobile ? 'hidden sm:block' : ''}">
+            <div class="text-center text-sm font-extrabold text-dhaka-night mb-3 px-9">${monthTitle}</div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1.5">
+              ${weekdays.map((w) => `<div>${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1">${cells}</div>
+          </div>
+        `;
+      };
+
+      const isTwoMonthView = () => window.matchMedia('(min-width: 640px)').matches;
+
+      const renderCalendar = () => {
+        if (!calMonthsWrap) return;
+        const twoMonth = isTwoMonthView();
+        const minMonthStart = Date.UTC(todayY, todayM - 1, 1);
+        const maxMonthStart = Date.UTC(maxY, maxM - 1, 1);
+
+        if (twoMonth) {
+          const rightMonthStart = Date.UTC(viewYear, viewMonth + 1, 1);
+          const curMonthStartCheck = Date.UTC(viewYear, viewMonth, 1);
+          if (rightMonthStart > maxMonthStart && curMonthStartCheck > minMonthStart) {
+            const prev = new Date(Date.UTC(viewYear, viewMonth - 1, 1));
+            viewYear = prev.getUTCFullYear();
+            viewMonth = prev.getUTCMonth();
+          }
+        }
+
+        const nextMonthDate = new Date(Date.UTC(viewYear, viewMonth + 1, 1));
+        const nextY = nextMonthDate.getUTCFullYear();
+        const nextM = nextMonthDate.getUTCMonth();
+
+        calMonthsWrap.innerHTML =
+          renderMonthHTML(viewYear, viewMonth, false) + renderMonthHTML(nextY, nextM, true);
+
+        const curMonthStart = Date.UTC(viewYear, viewMonth, 1);
+
+        if (calPrevBtn) {
+          calPrevBtn.disabled = curMonthStart <= minMonthStart;
+        }
+        if (calNextBtn) {
+          calNextBtn.disabled = twoMonth
+            ? nextMonthDate.getTime() >= maxMonthStart
+            : nextMonthDate.getTime() > maxMonthStart;
+        }
+      };
+
+      const clearHoverPreview = () => {
+        calMonthsWrap?.querySelectorAll('.cal-hover-range').forEach((el) => {
+          el.classList.remove('cal-hover-range', 'bg-dhaka-green-soft/70', 'text-dhaka-green');
+        });
+      };
+
+      calMonthsWrap?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-cal-date]');
+        if (!btn) return;
+        e.stopPropagation();
+        const clickedISO = btn.getAttribute('data-cal-date');
+        if (!clickedISO || clickedISO < todayISO || clickedISO > maxISO) return;
+
+        if (tripType === 'oneway') {
+          departISO = clickedISO;
+          if (!returnISO || returnISO <= departISO) {
+            const candidate = addDaysISO(departISO, 7);
+            returnISO = candidate <= maxISO ? candidate : maxISO;
+          }
+          syncDatesUI();
+          renderCalendar();
+          setTimeout(() => datePopover?.classList.add('hidden'), 110);
+          return;
+        }
+
+        if (selectingTarget === 'depart') {
+          departISO = clickedISO;
+          returnISO = '';
+          selectingTarget = 'return';
+          syncDatesUI();
+          renderCalendar();
+        } else {
+          if (clickedISO < departISO) {
+            departISO = clickedISO;
+            returnISO = '';
+            selectingTarget = 'return';
+            syncDatesUI();
+            renderCalendar();
+          } else {
+            returnISO = clickedISO;
+            selectingTarget = 'depart';
+            syncDatesUI();
+            renderCalendar();
+            setTimeout(() => datePopover?.classList.add('hidden'), 130);
+          }
+        }
+      });
+
+      calMonthsWrap?.addEventListener('mouseover', (e) => {
+        if (tripType !== 'round' || selectingTarget !== 'return' || !departISO) return;
+        const btn = e.target?.closest?.('[data-cal-date]');
+        if (!btn) return;
+        const hoverISO = btn.getAttribute('data-cal-date');
+        clearHoverPreview();
+        if (!hoverISO || hoverISO <= departISO) return;
+
+        calMonthsWrap.querySelectorAll('[data-cal-date]').forEach((cell) => {
+          const d = cell.getAttribute('data-cal-date');
+          if (d && d > departISO && d <= hoverISO && d !== returnISO) {
+            cell.classList.add('cal-hover-range', 'bg-dhaka-green-soft/70', 'text-dhaka-green');
+          }
+        });
+      });
+
+      calMonthsWrap?.addEventListener('mouseleave', clearHoverPreview);
+
+      calPrevBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = new Date(Date.UTC(viewYear, viewMonth - 1, 1));
+        const minMonthStart = Date.UTC(todayY, todayM - 1, 1);
+        if (d.getTime() < minMonthStart) return;
+        viewYear = d.getUTCFullYear();
+        viewMonth = d.getUTCMonth();
+        renderCalendar();
+      });
+
+      calNextBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = new Date(Date.UTC(viewYear, viewMonth + 1, 1));
+        const maxMonthStart = Date.UTC(maxY, maxM - 1, 1);
+        if (isTwoMonthView()) {
+          const rightAfterAdvance = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+          if (rightAfterAdvance > maxMonthStart) return;
+        } else if (d.getTime() > maxMonthStart) {
+          return;
+        }
+        viewYear = d.getUTCFullYear();
+        viewMonth = d.getUTCMonth();
+        renderCalendar();
+      });
+
+      window.addEventListener('resize', () => {
+        if (datePopover && !datePopover.classList.contains('hidden')) {
+          renderCalendar();
+        }
+      });
+
+      calTabDepart?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectingTarget = 'depart';
+        syncDatesUI();
+      });
+
+      calTabReturn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectingTarget = 'return';
+        syncDatesUI();
+      });
+
+      const setTripType = (nextType) => {
+        tripType = nextType === 'oneway' ? 'oneway' : 'round';
+        if (tripType === 'round' && (!returnISO || returnISO < departISO)) {
+          const candidate = addDaysISO(departISO, 7);
+          returnISO = candidate <= maxISO ? candidate : maxISO;
+        }
+        tripBtns.forEach((b) => {
+          const isActive = b.getAttribute('data-trip-btn') === tripType;
+          b.classList.toggle('active-trip', isActive);
+          b.classList.toggle('font-bold', isActive);
+          b.classList.toggle('text-dhaka-green', isActive);
+          b.classList.toggle('font-medium', !isActive);
+          b.classList.toggle('text-slate-600', !isActive);
+
+          const ring = b.querySelector('.radio-ring');
+          const dot = b.querySelector('.radio-dot');
+          if (ring) {
+            ring.classList.toggle('border-dhaka-green', isActive);
+            ring.classList.toggle('border-slate-300', !isActive);
+          }
+          if (dot) {
+            dot.classList.toggle('bg-dhaka-green', isActive);
+            dot.classList.toggle('bg-transparent', !isActive);
+          }
+        });
+        syncDatesUI();
+        renderCalendar();
+      };
+
+      setTripType(defaultTrip);
+
+      tripBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setTripType(btn.getAttribute('data-trip-btn') || 'round');
+        });
+      });
+
+      clearReturnBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTripType('oneway');
+      });
+
+      form.querySelectorAll('[data-quick-trip]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const days = parseInt(btn.getAttribute('data-quick-trip') || '7', 10);
+          if (!departISO) departISO = dhakaDateStr(departOffsetDays);
+          tripType = 'round';
+          const candidate = addDaysISO(departISO, days);
+          returnISO = candidate <= maxISO ? candidate : maxISO;
+          selectingTarget = 'depart';
+          setTripType('round');
+          setTimeout(() => datePopover?.classList.add('hidden'), 110);
+        });
+      });
+
+      const findAirportMatch = (rawText) => {
+        const q = String(rawText || '').trim().toLowerCase();
+        if (!q) return null;
+        return (
+          airports.find((a) => String(a.code || '').toLowerCase() === q) ||
+          airports.find((a) => String(a.city || '').toLowerCase() === q) ||
+          airports.find(
+            (a) =>
+              String(a.city || '').toLowerCase().startsWith(q) ||
+              String(a.name || '').toLowerCase().includes(q)
+          ) ||
+          null
+        );
+      };
+
+      const bindAutocomplete = (side, inputEl, codeEl, listEl, clearBtn) => {
+        if (!inputEl || !codeEl || !listEl) return;
+
+        let debounceTimer = null;
+        let blurTimer = null;
+        let abortCtrl = null;
+        let activeItems = [];
+        let highlightedIdx = -1;
+        let pickingItem = false;
+        let listTouching = false;
+        let listMouseDown = false;
+        let lastListInteractionAt = 0;
+
+        listEl.addEventListener('touchstart', () => {
+          listTouching = true;
+          lastListInteractionAt = Date.now();
+        }, { passive: true });
+        listEl.addEventListener('touchmove', () => {
+          lastListInteractionAt = Date.now();
+        }, { passive: true });
+        listEl.addEventListener('touchend', () => {
+          listTouching = false;
+          lastListInteractionAt = Date.now();
+        }, { passive: true });
+        listEl.addEventListener('touchcancel', () => {
+          listTouching = false;
+        }, { passive: true });
+        listEl.addEventListener('mousedown', () => {
+          listMouseDown = true;
+          lastListInteractionAt = Date.now();
+        });
+        window.addEventListener('mouseup', () => {
+          if (listMouseDown) {
+            listMouseDown = false;
+            lastListInteractionAt = Date.now();
+          }
+        });
+
+        const applyAirport = (a) => {
+          userTouchedAirports = true;
+          if (!airports.some((x) => x.code === a.code)) {
+            airports.push(a);
+          }
+          setFieldAirport(side, a, side === 'origin' ? emptyOriginLabel : emptyDestLabel);
+          highlightedIdx = -1;
+        };
+
+        const syncHighlight = () => {
+          const btns = Array.from(listEl.querySelectorAll('button[data-idx]'));
+          btns.forEach((btn, i) => {
+            const isSel = i === highlightedIdx;
+            btn.classList.toggle('bg-dhaka-green-soft', isSel);
+            btn.setAttribute('aria-selected', String(isSel));
+          });
+          if (highlightedIdx >= 0 && btns[highlightedIdx]) {
+            btns[highlightedIdx].scrollIntoView({ block: 'nearest' });
+          }
+        };
+
+        const renderList = (items) => {
+          activeItems = items.slice(0, 8);
+          highlightedIdx = activeItems.length > 0 ? 0 : -1;
+
+          if (!activeItems.length) {
+            listEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">No matching airport found</div>`;
+          } else {
+            listEl.innerHTML = activeItems
+              .map(
+                (a, idx) => `
+                <button type="button" role="option" data-idx="${idx}" aria-selected="${idx === 0 ? 'true' : 'false'}"
+                  class="w-full text-left px-3.5 py-2.5 hover:bg-dhaka-green-soft flex items-center justify-between gap-2 transition cursor-pointer ${
+                    idx === 0 ? 'bg-dhaka-green-soft' : ''
+                  }">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-dhaka-night truncate">${esc(a.city)}${a.country ? `, ${esc(a.country)}` : ''}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${esc(a.name)}</div>
+                  </div>
+                  <span class="text-xs font-extrabold text-dhaka-green bg-dhaka-green-soft px-2 py-0.5 rounded shrink-0">${esc(a.code)}</span>
+                </button>`
+              )
+              .join('');
+
+            listEl.querySelectorAll('button[data-idx]').forEach((btn) => {
+              btn.addEventListener('mousedown', (e) => {
+                pickingItem = true;
+                e.preventDefault();
+                setTimeout(() => { pickingItem = false; }, 300);
+              });
+              btn.addEventListener('click', () => {
+                pickingItem = false;
+                const chosen = activeItems[Number(btn.getAttribute('data-idx'))];
+                if (chosen) applyAirport(chosen);
+                listEl.classList.add('hidden');
+              });
+            });
+          }
+          listEl.classList.remove('hidden');
+        };
+
+        const searchAirports = (rawQuery) => {
+          const q = rawQuery.trim();
+          const ql = q.toLowerCase();
+          const localMatches = ql
+            ? airports.filter(
+                (a) =>
+                  String(a.code || '').toLowerCase().includes(ql) ||
+                  String(a.city || '').toLowerCase().includes(ql) ||
+                  String(a.country || '').toLowerCase().includes(ql) ||
+                  String(a.name || '').toLowerCase().includes(ql)
+              )
+            : airports.slice(0, 7);
+
+          renderList(localMatches);
+
+          if (debounceTimer) clearTimeout(debounceTimer);
+          if (abortCtrl) abortCtrl.abort();
+          if (q.length < 2) return;
+
+          debounceTimer = setTimeout(async () => {
+            abortCtrl = new AbortController();
+            try {
+              const res = await fetch(
+                `https://autocomplete.travelpayouts.com/places2?locale=en&types[]=airport&types[]=city&term=${encodeURIComponent(q)}`,
+                { signal: abortCtrl.signal }
+              );
+              if (!res.ok) return;
+              const remote = await res.json();
+              if (!Array.isArray(remote) || document.activeElement !== inputEl) return;
+
+              const merged = [...localMatches];
+              const seen = new Set(merged.map((m) => m.code));
+              for (const r of remote) {
+                const code = String(r.code || '').toUpperCase();
+                if (!code || seen.has(code)) continue;
+                seen.add(code);
+                const itemObj = {
+                  code,
+                  city: r.city_name || r.name || code,
+                  country: r.country_name || '',
+                  name: r.type === 'city' ? (r.main_airport_name || 'All Airports') : (r.name || code),
+                };
+                merged.push(itemObj);
+                if (!airports.some((x) => x.code === code)) {
+                  airports.push(itemObj);
+                }
+                if (merged.length >= 8) break;
+              }
+              renderList(merged);
+            } catch {}
+          }, 220);
+        };
+
+        inputEl.addEventListener('focus', () => {
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
+          const otherList = side === 'origin' ? destList : originList;
+          otherList?.classList.add('hidden');
+          if (datePopover && !datePopover.classList.contains('hidden')) {
+            ensureRoundTripReturn();
+            datePopover.classList.add('hidden');
+          }
+          paxPopover?.classList.add('hidden');
+          searchAirports(codeEl.value ? '' : inputEl.value);
+        });
+
+        inputEl.addEventListener('input', () => {
+          userTouchedAirports = true;
+          codeEl.value = '';
+          syncClearButtons();
+          searchAirports(inputEl.value);
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (listEl.classList.contains('hidden') || !activeItems.length) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            highlightedIdx = (highlightedIdx + 1) % activeItems.length;
+            syncHighlight();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            highlightedIdx = (highlightedIdx - 1 + activeItems.length) % activeItems.length;
+            syncHighlight();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const picked = activeItems[highlightedIdx >= 0 ? highlightedIdx : 0];
+            if (picked) applyAirport(picked);
+            listEl.classList.add('hidden');
+          }
+        });
+
+        inputEl.addEventListener('blur', () => {
+          if (blurTimer) clearTimeout(blurTimer);
+          blurTimer = setTimeout(() => {
+            blurTimer = null;
+            if (document.activeElement === inputEl) return;
+            if (pickingItem) {
+              pickingItem = false;
+              return;
+            }
+            if (listTouching || listMouseDown || Date.now() - lastListInteractionAt < 450) {
+              return;
+            }
+            if (!codeEl.value && inputEl.value.trim()) {
+              const matched = findAirportMatch(inputEl.value) || activeItems[0];
+              if (matched) applyAirport(matched);
+            }
+            listEl.classList.add('hidden');
+          }, 180);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (listEl.classList.contains('hidden')) return;
+          const target = e.target;
+          if (inputEl.contains(target) || listEl.contains(target) || clearBtn?.contains(target)) return;
+          if (!codeEl.value && inputEl.value.trim()) {
+            const matched = findAirportMatch(inputEl.value) || activeItems[0];
+            if (matched) applyAirport(matched);
+          }
+          listEl.classList.add('hidden');
+        });
+
+        clearBtn?.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+        });
+
+        clearBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          userTouchedAirports = true;
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
+          setFieldAirport(side, null, side === 'origin' ? emptyOriginLabel : emptyDestLabel);
+          inputEl.focus();
+          searchAirports('');
+        });
+      };
+
+      bindAutocomplete('origin', originInput, originCode, originList, clearOriginBtn);
+      bindAutocomplete('dest', destInput, destCode, destList, clearDestBtn);
+
+      swapBtn?.addEventListener('click', () => {
+        if (!originInput || !destInput || !originCode || !destCode) return;
+        userTouchedAirports = true;
+        [originInput.value, destInput.value] = [destInput.value, originInput.value];
+        [originCode.value, destCode.value] = [destCode.value, originCode.value];
+        if (originSubLabel && destSubLabel) {
+          const prevOrigSub = originSubLabel.textContent;
+          const prevDestSub = destSubLabel.textContent;
+          originSubLabel.textContent = originCode.value ? prevDestSub : emptyOriginLabel;
+          destSubLabel.textContent = destCode.value ? prevOrigSub : emptyDestLabel;
+        }
+        syncClearButtons();
+      });
+
+      const ensureRoundTripReturn = () => {
+        if (tripType === 'round' && !returnISO) {
+          const candidate = addDaysISO(departISO, 7);
+          returnISO = candidate <= maxISO ? candidate : maxISO;
+          selectingTarget = 'depart';
+          syncDatesUI();
+          renderCalendar();
+        }
+      };
+
+      const closeAllPopovers = () => {
+        if (datePopover && !datePopover.classList.contains('hidden')) {
+          ensureRoundTripReturn();
+          datePopover.classList.add('hidden');
+        }
+        paxPopover?.classList.add('hidden');
+        originList?.classList.add('hidden');
+        destList?.classList.add('hidden');
+      };
+
+      form.querySelectorAll('[data-open-date-popover]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const mode = btn.getAttribute('data-open-date-popover') || 'depart';
+          if (mode === 'return' && tripType === 'oneway') {
+            setTripType('round');
+          }
+          selectingTarget = mode === 'return' ? 'return' : 'depart';
+
+          const targetDate = selectingTarget === 'return' && returnISO ? returnISO : departISO;
+          if (targetDate) {
+            const [y, m] = targetDate.split('-').map(Number);
+            viewYear = y;
+            viewMonth = m - 1;
+          }
+
+          syncDatesUI();
+          renderCalendar();
+
+          closeAllPopovers();
+          datePopover?.classList.remove('hidden');
+        });
+      });
+
+      paxPopoverBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = paxPopover?.classList.contains('hidden');
+        closeAllPopovers();
+        if (isHidden) paxPopover?.classList.remove('hidden');
+      });
+
+      applyDatesBtn?.addEventListener('click', () => {
+        ensureRoundTripReturn();
+        datePopover?.classList.add('hidden');
+      });
+      applyPaxBtn?.addEventListener('click', () => paxPopover?.classList.add('hidden'));
+
+      document.addEventListener('click', (e) => {
+        if (!form.contains(e.target)) closeAllPopovers();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllPopovers();
+      });
+
+      const syncPaxUI = () => {
+        const aEl = document.getElementById('adultsCount');
+        const cEl = document.getElementById('childrenCount');
+        const iEl = document.getElementById('infantsCount');
+        if (aEl) aEl.textContent = String(pax.adults);
+        if (cEl) cEl.textContent = String(pax.children);
+        if (iEl) iEl.textContent = String(pax.infants);
+
+        const total = pax.adults + pax.children + pax.infants;
+        const cabinLabel = cabinSelect?.options[cabinSelect.selectedIndex]?.text || 'Economy';
+        if (paxDisplay) {
+          paxDisplay.textContent = `${total} ${total === 1 ? 'Traveller' : 'Travellers'}`;
+        }
+        if (cabinDisplay) {
+          cabinDisplay.textContent = cabinLabel;
+        }
+      };
+
+      form.querySelectorAll('[data-pax-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [key, deltaStr] = (btn.getAttribute('data-pax-step') || '').split(':');
+          const delta = parseInt(deltaStr || '0', 10);
+          if (key === 'adults') {
+            pax.adults = Math.min(9, Math.max(1, pax.adults + delta));
+            if (pax.infants > pax.adults) pax.infants = pax.adults;
+          } else if (key === 'children') {
+            pax.children = Math.min(6, Math.max(0, pax.children + delta));
+          } else if (key === 'infants') {
+            pax.infants = Math.min(pax.adults, Math.max(0, pax.infants + delta));
+          }
+          syncPaxUI();
+        });
+      });
+
+      cabinSelect?.addEventListener('change', syncPaxUI);
+      syncPaxUI();
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        ensureRoundTripReturn();
+        closeAllPopovers();
+        if (errorEl) errorEl.classList.add('hidden');
+
+        const extractCode = (inputVal, hiddenCode) => {
+          if (hiddenCode) return hiddenCode.toUpperCase();
+          const m = String(inputVal || '').match(/\(([A-Z]{3})\)/i) || String(inputVal || '').match(/^([A-Z]{3})$/i);
+          if (m) return m[1].toUpperCase();
+          const cityMatch = findAirportMatch(inputVal);
+          return cityMatch ? cityMatch.code : '';
+        };
+
+        const from = extractCode(originInput?.value, originCode?.value);
+        const to = extractCode(destInput?.value, destCode?.value);
+        const dep = departISO || departDateInput?.value || '';
+        const ret = tripType === 'round' ? returnISO || returnDateInput?.value || '' : '';
+
+        const showError = (msg) => {
+          if (!errorEl) return;
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        };
+
+        if (!from) return showError('Please select a valid departure airport.');
+        if (!to) return showError('Please select your destination airport.');
+        if (from === to) return showError('Origin and destination airports cannot be the same.');
+        if (!dep) return showError('Please select a departure date.');
+        if (tripType === 'round' && (!ret || ret < dep)) return showError('Please select a valid return date.');
+
+        const toDDMM = (iso) => {
+          const [, m, d] = String(iso || '').split('-');
+          return d && m ? `${d}${m}` : '';
+        };
+
+        let paxCode = String(pax.adults);
+        if (pax.infants > 0) paxCode += `${pax.children}${pax.infants}`;
+        else if (pax.children > 0) paxCode += `${pax.children}`;
+
+        const cabinCode = cabinSelect?.value || '';
+        const retPart = tripType === 'round' && ret ? toDDMM(ret) : '';
+        const flightSearch = `${from}${toDDMM(dep)}${to}${retPart}${cabinCode}${paxCode}`;
+
+        const searchUrl = `${searchHost}/?flightSearch=${encodeURIComponent(flightSearch)}`;
+window.open(searchUrl, '_blank', 'noopener,noreferrer');
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initHeroSearch);
+    document.addEventListener('astro:page-load', initHeroSearch);
+  })();
+</script>

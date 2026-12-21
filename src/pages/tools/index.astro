@@ -1,0 +1,104 @@
+---
+// src/pages/tools/index.astro — Interactive Travel Tools Hub
+import Layout from '../../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+
+const tools = [
+  {
+    href: '/tools/dac-baggage-customs-checker/',
+    badge: 'NBR Baggage Rules 2025/2026',
+    title: 'Bangladesh Airport Customs & Baggage Checker',
+    desc: 'Check instantly whether your mobile phones (BMET vs regular), laptop, gold jewelry, cash, and checked luggage weight clear the Green Channel duty-free or need Red Channel declaration.',
+    cta: 'Open Customs Checker →',
+  },
+  {
+    href: '/tools/bangladesh-transfer-transit-checker/',
+    badge: 'Pre-Flight & Arrival Planner',
+    title: 'Transit Visa Risk & Dhaka (DAC) Connection Planner',
+    desc: 'Verify UK/Schengen/third-country airside transit visa risks for Bangladeshi & dual-passport flyers, plus calculate Dhaka Terminal 1/2/3 domestic transfer buffers and city expressway times.',
+    cta: 'Open Transit & Transfer Planner →',
+  },
+];
+
+const hubSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+    { '@type': 'ListItem', position: 2, name: 'Travel Tools', item: `${siteOrigin}/tools/` },
+  ],
+};
+---
+
+<Layout
+  title="Free Bangladesh Flight & Airport Travel Tools | DhakaFlights.com"
+  description="Interactive tools for travelers flying to Dhaka, Bangladesh: check NBR airport customs duty-free limits, transit visa rules, and DAC terminal transfer buffers."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(hubSchema).replace(/</g, '\\u003c')} slot="head" />
+
+  <header class="bg-white border-b border-dhaka-border pt-16 sm:pt-20 pb-8 sm:pb-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-dhaka-night" aria-current="page">Travel Tools</span>
+      </nav>
+
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
+        Interactive Traveler Utilities
+      </span>
+      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dhaka-night tracking-tight leading-tight">
+        Bangladesh Flight &amp; Airport Tools
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+        Free interactive calculators built for overseas visitors and Bangladeshi expatriates flying into Dhaka (DAC), Sylhet (ZYL), and Chattogram (CGP).
+      </p>
+    </div>
+  </header>
+
+  <section class="bg-dhaka-mist/60 py-10 sm:py-14 flex-1 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {tools.map((t) => (
+          <a
+            href={t.href}
+            class="bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-6 sm:p-8 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-6 group"
+          >
+            <div class="space-y-3">
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-3 py-1 rounded-full">
+                {t.badge}
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night group-hover:text-dhaka-green transition-colors">
+                {t.title}
+              </h2>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                {t.desc}
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-lalbagh group-hover:underline">
+              {t.cta}
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="bg-dhaka-green text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="space-y-1">
+          <h2 class="text-xl font-extrabold">Ready to Compare Flights to Bangladesh?</h2>
+          <p class="text-xs sm:text-sm text-white/85">
+            Search live fares from USA, UK, Canada, Italy, Europe &amp; Singapore into Dhaka (DAC).
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="/#search" class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
+            Search Flights
+          </a>
+          <a href="/flights/" class="bg-white text-dhaka-night hover:bg-dhaka-mist text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
+            Browse All Routes →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
