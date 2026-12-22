@@ -1,5 +1,5 @@
 ---
-// src/components/AirlinesBar.astro — Pro Aligned 4-Column Airline Cards (Compact Mobile)
+// src/components/AirlinesBar.astro — Unified Mist Canvas + Crisp White 4x4 Cards
 import airlinesBarData from '../data/airlinesBar.json';
 
 interface PartnerAirline {
@@ -24,7 +24,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
   <section
     id="trustedAirlinesSection"
     aria-label="Trusted Airline Partners"
-    class="bg-white border-y border-dubai-border/70 py-10 sm:py-16 relative z-10"
+    class="bg-dubai-mist py-10 sm:py-14 relative z-10"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -40,7 +40,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
         )}
       </div>
 
-      <!-- Pro 4-Column Balanced Card Grid (Zero Awkward Gaps) -->
+      <!-- Pro 4-Column Crisp White Card Grid on Soft Mist Background -->
       <div class="mt-7 sm:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {airlines.map((a, idx) => {
           const isExtraMobile = idx >= mobilePreviewLimit;
@@ -48,7 +48,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
           return (
             <div
               data-airline-extra={isExtraMobile ? '1' : undefined}
-              class={`${isExtraMobile ? 'hidden sm:flex' : 'flex'} items-center justify-between gap-2.5 bg-dubai-mist/55 hover:bg-white border border-dubai-border/80 hover:border-dubai-navy/35 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3.5 shadow-[0_1px_3px_rgba(8,27,62,0.02)] hover:shadow-[0_6px_18px_rgba(8,27,62,0.06)] transition-all duration-200 min-w-0 group`}
+              class={`${isExtraMobile ? 'hidden sm:flex' : 'flex'} items-center justify-between gap-2.5 bg-white border border-dubai-border/90 hover:border-dubai-navy/40 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3.5 shadow-[0_2px_8px_rgba(8,27,62,0.03)] hover:shadow-[0_8px_20px_rgba(8,27,62,0.07)] transition-all duration-200 min-w-0 group`}
             >
               <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <img
@@ -69,7 +69,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
                 </span>
               </div>
 
-              <span class="hidden sm:inline-block text-[10px] font-extrabold text-slate-400 group-hover:text-dubai-navy bg-white border border-dubai-border/70 px-1.5 py-0.5 rounded-md shrink-0 transition-colors">
+              <span class="hidden sm:inline-block text-[10px] font-extrabold text-slate-400 group-hover:text-dubai-navy bg-dubai-mist border border-dubai-border/70 px-1.5 py-0.5 rounded-md shrink-0 transition-colors">
                 {codeUpper}
               </span>
             </div>
@@ -84,7 +84,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
             type="button"
             id="toggleAirlinesMobileBtn"
             data-expanded="false"
-            class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy bg-dubai-mist border border-dubai-border px-4 py-2 rounded-full hover:bg-dubai-navy-soft transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy bg-white border border-dubai-border px-4 py-2 rounded-full hover:bg-dubai-navy-soft transition cursor-pointer shadow-2xs"
           >
             <span>Show all {airlines.length} airlines</span>
             <span aria-hidden="true">▾</span>
