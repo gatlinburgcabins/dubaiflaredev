@@ -1,125 +1,126 @@
 {
   "enabled": true,
-  "heading": "Popular airlines flying to Dhaka (DAC)",
-  "subheading": "Compare non-stop and 1-stop flights to Bangladesh from the UK, USA, Canada, Italy, Europe, Singapore & Australia.",
+  "heading": "Popular airlines flying to Dubai (DXB)",
+  "subheading": "Compare non-stop and 1-stop flights to Dubai from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & Singapore.",
   "topActionText": "Browse All Route Guides →",
   "topActionHref": "/flights",
   "airlines": [
     {
-      "code": "BG",
-      "name": "Biman Bangladesh Airlines",
-      "subtitle": "Non-stop & direct flights to Dhaka",
+      "code": "EK",
+      "name": "Emirates",
+      "subtitle": "Non-stop flagship flights to Dubai (DXB Terminal 3)",
       "defaultOrigin": "LHR",
       "defaultOpen": true,
-      "ctaText": "Compare Biman Bangladesh flights to Dhaka",
+      "ctaText": "Compare Emirates flights to Dubai",
       "routes": [
-        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "Non-stop flights", "time": "10 hr 30 min +", "slug": "london-to-dhaka" },
-        { "city": "Manchester", "origin": "MAN", "dest": "DAC", "freq": "Direct flights", "time": "10 hr 45 min +", "slug": "" },
-        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "Direct flights", "time": "9 hr 15 min +", "slug": "rome-to-dhaka" },
-        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Rome", "time": "18 hr 30 min +", "slug": "" },
-        { "city": "Singapore", "origin": "SIN", "dest": "DAC", "freq": "Non-stop flights", "time": "4 hr 10 min +", "slug": "" }
+        { "city": "London", "origin": "LHR", "dest": "DXB", "freq": "Non-stop · Multiple daily", "time": "6 hr 50 min +", "slug": "london-to-dubai" },
+        { "city": "New York", "origin": "JFK", "dest": "DXB", "freq": "Non-stop · Daily A380", "time": "12 hr 35 min +", "slug": "new-york-to-dubai" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DXB", "freq": "Non-stop flights", "time": "12 hr 40 min +", "slug": "toronto-to-dubai" },
+        { "city": "Mumbai", "origin": "BOM", "dest": "DXB", "freq": "Non-stop · Multiple daily", "time": "3 hr 10 min +", "slug": "mumbai-to-dubai" },
+        { "city": "Dhaka", "origin": "DAC", "dest": "DXB", "freq": "Non-stop flights", "time": "5 hr 15 min +", "slug": "dhaka-to-dubai" }
+      ]
+    },
+    {
+      "code": "FZ",
+      "name": "flydubai",
+      "subtitle": "Value direct flights to Dubai (DXB Terminals 2 & 3)",
+      "defaultOrigin": "DEL",
+      "defaultOpen": true,
+      "ctaText": "Compare flydubai flights to Dubai",
+      "routes": [
+        { "city": "New Delhi", "origin": "DEL", "dest": "DXB", "freq": "Non-stop flights", "time": "3 hr 50 min +", "slug": "delhi-to-dubai" },
+        { "city": "Mumbai", "origin": "BOM", "dest": "DXB", "freq": "Non-stop flights", "time": "3 hr 15 min +", "slug": "mumbai-to-dubai" },
+        { "city": "Dhaka", "origin": "DAC", "dest": "DXB", "freq": "Non-stop flights", "time": "5 hr 20 min +", "slug": "dhaka-to-dubai" },
+        { "city": "Karachi", "origin": "KHI", "dest": "DXB", "freq": "Non-stop flights", "time": "2 hr 10 min +", "slug": "" },
+        { "city": "Istanbul", "origin": "IST", "dest": "DXB", "freq": "Non-stop flights", "time": "4 hr 30 min +", "slug": "" }
+      ]
+    },
+    {
+      "code": "BA",
+      "name": "British Airways",
+      "subtitle": "Non-stop UK flights to Dubai (DXB Terminal 1)",
+      "defaultOrigin": "LHR",
+      "defaultOpen": false,
+      "ctaText": "Compare British Airways flights to Dubai",
+      "routes": [
+        { "city": "London", "origin": "LHR", "dest": "DXB", "freq": "Non-stop · Daily flights", "time": "6 hr 55 min +", "slug": "london-to-dubai" },
+        { "city": "Manchester", "origin": "MAN", "dest": "DXB", "freq": "1-stop via London", "time": "9 hr 15 min +", "slug": "manchester-to-dubai" },
+        { "city": "Edinburgh", "origin": "EDI", "dest": "DXB", "freq": "1-stop via London", "time": "9 hr 30 min +", "slug": "" },
+        { "city": "New York", "origin": "JFK", "dest": "DXB", "freq": "1-stop via London", "time": "15 hr 45 min +", "slug": "new-york-to-dubai" }
+      ]
+    },
+    {
+      "code": "AI",
+      "name": "Air India & IndiGo",
+      "subtitle": "Frequent India to Dubai connections",
+      "defaultOrigin": "BOM",
+      "defaultOpen": false,
+      "ctaText": "Compare India to Dubai flights",
+      "routes": [
+        { "city": "Mumbai", "origin": "BOM", "dest": "DXB", "freq": "Non-stop · Multiple daily", "time": "3 hr 10 min +", "slug": "mumbai-to-dubai" },
+        { "city": "New Delhi", "origin": "DEL", "dest": "DXB", "freq": "Non-stop · Multiple daily", "time": "3 hr 45 min +", "slug": "delhi-to-dubai" },
+        { "city": "Kochi", "origin": "COK", "dest": "DXB", "freq": "Non-stop flights", "time": "4 hr 05 min +", "slug": "" },
+        { "city": "Hyderabad", "origin": "HYD", "dest": "DXB", "freq": "Non-stop flights", "time": "3 hr 50 min +", "slug": "" },
+        { "city": "Bengaluru", "origin": "BLR", "dest": "DXB", "freq": "Non-stop flights", "time": "4 hr 00 min +", "slug": "" }
       ]
     },
     {
       "code": "QR",
       "name": "Qatar Airways",
-      "subtitle": "1-stop flights via Doha to Dhaka",
+      "subtitle": "1-stop flights via Doha to Dubai",
       "defaultOrigin": "JFK",
-      "defaultOpen": true,
-      "ctaText": "Compare Qatar Airways flights to Dhaka",
-      "routes": [
-        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Doha", "time": "18 hr 45 min +", "slug": "new-york-to-dhaka" },
-        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Doha", "time": "13 hr 15 min +", "slug": "london-to-dhaka" },
-        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Doha", "time": "18 hr 30 min +", "slug": "" },
-        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Doha", "time": "11 hr 45 min +", "slug": "rome-to-dhaka" },
-        { "city": "Milan", "origin": "MXP", "dest": "DAC", "freq": "1-stop via Doha", "time": "12 hr 10 min +", "slug": "" }
-      ]
-    },
-    {
-      "code": "EK",
-      "name": "Emirates",
-      "subtitle": "1-stop flights via Dubai to Dhaka",
-      "defaultOrigin": "LHR",
       "defaultOpen": false,
-      "ctaText": "Compare Emirates flights to Dhaka",
+      "ctaText": "Compare Qatar Airways flights to Dubai",
       "routes": [
-        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr 15 min +", "slug": "new-york-to-dhaka" },
-        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Dubai", "time": "13 hr 30 min +", "slug": "london-to-dhaka" },
-        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr +", "slug": "" },
-        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Dubai", "time": "12 hr 15 min +", "slug": "rome-to-dhaka" },
-        { "city": "Sydney", "origin": "SYD", "dest": "DAC", "freq": "1-stop via Dubai", "time": "19 hr 30 min +", "slug": "" }
+        { "city": "New York", "origin": "JFK", "dest": "DXB", "freq": "1-stop via Doha", "time": "15 hr 10 min +", "slug": "new-york-to-dubai" },
+        { "city": "London", "origin": "LHR", "dest": "DXB", "freq": "1-stop via Doha", "time": "8 hr 45 min +", "slug": "london-to-dubai" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DXB", "freq": "1-stop via Doha", "time": "15 hr 30 min +", "slug": "toronto-to-dubai" },
+        { "city": "Los Angeles", "origin": "LAX", "dest": "DXB", "freq": "1-stop via Doha", "time": "18 hr 20 min +", "slug": "" },
+        { "city": "Sydney", "origin": "SYD", "dest": "DXB", "freq": "1-stop via Doha", "time": "16 hr 45 min +", "slug": "" }
       ]
     },
     {
       "code": "TK",
       "name": "Turkish Airlines",
-      "subtitle": "1-stop flights via Istanbul to Dhaka",
-      "defaultOrigin": "YYZ",
+      "subtitle": "1-stop flights via Istanbul to Dubai",
+      "defaultOrigin": "FRA",
       "defaultOpen": false,
-      "ctaText": "Compare Turkish Airlines flights to Dhaka",
+      "ctaText": "Compare Turkish Airlines flights to Dubai",
       "routes": [
-        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "18 hr 15 min +", "slug": "new-york-to-dhaka" },
-        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "18 hr 20 min +", "slug": "" },
-        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "12 hr 45 min +", "slug": "london-to-dhaka" },
-        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "11 hr 30 min +", "slug": "rome-to-dhaka" },
-        { "city": "Milan", "origin": "MXP", "dest": "DAC", "freq": "1-stop via Istanbul", "time": "11 hr 45 min +", "slug": "" }
-      ]
-    },
-    {
-      "code": "SQ",
-      "name": "Singapore Airlines",
-      "subtitle": "Non-stop & global flights to Dhaka",
-      "defaultOrigin": "SIN",
-      "defaultOpen": false,
-      "ctaText": "Compare Singapore Airlines flights to Dhaka",
-      "routes": [
-        { "city": "Singapore", "origin": "SIN", "dest": "DAC", "freq": "Non-stop flights", "time": "4 hr 5 min +", "slug": "" },
-        { "city": "Sydney", "origin": "SYD", "dest": "DAC", "freq": "1-stop via Singapore", "time": "13 hr 30 min +", "slug": "" },
-        { "city": "Los Angeles", "origin": "LAX", "dest": "DAC", "freq": "1-stop via Singapore", "time": "22 hr 45 min +", "slug": "" },
-        { "city": "San Francisco", "origin": "SFO", "dest": "DAC", "freq": "1-stop via Singapore", "time": "22 hr 15 min +", "slug": "" }
-      ]
-    },
-    {
-      "code": "SV",
-      "name": "Saudia",
-      "subtitle": "1-stop flights via Jeddah / Riyadh to Dhaka",
-      "defaultOrigin": "FCO",
-      "defaultOpen": false,
-      "ctaText": "Compare Saudia flights to Dhaka",
-      "routes": [
-        { "city": "London", "origin": "LHR", "dest": "DAC", "freq": "1-stop via Jeddah/Riyadh", "time": "14 hr 30 min +", "slug": "london-to-dhaka" },
-        { "city": "Rome", "origin": "FCO", "dest": "DAC", "freq": "1-stop via Riyadh/Jeddah", "time": "13 hr 15 min +", "slug": "rome-to-dhaka" },
-        { "city": "New York", "origin": "JFK", "dest": "DAC", "freq": "1-stop via Jeddah/Riyadh", "time": "19 hr 40 min +", "slug": "new-york-to-dhaka" },
-        { "city": "Toronto", "origin": "YYZ", "dest": "DAC", "freq": "1-stop via Jeddah", "time": "19 hr 50 min +", "slug": "" }
+        { "city": "London", "origin": "LHR", "dest": "DXB", "freq": "1-stop via Istanbul", "time": "10 hr 15 min +", "slug": "london-to-dubai" },
+        { "city": "New York", "origin": "JFK", "dest": "DXB", "freq": "1-stop via Istanbul", "time": "16 hr 00 min +", "slug": "new-york-to-dubai" },
+        { "city": "Frankfurt", "origin": "FRA", "dest": "DXB", "freq": "1-stop via Istanbul", "time": "9 hr 15 min +", "slug": "" },
+        { "city": "Paris", "origin": "CDG", "dest": "DXB", "freq": "1-stop via Istanbul", "time": "9 hr 30 min +", "slug": "" },
+        { "city": "Toronto", "origin": "YYZ", "dest": "DXB", "freq": "1-stop via Istanbul", "time": "16 hr 20 min +", "slug": "toronto-to-dubai" }
       ]
     }
   ],
-  "airportsHeading": "Major arrival airports in Bangladesh",
-  "airportsTooltip": "Primary international and domestic arrival airports in Bangladesh for overseas travelers",
+  "airportsHeading": "Major arrival airports in Dubai & nearby UAE hubs",
+  "airportsTooltip": "Primary international airports serving Dubai and nearby UAE emirates for global travelers",
   "airports": [
     {
-      "code": "DAC",
-      "name": "Hazrat Shahjalal International Airport (DAC)",
-      "meta": "Dhaka · Main International Gateway · Terminals 1, 2 & 3",
+      "code": "DXB",
+      "name": "Dubai International Airport (DXB)",
+      "meta": "Dubai · Main Global Gateway · Terminals 1, 2 & 3 (~15 mins to Downtown)",
       "href": "/flights"
     },
     {
-      "code": "ZYL",
-      "name": "Osmani International Airport (ZYL)",
-      "meta": "Sylhet · Popular Hub for UK & Europe Travelers",
-      "href": "/flights/london-to-sylhet"
-    },
-    {
-      "code": "CGP",
-      "name": "Shah Amanat International Airport (CGP)",
-      "meta": "Chattogram · Port City & Southern Bangladesh Hub",
+      "code": "DWC",
+      "name": "Al Maktoum International Airport (DWC)",
+      "meta": "Dubai South · Emerging Hub for Low-Cost & Seasonal Carriers",
       "href": "/flights"
     },
     {
-      "code": "CXB",
-      "name": "Cox's Bazar Airport (CXB)",
-      "meta": "Cox's Bazar · Coastal Hub via 1 hr 15 min Dhaka Connection",
-      "href": "/#search"
+      "code": "AUH",
+      "name": "Zayed International Airport (AUH)",
+      "meta": "Abu Dhabi · Etihad Hub (~1 hr 15 min Express Bus or Taxi to Dubai)",
+      "href": "/flights"
+    },
+    {
+      "code": "SHJ",
+      "name": "Sharjah International Airport (SHJ)",
+      "meta": "Sharjah · Air Arabia Hub (~25–40 mins from Deira & North Dubai)",
+      "href": "/flights"
     }
   ]
 }
