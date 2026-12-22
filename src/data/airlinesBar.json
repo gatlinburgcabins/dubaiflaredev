@@ -1,26 +1,23 @@
 {
   "enabled": true,
-  "heading": "Trusted International Airlines Flying to Dubai (DXB)",
-  "subheading": "Compare top global, Middle Eastern & budget carriers connecting the UK, USA, Canada, Europe, South Asia & Asia-Pacific with Dubai",
+  "heading": "Trusted International Airlines Flying to Dubai",
+  "subheading": "Compare top global, Middle Eastern & value carriers connecting the world with Dubai (DXB)",
   "airlines": [
     { "code": "EK", "name": "Emirates" },
     { "code": "FZ", "name": "flydubai" },
     { "code": "EY", "name": "Etihad Airways" },
+    { "code": "G9", "name": "Air Arabia" },
     { "code": "BA", "name": "British Airways" },
     { "code": "VS", "name": "Virgin Atlantic" },
     { "code": "QR", "name": "Qatar Airways" },
+    { "code": "TK", "name": "Turkish Airlines" },
     { "code": "AI", "name": "Air India" },
     { "code": "6E", "name": "IndiGo" },
     { "code": "SV", "name": "Saudia" },
-    { "code": "TK", "name": "Turkish Airlines" },
     { "code": "LH", "name": "Lufthansa" },
-    { "code": "AF", "name": "Air France" },
-    { "code": "KL", "name": "KLM" },
     { "code": "AC", "name": "Air Canada" },
     { "code": "UA", "name": "United Airlines" },
     { "code": "SQ", "name": "Singapore Airlines" },
-    { "code": "QF", "name": "Qantas" },
-    { "code": "BG", "name": "Biman Bangladesh" },
-    { "code": "PK", "name": "PIA" }
+    { "code": "BG", "name": "Biman Bangladesh Airlines" }
   ]
 }
