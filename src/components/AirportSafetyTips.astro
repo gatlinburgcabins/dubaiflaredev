@@ -1,5 +1,5 @@
 ---
-// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Centered Promo Banner
+// src/components/AirportSafetyTips.astro — 2x2 Compact Mobile / 4-Col Desktop Cards & Promo Banner
 import safetyConfig from '../data/safetyTips.json';
 import { withTrailingSlash } from '../lib/url';
 
@@ -100,20 +100,20 @@ const getVisualBg = (theme?: string) => {
   <section
     id="airport-safety"
     aria-label="Dubai travel tools, terminal guides and price alerts"
-    class="bg-dubai-mist pt-4 pb-12 sm:pb-16 relative z-10 text-left"
+    class="bg-dubai-mist pt-4 pb-10 sm:pb-16 relative z-10 text-left"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-10">
       
-      <!-- 4-Column Clean Minimal Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- 2x2 Compact Grid on Mobile, 4-Col on Desktop -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {cards.map((card) => (
           <a
             href={card.href}
-            class="group bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(8,27,62,0.04)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.09)] transition-all duration-200 flex flex-col justify-between"
+            class="group bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(8,27,62,0.04)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.09)] transition-all duration-200 flex flex-col justify-between min-w-0"
           >
             <div>
               {card.image ? (
-                <div class="aspect-16/9 w-full overflow-hidden bg-dubai-navy">
+                <div class="h-24 sm:h-auto sm:aspect-16/9 w-full overflow-hidden bg-dubai-navy">
                   <img
                     src={card.image}
                     alt={card.title}
@@ -123,14 +123,14 @@ const getVisualBg = (theme?: string) => {
                   />
                 </div>
               ) : (
-                <div class={`aspect-16/9 w-full px-5 flex items-center justify-between relative overflow-hidden ${getVisualBg(card.theme)}`}>
-                  <div class="space-y-1 relative z-10">
+                <div class={`h-20 sm:h-auto sm:aspect-16/9 w-full px-3 sm:px-5 flex items-center justify-between gap-2 relative overflow-hidden ${getVisualBg(card.theme)}`}>
+                  <div class="space-y-0.5 sm:space-y-1 relative z-10 min-w-0">
                     {card.badge && (
-                      <span class="inline-block text-[10px] font-bold uppercase tracking-widest opacity-80">
+                      <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest opacity-80">
                         {card.badge}
                       </span>
                     )}
-                    <div class="text-lg font-extrabold tracking-tight leading-none opacity-95">
+                    <div class="text-xs sm:text-lg font-extrabold tracking-tight leading-tight opacity-95">
                       {card.id === 'dxb-terminals' && 'DXB · T1 / T2 / T3'}
                       {card.id === 'dxb-customs' && 'Baggage & Duty'}
                       {card.id === 'uae-transit' && 'Transit & Visas'}
@@ -138,24 +138,24 @@ const getVisualBg = (theme?: string) => {
                     </div>
                   </div>
 
-                  <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-current/15 flex items-center justify-center shrink-0 relative z-10 group-hover:scale-110 transition-transform">
+                  <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white/15 backdrop-blur-xs border border-current/15 flex items-center justify-center shrink-0 relative z-10 group-hover:scale-110 transition-transform">
                     {card.id === 'dxb-terminals' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <svg width="20" height="20" class="w-4 h-4 sm:w-5.5 sm:h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
                       </svg>
                     )}
                     {card.id === 'dxb-customs' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <svg width="20" height="20" class="w-4 h-4 sm:w-5.5 sm:h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                       </svg>
                     )}
                     {card.id === 'uae-transit' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <svg width="20" height="20" class="w-4 h-4 sm:w-5.5 sm:h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     )}
                     {card.id === 'dubai-routes' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <svg width="20" height="20" class="w-4 h-4 sm:w-5.5 sm:h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                       </svg>
                     )}
@@ -163,18 +163,18 @@ const getVisualBg = (theme?: string) => {
                 </div>
               )}
 
-              <div class="p-5 pb-3 space-y-1.5">
-                <h2 class="text-base font-extrabold text-dubai-night group-hover:text-dubai-navy transition-colors">
+              <div class="p-3.5 sm:p-5 pb-2 sm:pb-3 space-y-1 sm:space-y-1.5">
+                <h2 class="text-[13px] sm:text-base font-extrabold text-dubai-night group-hover:text-dubai-navy transition-colors leading-snug">
                   {card.title}
                 </h2>
-                <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed line-clamp-2">
+                <p class="text-[11px] sm:text-[13px] text-slate-500 leading-snug sm:leading-relaxed line-clamp-2">
                   {card.description}
                 </p>
               </div>
             </div>
 
-            <div class="px-5 pb-5 pt-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors">
+            <div class="px-3.5 sm:px-5 pb-3.5 sm:pb-5 pt-1 sm:pt-2">
+              <span class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors">
                 <span>{card.ctaText}</span>
                 <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </span>
@@ -183,12 +183,11 @@ const getVisualBg = (theme?: string) => {
         ))}
       </div>
 
-      <!-- Balanced 50/50 Promo Banner (Centered Copy & Seamless Mobile/Desktop Fade) -->
+      <!-- Balanced 50/50 Promo Banner -->
       {promo?.enabled !== false && (
         <div class="relative overflow-hidden rounded-2xl border border-[#DCE4F2] bg-linear-to-r from-[#EEF3FA] via-[#F2F5FC] to-[#F7F9FD] shadow-[0_2px_14px_rgba(8,27,62,0.04)]">
           <div class="grid grid-cols-1 md:grid-cols-12 items-center md:min-h-[215px]">
             
-            <!-- Left Visual (50% Desktop, Clean Top Banner on Mobile) -->
             <div class="md:col-span-6 relative h-44 sm:h-52 md:h-full md:min-h-[215px] flex items-center justify-center overflow-hidden">
               {promo.image ? (
                 <>
@@ -199,12 +198,10 @@ const getVisualBg = (theme?: string) => {
                     decoding="async"
                     class="absolute inset-0 w-full h-full object-cover object-center"
                   />
-                  <!-- Desktop Right Fade -->
                   <div
                     aria-hidden="true"
                     class="hidden md:block absolute inset-y-0 right-0 w-28 bg-linear-to-r from-transparent to-[#F2F5FC]"
                   ></div>
-                  <!-- Mobile Bottom Fade -->
                   <div
                     aria-hidden="true"
                     class="md:hidden absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-[#F2F5FC] to-transparent"
@@ -237,7 +234,6 @@ const getVisualBg = (theme?: string) => {
               )}
             </div>
 
-            <!-- Right Centered Copy + CTA (Shifted Right & Balanced for Mobile & Desktop) -->
             <div class="md:col-span-6 px-5 sm:px-8 md:px-10 pb-7 pt-2 md:py-8 flex flex-col items-center justify-center text-center">
               <p class="text-xs sm:text-sm font-medium text-dubai-night/75">
                 {promo.eyebrow}
