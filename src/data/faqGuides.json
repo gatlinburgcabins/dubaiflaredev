@@ -1,47 +1,38 @@
 {
   "enabled": true,
-  "heading": "Frequently asked questions about flying to Dhaka (DAC)",
-  "subheading": "Practical answers on airlines, direct & 1-stop routes, NVR/visa rules, airport arrivals, and booking lower fares to Bangladesh.",
+  "heading": "Frequently asked questions about flying to Dubai (DXB)",
+  "subheading": "Practical answers on airlines, DXB Terminals 1/2/3, cheapest booking months, UAE visas, and nearby Abu Dhabi or Sharjah airports.",
   "showAlertButton": true,
   "alertButtonText": "Set a Free Price Alert",
   "faqs": [
     {
-      "q": "Which airlines offer the best flights to Dhaka from the UK, USA, Canada, Europe & Australia?",
-      "a": "Top carriers flying into Dhaka (DAC) include Biman Bangladesh Airlines (direct flights from London, Manchester, and Rome, plus Toronto via Rome and Singapore) alongside leading 1-stop global airlines such as Qatar Airways (via Doha), Emirates (via Dubai), Turkish Airlines (via Istanbul), and Saudia (via Jeddah or Riyadh). Travelers departing from Singapore, Australia, or the US West Coast also frequently choose Singapore Airlines."
+      "q": "Which airlines fly non-stop to Dubai (DXB)?",
+      "a": "Emirates and flydubai operate the largest network of non-stop flights into Dubai International Airport (DXB) from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh, Middle East, and Asia-Pacific. Major international carriers including British Airways, Virgin Atlantic, Air India, IndiGo, Saudia, Lufthansa, Air France, KLM, United, Air Canada, Singapore Airlines, and Qantas also serve DXB."
     },
     {
-      "q": "Which international cities have non-stop or direct flights to Dhaka (DAC)?",
-      "a": "From Europe, North America, and Asia-Pacific, Hazrat Shahjalal International Airport (DAC) has direct or non-stop flights from London (LHR), Manchester (MAN), Rome (FCO), Singapore (SIN), Istanbul (IST), Kuala Lumpur (KUL), Bangkok (BKK), and Guangzhou (CAN), as well as major Middle Eastern connecting hubs including Doha (DOH), Dubai (DXB), Abu Dhabi (AUH), Riyadh (RUH), and Jeddah (JED)."
+      "q": "When is the cheapest time to fly to Dubai?",
+      "a": "Airfares to Dubai are typically lowest during the warm summer off-peak months (May through September, outside Eid holidays), when hotels and flights both drop significantly. Peak fare periods run from November through March—especially around December holidays, New Year, and major Dubai shopping events."
     },
     {
-      "q": "When is the cheapest time to book flights to Bangladesh from abroad?",
-      "a": "Round-trip airfares from the UK, USA, Canada, Italy, Singapore, and Australia to Dhaka usually peak from mid-December through early January, during school summer breaks (June–August), and right before Eid holidays. Lower fares are often found during off-peak windows such as late January to March, May (outside Eid), and September to November—especially when booking 6 to 10 weeks ahead for Tuesday or Wednesday departures."
+      "q": "How do Terminals 1, 2, and 3 work at Dubai International Airport (DXB)?",
+      "a": "Emirates (plus selected flydubai and Qantas flights) operate from Terminal 3. Most flydubai and regional low-cost carriers use Terminal 2, while most other international airlines—such as British Airways, Lufthansa, Air India, and Saudia—use Terminal 1. Terminals 1 and 3 are directly connected to the Dubai Metro Red Line, whereas Terminal 2 requires a short shuttle bus or taxi."
     },
     {
-      "q": "How do Terminals 1, 2, 3 and onward domestic connections work at Dhaka Airport (DAC)?",
-      "a": "International flights arrive at Terminal 1, Terminal 2, or Terminal 3 (beginning phased operations in December 2026) at Hazrat Shahjalal International Airport in Kurmitola, Dhaka. If you have a separate domestic flight onward to Sylhet (ZYL), Chattogram (CGP), or Cox's Bazar (CXB), note that the Domestic Terminal is a separate building next door—leave at least 3 to 4 hours between landing and domestic check-in."
+      "q": "Is it cheaper to fly into Abu Dhabi (AUH) or Sharjah (SHJ) instead of Dubai (DXB)?",
+      "a": "Sometimes yes. Budget carriers at Sharjah (SHJ, ~25–40 minutes from Deira/North Dubai) and Etihad/Wizz flights into Abu Dhabi (AUH, ~75 minutes south via express bus or taxi) can occasionally offer lower fares during peak UK, European, or South Asian travel dates. Always include ground transfer time and cost when comparing."
     },
     {
-      "q": "What passport, visa, or NVR documents do overseas travelers need to fly to Dhaka?",
-      "a": "Travelers flying to Bangladesh generally need a passport valid for at least 6 months beyond arrival. Foreign-passport holders of Bangladeshi origin often travel with a No Visa Required (NVR) seal in their passport, while international tourists and business visitors should confirm Bangladesh Visa-on-Arrival, e-Visa, or embassy visa eligibility well before boarding."
+      "q": "Do travelers need a visa in advance to visit or transit through Dubai?",
+      "a": "Citizens of many countries—including the UK, USA, Canada, EU states, Australia, and Singapore—receive free UAE visa-on-arrival stamps at DXB immigration. Citizens of countries requiring pre-arranged visas (such as India without eligible US/UK/EU visas, Pakistan, or Bangladesh) should secure an e-visa through their airline (Emirates/flydubai) or an authorized UAE sponsor before boarding."
     },
     {
-      "q": "How much checked baggage is included on flights to Dhaka from USA, UK, Canada, Italy & Australia?",
-      "a": "Checked luggage limits depend on route and fare tier. Long-haul tickets from the USA and Canada often follow the piece concept (commonly two bags up to 23 kg each in standard economy, though basic fares may allow less), while flights from the UK, Italy, Singapore, and Australia typically include 25 kg to 40 kg depending on the airline and ticket class. Always check exact baggage terms before booking."
-    },
-    {
-      "q": "How can I find cheaper fares or compare Dhaka (DAC) with Sylhet (ZYL) arrivals?",
-      "a": "If you are traveling from the UK or Europe to northeast Bangladesh, compare flights into both Dhaka (DAC) and Osmani International Airport in Sylhet (ZYL). Searching flexible mid-week dates, comparing Gulf and Turkish 1-stop hubs, and activating a free DhakaFlights.com Price Alert helps you catch sudden airfare drops."
+      "q": "What is the checked baggage allowance on flights to Dubai?",
+      "a": "Full-service carriers like Emirates usually include 20–35 kg on weight-concept routes (Europe, Asia, Middle East) or 2 × 23 kg pieces on routes to/from the Americas, while low-cost carriers like flydubai or IndiGo sell Lite/Basic fares where checked bags cost extra. Check the exact fare tier before confirming payment."
     }
   ],
   "showRouteGuides": false,
   "routeGuidesLabel": "Route Guides:",
-  "routeGuides": [
-    { "label": "London to Dhaka (LHR)", "href": "/flights/london-to-dhaka" },
-    { "label": "London to Sylhet (ZYL)", "href": "/flights/london-to-sylhet" },
-    { "label": "New York to Dhaka (JFK)", "href": "/flights/new-york-to-dhaka" },
-    { "label": "Rome to Dhaka (FCO)", "href": "/flights/rome-to-dhaka" }
-  ],
-  "bottomLinkText": "Explore Travel Blog →",
+  "routeGuides": [],
+  "bottomLinkText": "Explore All Dubai Guides →",
   "bottomLinkHref": "/blog"
 }
