@@ -1,39 +1,47 @@
 ---
-// src/components/DealsGrid.astro (Homepage Latest News Update — Powered by Blog)
+// src/components/DealsGrid.astro — Minimal 3-Column Dubai Travel Guides Grid
 import { getCollection } from 'astro:content';
 import newsConfig from '../data/latestNews.json';
 import { withTrailingSlash } from '../lib/url';
 
 interface NewsCard {
   title: string;
-  author: string;
+  description: string;
+  categoryLabel: string;
   dateLabel: string;
   dateIso: string;
   href: string;
   image: string;
-  fallbackCrop: string;
 }
 
 const sectionEnabled = newsConfig?.enabled ?? true;
-const eyebrow = newsConfig?.eyebrow || 'Travel News & Guides';
-const heading = newsConfig?.heading || 'Latest News Update';
+const eyebrow = newsConfig?.eyebrow || 'Dubai Travel Guides';
+const heading = newsConfig?.heading || 'Latest Insights & Tips';
 const viewAllText = newsConfig?.viewAllText || 'View All Guides →';
 const viewAllHref = withTrailingSlash(newsConfig?.viewAllHref || '/blog/');
 const sourceMode = newsConfig?.sourceMode === 'all_blog' ? 'all_blog' : 'non_safety_blog';
 
+const CATEGORY_LABELS: Record<string, string> = {
+  'airport-safety': 'DXB Airport',
+  'travel-news': 'Travel News',
+  'airline-guides': 'Airlines',
+  'flight-tips': 'Fare Tips',
+};
+
 const formatDateLabel = (d: Date) =>
   new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: '2-digit',
+    month: 'short',
+    day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(d);
 
 let allPosts: any[] = [];
 try {
-  allPosts = (await getCollection('blog', ({ data }) => data.published !== false)).sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-  );
+  allPosts = (await getCollection('blog', ({ data }) => data.published !== false))
+    // Ignore legacy Dhaka/DAC posts while transitioning to Dubai blog content
+    .filter((p) => !/(dhaka|dac|bangladesh|sylhet|chattogram)/i.test(p.id))
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 } catch {
   allPosts = [];
 }
@@ -44,210 +52,143 @@ const candidatePool =
     ? [...nonSafetyPosts, ...allPosts.filter((p) => p.data.category === 'airport-safety')]
     : allPosts;
 
-const uniquePosts: any[] = [];
-const seenIds = new Set<string>();
-for (const post of candidatePool) {
-  if (!seenIds.has(post.id)) {
-    seenIds.add(post.id);
-    uniquePosts.push(post);
-  }
-  if (uniquePosts.length >= 4) break;
-}
+const selectedPosts = candidatePool.slice(0, 3);
 
-const preferredFeaturedIndex = uniquePosts.findIndex((p) => p.data.featured === true);
-let orderedPosts = [...uniquePosts];
-if (preferredFeaturedIndex > 0) {
-  const [pinned] = orderedPosts.splice(preferredFeaturedIndex, 1);
-  orderedPosts = [pinned, ...orderedPosts];
-}
-
-const fallbackCrops = [
-  'object-[28%_45%]',
-  'object-[64%_32%]',
-  'object-[88%_68%]',
-  'object-[16%_66%]',
-];
-
-const toCard = (post: any, idx: number): NewsCard => {
+const toCard = (post: any): NewsCard => {
   const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
   return {
     title: post.data.title,
-    author: post.data.author || 'DhakaFlights Editorial',
+    description: post.data.description,
+    categoryLabel: CATEGORY_LABELS[post.data.category] || 'Travel Guide',
     dateLabel: formatDateLabel(post.data.pubDate),
     dateIso: post.data.pubDate.toISOString().split('T')[0],
     href: `/blog/${slug}/`,
-    image: post.data.coverImage || '/hero-bg.jpg',
-    fallbackCrop: fallbackCrops[idx] || 'object-center',
+    image: post.data.coverImage || '',
   };
 };
 
 const defaultCards: NewsCard[] = [
   {
-    title: 'Best Time to Book Flights to Dhaka (DAC) from USA, UK & Canada',
-    author: 'Mohammed Rakib',
-    dateLabel: 'December 11, 2026',
-    dateIso: '2026-12-11',
-    href: '/blog/',
-    image: '/hero-bg.jpg',
-    fallbackCrop: 'object-[28%_45%]',
+    title: 'Best Time to Book Cheap Flights to Dubai (DXB) in 2026–2027',
+    description: 'Discover the lowest-fare shoulder months, peak winter windows, and how far ahead to book from UK, USA & India.',
+    categoryLabel: 'Fare Tips',
+    dateLabel: 'Dec 2026',
+    dateIso: '2026-12-20',
+    href: '/flights/',
+    image: '',
   },
   {
-    title: 'Flying from UK, Italy & Canada to Dhaka: Non-Stop vs. 1-Stop Airlines',
-    author: 'DhakaFlights Editorial',
-    dateLabel: 'December 10, 2026',
-    dateIso: '2026-12-10',
+    title: 'DXB Terminals 1, 2 & 3 Guide: Emirates vs. flydubai vs. Global Carriers',
+    description: 'Know which Dubai Airport terminal your airline uses, Smart Gate entry, and fast Red Line Metro access.',
+    categoryLabel: 'DXB Airport',
+    dateLabel: 'Dec 2026',
+    dateIso: '2026-12-18',
     href: '/blog/',
-    image: '/hero-bg.jpg',
-    fallbackCrop: 'object-[64%_32%]',
+    image: '',
   },
   {
-    title: 'Dhaka Airport (DAC) Arrival & Domestic Transfer Guide for Overseas Visitors',
-    author: 'DhakaFlights Editorial',
-    dateLabel: 'December 09, 2026',
-    dateIso: '2026-12-09',
-    href: '/blog/',
-    image: '/hero-bg.jpg',
-    fallbackCrop: 'object-[88%_68%]',
-  },
-  {
-    title: 'Singapore & Asia-Pacific to Dhaka: Airlines, Flight Time & Baggage Tips',
-    author: 'DhakaFlights Editorial',
-    dateLabel: 'December 07, 2026',
-    dateIso: '2026-12-07',
-    href: '/blog/',
-    image: '/hero-bg.jpg',
-    fallbackCrop: 'object-[16%_66%]',
+    title: 'Flying to Dubai (DXB) vs. Abu Dhabi (AUH) or Sharjah (SHJ): Which Saves More?',
+    description: 'Compare ticket prices, express bus times, and taxi fares across UAE airports before choosing your flight.',
+    categoryLabel: 'Airlines',
+    dateLabel: 'Dec 2026',
+    dateIso: '2026-12-15',
+    href: '/flights/',
+    image: '',
   },
 ];
 
 const cards: NewsCard[] =
-  orderedPosts.length > 0
-    ? orderedPosts.map((p, i) => toCard(p, i))
-    : defaultCards;
-
-const featuredArticle = cards[0];
-const sideArticles = cards.slice(1, 4);
+  selectedPosts.length > 0 ? selectedPosts.map(toCard) : defaultCards;
 ---
 
-{sectionEnabled && featuredArticle && (
+{sectionEnabled && cards.length > 0 && (
   <section
     id="news"
-    aria-label="Latest Dhaka Flight News and Travel Updates"
-    class="bg-white border-b border-dhaka-border/70 py-14 sm:py-18 relative z-10 text-left"
+    aria-label="Latest Dubai Flight Guides and Travel Updates"
+    class="bg-white border-b border-dubai-border/70 py-14 sm:py-16 relative z-10 text-left"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       
-      <!-- Centered Header -->
-      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-        <span class="block text-[11px] font-extrabold uppercase tracking-widest text-rickshaw-gold-dark">
-          {eyebrow}
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-dhaka-night mt-1 tracking-tight">
-          {heading}
-        </h2>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="block text-[11px] font-extrabold uppercase tracking-widest text-dubai-amber">
+            {eyebrow}
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night mt-1 tracking-tight">
+            {heading}
+          </h2>
+        </div>
+
         {viewAllText && (
           <a
             href={viewAllHref}
-            class="inline-flex items-center gap-1 text-xs font-extrabold text-dhaka-green hover:underline mt-2.5"
+            class="inline-flex items-center gap-1 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition"
           >
             <span>{viewAllText}</span>
           </a>
         )}
       </div>
 
-      <!-- 2-Column Editorial Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
-        
-        <!-- Left Featured Full-Bleed Story Card -->
-        <article class="lg:col-span-6">
-          <a
-            href={featuredArticle.href}
-            class="relative block w-full h-full min-h-[340px] sm:min-h-[410px] rounded-2xl overflow-hidden shadow-[0_14px_36px_rgba(10,34,57,0.10)] bg-dhaka-night group"
-          >
-            <img
-              src={featuredArticle.image}
-              alt={featuredArticle.title}
-              loading="lazy"
-              decoding="async"
-              onerror="if(this.getAttribute('src')!=='/hero-bg.jpg'){this.setAttribute('src','/hero-bg.jpg');}"
-              class={`absolute inset-0 w-full h-full object-cover ${featuredArticle.fallbackCrop} transition-transform duration-500 group-hover:scale-105`}
-            />
-
-            <!-- Bottom Dark Scrim -->
-            <div
-              aria-hidden="true"
-              class="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent pointer-events-none"
-            ></div>
-
-            <!-- Overlay Text -->
-            <div class="absolute inset-x-0 bottom-0 p-6 sm:p-7 z-10 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90 font-medium">
-                <span class="inline-flex items-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                  </svg>
-                  <span>{featuredArticle.author}</span>
-                </span>
-                <span class="opacity-50" aria-hidden="true">|</span>
-                <time datetime={featuredArticle.dateIso} class="inline-flex items-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                  </svg>
-                  <span>{featuredArticle.dateLabel}</span>
-                </time>
-              </div>
-
-              <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug group-hover:text-rickshaw-gold transition-colors">
-                {featuredArticle.title}
-              </h3>
-            </div>
-          </a>
-        </article>
-
-        <!-- Right 3 Horizontal Article Items -->
-        <div class="lg:col-span-6 flex flex-col justify-between divide-y divide-dhaka-border/80">
-          {sideArticles.map((item) => (
-            <article class="py-5 first:pt-0 last:pb-0">
-              <a href={item.href} class="flex items-center gap-4 sm:gap-5 group">
-                
-                <div class="w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden bg-dhaka-mist shrink-0 shadow-xs">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {cards.map((item, idx) => (
+          <article class="bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(8,27,62,0.03)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.08)] transition flex flex-col justify-between group">
+            <a href={item.href} class="block flex-1">
+              {item.image ? (
+                <div class="aspect-16/9 w-full bg-dubai-navy overflow-hidden">
                   <img
                     src={item.image}
                     alt={item.title}
                     loading="lazy"
                     decoding="async"
-                    onerror="if(this.getAttribute('src')!=='/hero-bg.jpg'){this.setAttribute('src','/hero-bg.jpg');}"
-                    class={`w-full h-full object-cover ${item.fallbackCrop} transition-transform duration-300 group-hover:scale-105`}
+                    class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-
-                <div class="min-w-0 flex-1 space-y-1.5">
-                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-slate-500 font-medium">
-                    <span class="inline-flex items-center gap-1">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                      </svg>
-                      <span>{item.author}</span>
-                    </span>
-                    <span class="text-slate-300" aria-hidden="true">|</span>
-                    <time datetime={item.dateIso} class="inline-flex items-center gap-1">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                      </svg>
-                      <span>{item.dateLabel}</span>
-                    </time>
-                  </div>
-
-                  <h3 class="text-sm sm:text-base font-extrabold text-dhaka-night leading-snug group-hover:text-dhaka-green transition-colors line-clamp-2">
-                    {item.title}
-                  </h3>
+              ) : (
+                <div
+                  class={`px-5 py-4 border-b border-dubai-border/60 flex items-center justify-between ${
+                    idx === 0
+                      ? 'bg-[#EDF2FA]'
+                      : idx === 1
+                        ? 'bg-[#FFF5EB]'
+                        : 'bg-[#F2F6FC]'
+                  }`}
+                >
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
+                    {item.categoryLabel}
+                  </span>
+                  <time datetime={item.dateIso} class="text-[11px] font-semibold text-slate-500">
+                    {item.dateLabel}
+                  </time>
                 </div>
+              )}
 
+              <div class="p-5 sm:p-6 space-y-2.5">
+                {item.image && (
+                  <div class="flex items-center justify-between text-[11px] font-bold">
+                    <span class="text-dubai-navy uppercase tracking-wider">{item.categoryLabel}</span>
+                    <time datetime={item.dateIso} class="text-slate-400 font-medium">{item.dateLabel}</time>
+                  </div>
+                )}
+                <h3 class="text-base sm:text-[17px] font-extrabold text-dubai-night leading-snug group-hover:text-dubai-navy transition-colors line-clamp-2">
+                  {item.title}
+                </h3>
+                <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed line-clamp-2">
+                  {item.description}
+                </p>
+              </div>
+            </a>
+
+            <div class="px-5 sm:px-6 pb-5 pt-1">
+              <a
+                href={item.href}
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors"
+              >
+                <span>Read guide</span>
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>
-            </article>
-          ))}
-        </div>
-
+            </div>
+          </article>
+        ))}
       </div>
 
     </div>
