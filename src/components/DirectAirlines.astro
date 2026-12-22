@@ -32,17 +32,22 @@ interface AirportCardItem {
 }
 
 const sectionEnabled = directData?.enabled ?? true;
-const heading = directData?.heading || 'Popular airlines flying to Dhaka (DAC)';
+const heading = directData?.heading || 'Popular airlines flying to Dubai (DXB)';
 const subheading =
   directData?.subheading ||
-  'Compare non-stop and 1-stop flights to Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore.';
-const topActionText = directData?.topActionText || 'Search Flights to Dhaka →';
-const topActionHref = withTrailingSlash(directData?.topActionHref || '/#search');
+  'Compare non-stop and 1-stop flights to Dubai from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & Singapore.';
+const topActionText = directData?.topActionText || 'Browse All Route Guides →';
+const topActionHref = withTrailingSlash(directData?.topActionHref || '/flights/');
+
+const configuredHost =
+  heroData?.searchHostUrl && !heroData.searchHostUrl.includes('dhakaflights.com')
+    ? heroData.searchHostUrl
+    : '';
 
 const whiteLabelUrl = (
-  heroData?.searchHostUrl ||
+  configuredHost ||
   import.meta.env.PUBLIC_WHITE_LABEL_URL ||
-  'https://search.dhakaflights.com'
+  'https://search.dubaifares.com'
 ).replace(/\/$/, '');
 
 let publishedRoutes: any[] = [];
@@ -60,7 +65,7 @@ for (const entry of publishedRoutes) {
   publishedSlugMap.set(exactSlug.toLowerCase(), exactSlug);
 
   const orig = String(entry.data.originCode || '').trim().toUpperCase();
-  const dest = String(entry.data.destCode || 'DAC').trim().toUpperCase();
+  const dest = String(entry.data.destCode || 'DXB').trim().toUpperCase();
   if (orig && dest && !publishedPairMap.has(`${orig}-${dest}`)) {
     publishedPairMap.set(`${orig}-${dest}`, exactSlug);
   }
@@ -70,10 +75,11 @@ const airlines: AirlineItem[] = (directData?.airlines ?? []).filter(
   (a) => Boolean(a?.code) && Boolean(a?.name)
 );
 
-const airportsHeading = directData?.airportsHeading || 'Major arrival airports in Bangladesh';
+const airportsHeading =
+  directData?.airportsHeading || 'Major arrival airports in Dubai & nearby UAE hubs';
 const airportsTooltip =
   directData?.airportsTooltip ||
-  'Primary international and domestic arrival airports in Bangladesh for overseas travelers';
+  'Primary international airports serving Dubai and nearby UAE emirates for global travelers';
 
 const arrivalAirports: AirportCardItem[] = (directData?.airports ?? []).filter(
   (ap) => Boolean(ap?.code) && Boolean(ap?.name)
@@ -81,7 +87,7 @@ const arrivalAirports: AirportCardItem[] = (directData?.airports ?? []).filter(
 
 const toSSRDDMM = (offsetDays: number) => {
   const d = new Date(Date.now() + offsetDays * 86400000);
-  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
   const [, m, day] = iso.split('-');
   return `${day}${m}`;
 };
@@ -89,9 +95,9 @@ const toSSRDDMM = (offsetDays: number) => {
 const ssrDepDDMM = toSSRDDMM(10);
 const ssrRetDDMM = toSSRDDMM(17);
 
-const buildSearchHref = (origin: string, dest = 'DAC') => {
+const buildSearchHref = (origin: string, dest = 'DXB') => {
   const origCode = (origin || 'LHR').toUpperCase();
-  const destCode = (dest || 'DAC').toUpperCase();
+  const destCode = (dest || 'DXB').toUpperCase();
   const flightSearch = `${origCode}${ssrDepDDMM}${destCode}${ssrRetDDMM}1`;
   return `${whiteLabelUrl}/?flightSearch=${encodeURIComponent(flightSearch)}`;
 };
@@ -101,8 +107,8 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
   <section
     id="airlines"
     data-search-host={whiteLabelUrl}
-    aria-label="Popular airlines flying to Dhaka and major arrival airports in Bangladesh"
-    class="bg-white border-b border-dhaka-border/70 py-14 sm:py-16 relative z-10 text-left"
+    aria-label="Popular airlines flying to Dubai and major arrival airports in UAE"
+    class="bg-dubai-mist/70 border-b border-dubai-border/70 py-14 sm:py-16 relative z-10 text-left"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       
@@ -110,7 +116,7 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
       <div class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
               {heading}
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
@@ -118,26 +124,26 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
             </p>
           </div>
           {topActionText && (
-            <a href={topActionHref} class="text-xs font-extrabold text-dhaka-green hover:underline shrink-0">
+            <a href={topActionHref} class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition">
               {topActionText}
             </a>
           )}
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {airlines.map((airline) => {
             const routes = (airline.routes ?? []).filter((r) => Boolean(r?.city) && Boolean(r?.origin));
             const fallbackOrigin = (airline.defaultOrigin || routes[0]?.origin || 'LHR').toUpperCase();
-            const ctaHref = buildSearchHref(fallbackOrigin, 'DAC');
+            const ctaHref = buildSearchHref(fallbackOrigin, 'DXB');
 
             return (
               <details
                 open={airline.defaultOpen === true}
-                class="group border border-dhaka-border rounded-2xl bg-white hover:border-dhaka-green/50 open:border-dhaka-green/60 open:shadow-[0_10px_28px_rgba(10,34,57,0.06)] transition"
+                class="group border border-dubai-border rounded-2xl bg-white hover:border-dubai-navy/40 open:border-dubai-navy/50 open:shadow-[0_10px_28px_rgba(8,27,62,0.06)] transition"
               >
-                <summary class="list-none flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 cursor-pointer select-none">
+                <summary class="list-none flex items-center justify-between gap-3 px-4 sm:px-5 py-4 cursor-pointer select-none">
                   <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-dhaka-mist border border-dhaka-border/60 flex items-center justify-center p-1 shrink-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-dubai-mist border border-dubai-border/60 flex items-center justify-center p-1 shrink-0">
                       <img
                         src={`https://images.kiwi.com/airlines/64/${airline.code}.png`}
                         alt={`${airline.name} logo`}
@@ -148,17 +154,17 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
                         class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain"
                         onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
                       />
-                      <span class="hidden w-7 h-7 rounded-md bg-dhaka-green text-white text-[10px] font-black items-center justify-center">
+                      <span class="hidden w-7 h-7 rounded-md bg-dubai-navy text-white text-[10px] font-black items-center justify-center">
                         {airline.code}
                       </span>
                     </div>
 
                     <div class="min-w-0">
-                      <div class="text-sm sm:text-[15px] font-extrabold text-dhaka-night truncate group-open:text-dhaka-green transition-colors">
+                      <div class="text-sm sm:text-[15px] font-extrabold text-dubai-night truncate group-open:text-dubai-navy transition-colors">
                         {airline.name}
                       </div>
                       <div class="text-xs text-slate-500 truncate">
-                        {airline.subtitle || 'Flights to Dhaka (DAC)'}
+                        {airline.subtitle || 'Flights to Dubai (DXB)'}
                       </div>
                     </div>
                   </div>
@@ -171,17 +177,17 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
                     stroke="currentColor"
                     stroke-width="2.2"
                     aria-hidden="true"
-                    class="w-4 h-4 text-slate-400 group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                    class="w-4 h-4 text-slate-400 group-open:text-dubai-navy group-open:rotate-180 transition-transform duration-200 shrink-0"
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                   </svg>
                 </summary>
 
-                <div class="border-t border-dhaka-border/80 px-4 sm:px-5 pb-5 pt-2">
+                <div class="border-t border-dubai-border/80 px-4 sm:px-5 pb-5 pt-2">
                   <div class="divide-y divide-slate-100">
                     {routes.map((r) => {
                       const cleanSlug = (r.slug || '').trim().replace(/^\/+|\/+$/g, '');
-                      const destCode = (r.dest || 'DAC').toUpperCase();
+                      const destCode = (r.dest || 'DXB').toUpperCase();
                       const origCode = r.origin.toUpperCase();
                       const matchedSlug =
                         (cleanSlug ? publishedSlugMap.get(cleanSlug.toLowerCase()) : undefined) ||
@@ -198,17 +204,17 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
                           rel={isInternal ? undefined : 'nofollow noopener noreferrer'}
                           data-inbound-origin={isInternal ? undefined : origCode}
                           data-inbound-dest={isInternal ? undefined : destCode}
-                          class="inbound-route-link flex items-center justify-between gap-3 py-3 -mx-2 px-2 rounded-xl hover:bg-dhaka-mist/80 transition group/row"
+                          class="inbound-route-link flex items-center justify-between gap-3 py-3 -mx-2 px-2 rounded-xl hover:bg-dubai-mist/80 transition group/row"
                         >
-                          <span class="text-xs sm:text-sm font-bold text-dhaka-night group-hover/row:text-dhaka-green transition-colors min-w-[115px] sm:min-w-[135px]">
+                          <span class="text-xs sm:text-sm font-bold text-dubai-night group-hover/row:text-dubai-navy transition-colors min-w-[115px] sm:min-w-[135px]">
                             {r.city} <span class="text-slate-400 font-semibold">({origCode})</span>
                           </span>
                           <span class="text-[11px] sm:text-xs text-slate-500 flex-1 truncate">
                             {r.freq}
                           </span>
-                          <span class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-dhaka-night whitespace-nowrap">
+                          <span class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-dubai-night whitespace-nowrap">
                             <span>{r.time}</span>
-                            <span class="text-slate-400 group-hover/row:text-dhaka-green transition-colors" aria-hidden="true">›</span>
+                            <span class="text-slate-400 group-hover/row:text-dubai-amber transition-colors" aria-hidden="true">›</span>
                           </span>
                         </a>
                       );
@@ -221,10 +227,10 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
                       target="_blank"
                       rel="nofollow noopener noreferrer"
                       data-inbound-origin={fallbackOrigin}
-                      data-inbound-dest="DAC"
-                      class="inbound-route-link inline-flex items-center justify-center px-5 py-2 rounded-full border border-dhaka-border hover:border-dhaka-green bg-white hover:bg-dhaka-green-soft text-xs font-extrabold text-dhaka-green transition"
+                      data-inbound-dest="DXB"
+                      class="inbound-route-link inline-flex items-center justify-center px-5 py-2 rounded-full border border-dubai-border hover:border-dubai-navy bg-white hover:bg-dubai-navy-soft text-xs font-extrabold text-dubai-navy transition"
                     >
-                      {airline.ctaText || `Compare ${airline.name} flights to Dhaka`}
+                      {airline.ctaText || `Compare ${airline.name} flights to Dubai`}
                     </a>
                   </div>
                 </div>
@@ -234,11 +240,11 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
         </div>
       </div>
 
-      <!-- Part 2: Arrival Airports in Bangladesh -->
+      <!-- Part 2: Arrival Airports in Dubai & UAE -->
       {arrivalAirports.length > 0 && (
-        <div class="space-y-4 pt-2 border-t border-slate-100">
+        <div class="space-y-4 pt-6 border-t border-dubai-border/80">
           <div class="flex items-center gap-2">
-            <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night tracking-tight">
+            <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night tracking-tight">
               {airportsHeading}
             </h2>
             <span
@@ -250,7 +256,7 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {arrivalAirports.map((ap) => {
               const rawHref = ap.href || '/#search';
               let safeHref = withTrailingSlash(rawHref);
@@ -268,16 +274,16 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
               return (
                 <a
                   href={safeHref}
-                  class="flex items-start gap-3.5 p-3.5 -mx-2 rounded-2xl hover:bg-dhaka-mist/80 transition group"
+                  class="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-dubai-border hover:border-dubai-navy/40 shadow-2xs transition group"
                 >
-                  <span class="w-9 h-9 rounded-full bg-dhaka-green-soft text-dhaka-green flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-dhaka-green group-hover:text-white transition">
+                  <span class="w-9 h-9 rounded-full bg-dubai-navy-soft text-dubai-navy flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-dubai-navy group-hover:text-camel-gold transition">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 rotate-45" aria-hidden="true">
                       <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
                     </svg>
                   </span>
 
                   <div class="min-w-0">
-                    <div class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green transition-colors leading-snug">
+                    <div class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy transition-colors leading-snug">
                       {ap.name}
                     </div>
                     <div class="text-xs text-slate-500 mt-0.5">
@@ -308,10 +314,10 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
       if (!section || section.dataset.bound) return;
       section.dataset.bound = 'true';
 
-      const searchHost = section.getAttribute('data-search-host') || 'https://search.dhakaflights.com';
+      const searchHost = section.getAttribute('data-search-host') || 'https://search.dubaifares.com';
       const toDDMM = (offsetDays) => {
         const d = new Date(Date.now() + offsetDays * 86400000);
-        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
+        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
         const [, m, day] = iso.split('-');
         return `${day}${m}`;
       };
@@ -320,7 +326,7 @@ const buildSearchHref = (origin: string, dest = 'DAC') => {
 
       section.querySelectorAll('.inbound-route-link[data-inbound-origin]').forEach((link) => {
         const orig = (link.getAttribute('data-inbound-origin') || '').toUpperCase();
-        const dest = (link.getAttribute('data-inbound-dest') || 'DAC').toUpperCase();
+        const dest = (link.getAttribute('data-inbound-dest') || 'DXB').toUpperCase();
         if (!orig) return;
         const flightSearch = `${orig}${depDDMM}${dest}${retDDMM}1`;
         link.setAttribute('href', `${searchHost}/?flightSearch=${encodeURIComponent(flightSearch)}`);
