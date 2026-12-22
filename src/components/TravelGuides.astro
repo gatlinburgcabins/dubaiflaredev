@@ -1,5 +1,5 @@
 ---
-// src/components/TravelGuides.astro
+// src/components/TravelGuides.astro — Clean Minimal Dubai Flight FAQs
 import faqData from '../data/faqGuides.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { withTrailingSlash } from '../lib/url';
@@ -16,10 +16,10 @@ interface RouteGuideItem {
 
 const sectionEnabled = faqData?.enabled ?? true;
 const heading =
-  faqData?.heading || 'Frequently asked questions about flying to Dhaka (DAC)';
+  faqData?.heading || 'Frequently asked questions about flying to Dubai (DXB)';
 const subheading =
   faqData?.subheading ||
-  'Practical answers on airlines, direct & 1-stop routes, NVR/visa rules, airport arrivals, and booking lower fares to Bangladesh.';
+  'Practical answers on airlines, DXB Terminals 1/2/3, cheapest booking months, UAE visas, and nearby airports.';
 const showAlertButton = faqData?.showAlertButton ?? true;
 const alertButtonText = faqData?.alertButtonText || 'Set a Free Price Alert';
 
@@ -27,7 +27,7 @@ const faqs: FaqItem[] = (faqData?.faqs ?? []).filter(
   (item) => Boolean(item?.q?.trim()) && Boolean(item?.a?.trim())
 );
 
-const showRouteGuides = faqData?.showRouteGuides ?? true;
+const showRouteGuides = faqData?.showRouteGuides ?? false;
 const routeGuidesLabel = faqData?.routeGuidesLabel || 'Route Guides:';
 
 let publishedRoutes: CollectionEntry<'routes'>[] = [];
@@ -38,17 +38,18 @@ try {
 }
 
 const routeGuides: RouteGuideItem[] = [...publishedRoutes]
+  .filter((r) => !/(dhaka|dac|sylhet|chattogram)/i.test(r.id))
   .sort((a, b) => {
-    const aDac = String(a.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-    const bDac = String(b.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-    if (aDac !== bDac) return aDac - bDac;
+    const aDxb = String(a.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+    const bDxb = String(b.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+    if (aDxb !== bDxb) return aDxb - bDxb;
     return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
   })
   .slice(0, 6)
   .map((entry) => {
     const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
     const originCity = entry.data.originCity || entry.data.originCode;
-    const destCity = entry.data.destCity || entry.data.destCode || 'Dhaka';
+    const destCity = entry.data.destCity || entry.data.destCode || 'Dubai';
     const originCode = String(entry.data.originCode || '').toUpperCase();
     return {
       label: originCode
@@ -58,7 +59,7 @@ const routeGuides: RouteGuideItem[] = [...publishedRoutes]
     };
   });
 
-const bottomLinkText = faqData?.bottomLinkText || 'Explore Travel Blog →';
+const bottomLinkText = faqData?.bottomLinkText || 'Explore All Dubai Guides →';
 const bottomLinkHref = withTrailingSlash(faqData?.bottomLinkHref || '/blog/');
 
 const faqSchema =
@@ -88,15 +89,15 @@ const safeFaqJsonLd = faqSchema
 
     <section
       id="guides"
-      aria-label="Frequently asked questions and Dhaka inbound flight guides"
-      class="bg-dhaka-mist border-b border-dhaka-border/70 py-14 sm:py-16 relative z-10 text-left"
+      aria-label="Frequently asked questions and Dubai flight guides"
+      class="bg-dubai-mist/60 border-b border-dubai-border/70 py-14 sm:py-16 relative z-10 text-left"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
               {heading}
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
@@ -108,7 +109,7 @@ const safeFaqJsonLd = faqSchema
             <button
               type="button"
               data-open-alert
-              class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dhaka-green hover:text-dhaka-green-dark transition cursor-pointer shrink-0"
+              class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber transition cursor-pointer shrink-0"
             >
               <span>{alertButtonText}</span>
               <span aria-hidden="true">→</span>
@@ -116,13 +117,13 @@ const safeFaqJsonLd = faqSchema
           )}
         </div>
 
-        <!-- Clean Hairline Accordion List -->
+        <!-- Clean Hairline Accordion -->
         {faqs.length > 0 && (
-          <div class="divide-y divide-dhaka-border border-y border-dhaka-border">
+          <div class="bg-white border border-dubai-border rounded-2xl divide-y divide-dubai-border/80 px-5 sm:px-7">
             {faqs.map((faq) => (
               <details class="group">
                 <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
-                  <h3 class="text-sm sm:text-[15px] font-bold text-dhaka-night group-hover:text-dhaka-green group-open:text-dhaka-green transition-colors leading-snug">
+                  <h3 class="text-sm sm:text-[15px] font-bold text-dubai-night group-hover:text-dubai-navy group-open:text-dubai-navy transition-colors leading-snug">
                     {faq.q}
                   </h3>
                   <svg
@@ -133,7 +134,7 @@ const safeFaqJsonLd = faqSchema
                     stroke="currentColor"
                     stroke-width="2.2"
                     aria-hidden="true"
-                    class="w-4 h-4 text-slate-400 group-hover:text-dhaka-green group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                    class="w-4 h-4 text-slate-400 group-hover:text-dubai-navy group-open:text-dubai-navy group-open:rotate-180 transition-transform duration-200 shrink-0"
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                   </svg>
@@ -147,9 +148,9 @@ const safeFaqJsonLd = faqSchema
           </div>
         )}
 
-        <!-- Popular Inbound Route Guides Strip -->
+        <!-- Bottom Route Strip & Blog CTA -->
         {(showRouteGuides && routeGuides.length > 0) || bottomLinkText ? (
-          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {showRouteGuides && routeGuides.length > 0 ? (
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">
@@ -158,7 +159,7 @@ const safeFaqJsonLd = faqSchema
                 {routeGuides.map((route) => (
                   <a
                     href={route.href}
-                    class="px-3.5 py-1.5 rounded-full bg-white border border-dhaka-border hover:border-dhaka-green hover:text-dhaka-green text-xs font-semibold text-dhaka-night transition"
+                    class="px-3.5 py-1.5 rounded-full bg-white border border-dubai-border hover:border-dubai-navy hover:text-dubai-navy text-xs font-semibold text-dubai-night transition"
                   >
                     {route.label}
                   </a>
@@ -171,7 +172,7 @@ const safeFaqJsonLd = faqSchema
             {bottomLinkText && (
               <a
                 href={bottomLinkHref}
-                class="text-xs font-extrabold text-dhaka-green hover:underline shrink-0"
+                class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition"
               >
                 {bottomLinkText}
               </a>
