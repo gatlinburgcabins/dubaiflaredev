@@ -1,5 +1,5 @@
 ---
-// src/components/DirectAirlines.astro — Compact Airline Tabs + 2-Col UAE Airports
+// src/components/DirectAirlines.astro — Centered Minimal Header + Airline Tabs + 2-Col Airports
 import directData from '../data/directAirlines.json';
 import heroData from '../data/hero.json';
 import { getCollection } from 'astro:content';
@@ -33,11 +33,6 @@ interface AirportCardItem {
 
 const sectionEnabled = directData?.enabled ?? true;
 const heading = directData?.heading || 'Popular airlines flying to Dubai (DXB)';
-const subheading =
-  directData?.subheading ||
-  'Compare non-stop and 1-stop flights to Dubai from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & Singapore.';
-const topActionText = directData?.topActionText || 'Browse All Route Guides →';
-const topActionHref = withTrailingSlash(directData?.topActionHref || '/flights/');
 
 const configuredHost =
   heroData?.searchHostUrl && !heroData.searchHostUrl.includes('dhakaflights.com')
@@ -117,22 +112,12 @@ const buildSearchHref = (origin: string, dest = 'DXB') => {
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
       
-      <!-- Part 1: Compact Airline Selector Tabs + Single Active Route Panel -->
-      <div class="space-y-4 sm:space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
-              {heading}
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              {subheading}
-            </p>
-          </div>
-          {topActionText && (
-            <a href={topActionHref} class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition">
-              {topActionText}
-            </a>
-          )}
+      <!-- Part 1: Centered Heading + Compact Airline Tabs + Single Route Card -->
+      <div class="space-y-6">
+        <div class="text-center">
+          <h2 class="text-xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+            {heading}
+          </h2>
         </div>
 
         <!-- Airline Tabs Row (2x3 on Mobile, 1x6 on Desktop) -->
@@ -177,7 +162,7 @@ const buildSearchHref = (origin: string, dest = 'DXB') => {
           </div>
         )}
 
-        <!-- Single Clean Route Card (Switches on Tab Click) -->
+        <!-- Single Clean Route Card -->
         <div class="bg-white border border-dubai-border rounded-2xl shadow-[0_2px_12px_rgba(8,27,62,0.04)] overflow-hidden">
           {airlines.map((airline, idx) => {
             const isActive = idx === firstOpenIdx;
@@ -226,7 +211,7 @@ const buildSearchHref = (origin: string, dest = 'DXB') => {
                   </a>
                 </div>
 
-                <!-- 2-Col Compact Route Rows on Desktop, Crisp List on Mobile -->
+                <!-- Route Rows -->
                 <div class="px-4 sm:px-6 py-2 grid grid-cols-1 md:grid-cols-2 md:gap-x-10 divide-y md:divide-y-0 divide-slate-100">
                   {routes.map((r) => {
                     const cleanSlug = (r.slug || '').trim().replace(/^\/+|\/+$/g, '');
@@ -283,7 +268,7 @@ const buildSearchHref = (origin: string, dest = 'DXB') => {
         </div>
       </div>
 
-      <!-- Part 2: Arrival Airports (2-Column even on Mobile so it stays Compact!) -->
+      <!-- Part 2: Arrival Airports (2-Column even on Mobile) -->
       {arrivalAirports.length > 0 && (
         <div class="space-y-4 pt-4 border-t border-dubai-border/80">
           <div class="flex items-center gap-2">
