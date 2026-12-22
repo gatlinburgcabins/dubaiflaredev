@@ -1,25 +1,52 @@
 {
   "enabled": true,
-  "eyebrow": "Bangladesh Airport (DAC)",
-  "heading": "Safety Tips",
-  "intro": "Landing at Hazrat Shahjalal International Airport? Follow these simple safety checks from baggage claim to your ride home.",
-  "openMode": "blog",
-  "ctaText": "Learn About Dhaka Airport Safety",
-  "ctaHref": "/blog?category=airport-safety",
-  "fallbackImage": "/hero-bg.jpg",
-  "helplinesTitle": "Official Dhaka Airport (HSIA) Contacts",
-  "helplines": [
+  "cards": [
     {
-      "label": "Airport Helpline",
-      "value": "13600 / 09614-013600"
+      "id": "dxb-terminals",
+      "badge": "Airport Guide",
+      "title": "DXB Arrival & Terminals",
+      "description": "Navigate Terminals 1, 2 & 3, Smart Gates, SIM counters, and Dubai Metro Red Line links.",
+      "ctaText": "Explore guides",
+      "href": "/blog/",
+      "image": "",
+      "theme": "navy"
     },
     {
-      "label": "Emergency (Police/Ambulance)",
-      "value": "999"
+      "id": "dxb-customs",
+      "badge": "Baggage & Rules",
+      "title": "Customs & Baggage",
+      "description": "Check UAE duty-free allowances, restricted items, and airline luggage limits before flying.",
+      "ctaText": "Check baggage rules",
+      "href": "/tools/dac-baggage-customs-checker/",
+      "image": "",
+      "theme": "amber"
     },
     {
-      "label": "Magistrate (Complaints)",
-      "value": "+8801304050603"
+      "id": "uae-transit",
+      "badge": "Connections",
+      "title": "Transit & Visa Info",
+      "description": "Review DXB layover buffers, UAE visa-on-arrival rules, and Abu Dhabi or Sharjah transfers.",
+      "ctaText": "Plan your transit",
+      "href": "/tools/bangladesh-transfer-transit-checker/",
+      "image": "",
+      "theme": "slate"
+    },
+    {
+      "id": "dubai-routes",
+      "badge": "Route Directory",
+      "title": "Routes to Dubai",
+      "description": "Compare non-stop and 1-stop carriers from the UK, USA, India, Europe & worldwide.",
+      "ctaText": "View all routes",
+      "href": "/flights/",
+      "image": "",
+      "theme": "gold"
     }
-  ]
+  ],
+  "promoBanner": {
+    "enabled": true,
+    "eyebrow": "Track fares without searching every day",
+    "heading": "Get free alerts when Dubai airfares drop",
+    "subtext": "Pick your departure city and target budget—we will notify you automatically.",
+    "ctaText": "SET PRICE ALERT"
+  }
 }
