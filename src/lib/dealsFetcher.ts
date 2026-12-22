@@ -1,6 +1,4 @@
 // src/lib/dealsFetcher.ts — Build-time Travelpayouts Flight Data API v3 Helper
-// NOTE: Keep the logic in this file in sync with functions/api/deals.js
-
 export interface DealCard {
   originAirport: string;
   destAirport: string;
@@ -62,14 +60,17 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   AED: 'AED ',
   SAR: 'SAR ',
   QAR: 'QAR ',
+  INR: '₹',
+  PKR: 'Rs ',
   JPY: '¥',
   BDT: '৳',
 };
 
 const AIRLINE_NAMES: Record<string, string> = {
-  BG: 'Biman Bangladesh Airlines', BS: 'US-Bangla Airlines', VQ: 'NOVOAIR', '2A': 'Air Astra',
-  QR: 'Qatar Airways', EK: 'Emirates', TK: 'Turkish Airlines', SQ: 'Singapore Airlines',
-  SV: 'Saudia', EY: 'Etihad Airways', BA: 'British Airways', VS: 'Virgin Atlantic',
+  EK: 'Emirates', FZ: 'flydubai', EY: 'Etihad Airways', G9: 'Air Arabia',
+  BG: 'Biman Bangladesh Airlines', BS: 'US-Bangla Airlines',
+  QR: 'Qatar Airways', TK: 'Turkish Airlines', SQ: 'Singapore Airlines',
+  SV: 'Saudia', BA: 'British Airways', VS: 'Virgin Atlantic',
   AC: 'Air Canada', AZ: 'ITA Airways', LH: 'Lufthansa', AF: 'Air France',
   KL: 'KLM', LX: 'SWISS', OS: 'Austrian Airlines', SN: 'Brussels Airlines',
   EW: 'Eurowings', DE: 'Condor', FR: 'Ryanair', U2: 'easyJet',
@@ -78,17 +79,17 @@ const AIRLINE_NAMES: Record<string, string> = {
   LO: 'LOT Polish Airlines', MH: 'Malaysia Airlines', CX: 'Cathay Pacific', TG: 'Thai Airways',
   TR: 'Scoot', AK: 'AirAsia', D7: 'AirAsia X', FD: 'Thai AirAsia',
   OD: 'Batik Air', QF: 'Qantas', GF: 'Gulf Air', WY: 'Oman Air',
-  KU: 'Kuwait Airways', G9: 'Air Arabia', FZ: 'flydubai', J9: 'Jazeera Airways',
-  XY: 'flynas', F3: 'flyadeal', OV: 'SalamAir', AI: 'Air India',
-  IX: 'Air India Express', '6E': 'IndiGo', SG: 'SpiceJet', CA: 'Air China',
-  CZ: 'China Southern', MU: 'China Eastern', MF: 'XiamenAir', HU: 'Hainan Airlines',
-  UL: 'SriLankan Airlines', '8D': 'FitsAir', ET: 'Ethiopian Airlines', MS: 'EgyptAir',
-  RJ: 'Royal Jordanian', KQ: 'Kenya Airways', AT: 'Royal Air Maroc', AA: 'American Airlines',
-  DL: 'Delta Air Lines', UA: 'United Airlines', B6: 'JetBlue', WS: 'WestJet',
-  TS: 'Air Transat', KE: 'Korean Air', OZ: 'Asiana Airlines', JL: 'Japan Airlines',
-  NH: 'ANA', VN: 'Vietnam Airlines', PR: 'Philippine Airlines', GA: 'Garuda Indonesia',
-  PK: 'PIA', KB: 'Drukair', H9: 'Himalaya Airlines', RA: 'Nepal Airlines',
-  SU: 'Aeroflot',
+  KU: 'Kuwait Airways', J9: 'Jazeera Airways', XY: 'flynas', F3: 'flyadeal',
+  OV: 'SalamAir', AI: 'Air India', IX: 'Air India Express', '6E': 'IndiGo',
+  SG: 'SpiceJet', QP: 'Akasa Air', CA: 'Air China', CZ: 'China Southern',
+  MU: 'China Eastern', MF: 'XiamenAir', HU: 'Hainan Airlines',
+  UL: 'SriLankan Airlines', ET: 'Ethiopian Airlines', MS: 'EgyptAir',
+  RJ: 'Royal Jordanian', KQ: 'Kenya Airways', AT: 'Royal Air Maroc',
+  AA: 'American Airlines', DL: 'Delta Air Lines', UA: 'United Airlines',
+  B6: 'JetBlue', WS: 'WestJet', TS: 'Air Transat', KE: 'Korean Air',
+  OZ: 'Asiana Airlines', JL: 'Japan Airlines', NH: 'ANA', VN: 'Vietnam Airlines',
+  PR: 'Philippine Airlines', GA: 'Garuda Indonesia', PK: 'PIA', PA: 'Airblue',
+  ER: 'SereneAir', '9P': 'Fly Jinnah',
 };
 
 export const getTravelpayoutsToken = (): string => {
@@ -114,8 +115,6 @@ const toDDMM = (isoStr: string): string => {
   return parts.length === 3 ? `${parts[2]}${parts[1]}` : '';
 };
 
-// Shows the year only when the date is NOT in the current year
-// (e.g. "Nov 01" for this year, "Nov 01, 2027" for next year).
 const formatDateShort = (isoStr: string): string => {
   if (!isoStr) return '';
   const datePart = isoStr.slice(0, 10);
@@ -136,7 +135,7 @@ const mapDealItem = (
   searchHost: string
 ): DealCard => {
   const orig = String(item.origin_airport || item.origin || '').toUpperCase();
-  const dest = String(item.destination_airport || item.destination || 'DAC').toUpperCase();
+  const dest = String(item.destination_airport || item.destination || 'DXB').toUpperCase();
   const airlineCode = String(item.airline || '').toUpperCase();
   const depISO = item.departure_at ? String(item.departure_at).slice(0, 10) : '';
   const retISO = item.return_at ? String(item.return_at).slice(0, 10) : '';
@@ -151,10 +150,6 @@ const mapDealItem = (
     : searchHost;
 
   const transfers = Number(item.transfers ?? 0);
-
-  // duration_to = outbound leg only.
-  // duration    = total of BOTH directions on a return ticket, so we only
-  // fall back to it for one-way tickets (otherwise the time would be ~2x).
   const isRound = Boolean(item.return_at);
   const durTo = Number(item.duration_to || 0);
   const durTotal = Number(item.duration || 0);
@@ -209,8 +204,8 @@ const fetchTravelpayouts = async (
     if (!json || json.success !== true || !Array.isArray(json.data)) return [];
 
     const nowMs = Date.now();
-    const todayDhakaISO = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Dhaka',
+    const todayDubaiISO = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Dubai',
     }).format(new Date(nowMs));
 
     return json.data.filter((item) => {
@@ -223,7 +218,7 @@ const fetchTravelpayouts = async (
         const expMs = Date.parse(String(item.expires_at));
         if (Number.isFinite(expMs) && expMs < nowMs) return false;
       }
-      if (item.departure_at && String(item.departure_at).slice(0, 10) < todayDhakaISO) {
+      if (item.departure_at && String(item.departure_at).slice(0, 10) < todayDubaiISO) {
         return false;
       }
       return true;
@@ -270,7 +265,6 @@ const dedupeAndSort = (
   return [...primary, ...overflow].slice(0, limit);
 };
 
-// Share results across /flights and /flights/[slug] during a single Astro build
 const buildFlightCache = new Map<string, Promise<RouteDealsResult>>();
 
 export const fetchRouteDeals = (opts: {
@@ -280,15 +274,14 @@ export const fetchRouteDeals = (opts: {
   searchHost?: string;
 }): Promise<RouteDealsResult> => {
   const rawOrigin = (opts.origin || 'LHR').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
-  const dest = (opts.dest || 'DAC').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+  const dest = (opts.dest || 'DXB').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
   const rawCurr = (opts.currency || 'GBP').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
   const currencyUpper = CURRENCY_SYMBOLS[rawCurr] ? rawCurr : 'USD';
   const symbol = CURRENCY_SYMBOLS[currencyUpper] || '$';
 
-  // City-hub mapping works for BOTH directions (e.g. LHR -> LON, and DAC -> LHR searches all of London).
   const queryOrigin = CITY_HUB_MAP[rawOrigin] || rawOrigin;
   const queryDest = CITY_HUB_MAP[dest] || dest;
-  const searchHost = (opts.searchHost || 'https://search.dhakaflights.com').replace(/\/$/, '');
+  const searchHost = (opts.searchHost || 'https://search.dubaifares.com').replace(/\/$/, '');
 
   const cacheKey = `${rawOrigin}-${dest}-${currencyUpper}-${searchHost}`;
   const existing = buildFlightCache.get(cacheKey);
@@ -341,7 +334,6 @@ export const fetchRouteDeals = (opts: {
     let onewayRaw = onewayRes.status === 'fulfilled' ? onewayRes.value : [];
     let directRaw = directRoundRes.status === 'fulfilled' ? directRoundRes.value : [];
 
-    // Fallback: if the city-hub search returned nothing, retry with the exact airport codes.
     const usedHub = queryOrigin !== rawOrigin || queryDest !== dest;
     if (usedHub && roundRaw.length === 0 && onewayRaw.length === 0) {
       const exactParams = {
