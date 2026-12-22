@@ -1,7 +1,7 @@
 {
   "enabled": true,
-  "eyebrow": "Travel News & Guides",
-  "heading": "Latest News Update",
+  "eyebrow": "Dubai Travel Guides",
+  "heading": "Latest Insights & Tips",
   "viewAllText": "View All Guides →",
   "viewAllHref": "/blog",
   "sourceMode": "non_safety_blog"
