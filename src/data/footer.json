@@ -16,6 +16,12 @@
     { "label": "About Us", "href": "/about", "enabled": true },
     { "label": "Contact Support", "href": "/contact", "enabled": true }
   ],
+  "socialLinks": [
+    { "platform": "facebook", "label": "Facebook", "url": "https://www.facebook.com/dubaifares" },
+    { "platform": "instagram", "label": "Instagram", "url": "https://www.instagram.com/dubai-fares" },
+    { "platform": "twitter", "label": "Twitter", "url": "https://twitter.com/dubaifares" },
+    { "platform": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/company/dubaifares" }
+  ],
   "affiliateDisclosure": "Disclosure: DubaiFares.com is an independent flight comparison platform. Outbound booking links may earn us a partner commission at no extra cost to you.",
   "copyrightNote": "Serving travelers flying to Dubai & UAE worldwide."
 }
