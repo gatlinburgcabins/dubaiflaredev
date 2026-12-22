@@ -1,66 +1,19 @@
 ---
-// src/components/TravelGuides.astro — Clean Minimal Dubai Flight FAQs
+// src/components/TravelGuides.astro — Ultra-Minimal Dubai Flight FAQs on Soft Mist Surface
 import faqData from '../data/faqGuides.json';
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { withTrailingSlash } from '../lib/url';
 
 interface FaqItem {
   q: string;
   a: string;
 }
 
-interface RouteGuideItem {
-  label: string;
-  href: string;
-}
-
 const sectionEnabled = faqData?.enabled ?? true;
 const heading =
   faqData?.heading || 'Frequently asked questions about flying to Dubai (DXB)';
-const subheading =
-  faqData?.subheading ||
-  'Practical answers on airlines, DXB Terminals 1/2/3, cheapest booking months, UAE visas, and nearby airports.';
-const showAlertButton = faqData?.showAlertButton ?? true;
-const alertButtonText = faqData?.alertButtonText || 'Set a Free Price Alert';
 
 const faqs: FaqItem[] = (faqData?.faqs ?? []).filter(
   (item) => Boolean(item?.q?.trim()) && Boolean(item?.a?.trim())
 );
-
-const showRouteGuides = faqData?.showRouteGuides ?? false;
-const routeGuidesLabel = faqData?.routeGuidesLabel || 'Route Guides:';
-
-let publishedRoutes: CollectionEntry<'routes'>[] = [];
-try {
-  publishedRoutes = await getCollection('routes', ({ data }) => data.published !== false);
-} catch {
-  publishedRoutes = [];
-}
-
-const routeGuides: RouteGuideItem[] = [...publishedRoutes]
-  .filter((r) => !/(dhaka|dac|sylhet|chattogram)/i.test(r.id))
-  .sort((a, b) => {
-    const aDxb = String(a.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
-    const bDxb = String(b.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
-    if (aDxb !== bDxb) return aDxb - bDxb;
-    return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
-  })
-  .slice(0, 6)
-  .map((entry) => {
-    const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
-    const originCity = entry.data.originCity || entry.data.originCode;
-    const destCity = entry.data.destCity || entry.data.destCode || 'Dubai';
-    const originCode = String(entry.data.originCode || '').toUpperCase();
-    return {
-      label: originCode
-        ? `${originCity} to ${destCity} (${originCode})`
-        : `${originCity} to ${destCity}`,
-      href: `/flights/${slug}/`,
-    };
-  });
-
-const bottomLinkText = faqData?.bottomLinkText || 'Explore All Dubai Guides →';
-const bottomLinkHref = withTrailingSlash(faqData?.bottomLinkHref || '/blog/');
 
 const faqSchema =
   faqs.length > 0
@@ -89,37 +42,21 @@ const safeFaqJsonLd = faqSchema
 
     <section
       id="guides"
-      aria-label="Frequently asked questions and Dubai flight guides"
-      class="bg-dubai-mist/60 border-b border-dubai-border/70 py-14 sm:py-16 relative z-10 text-left"
+      aria-label="Frequently asked questions about flying to Dubai"
+      class="bg-dubai-mist py-12 sm:py-16 relative z-10 text-left"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
-              {heading}
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
-              {subheading}
-            </p>
-          </div>
+        <!-- Clean Single Heading -->
+        <h2>
+          <span class="block text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
+            {heading}
+          </span>
+        </h2>
 
-          {showAlertButton && (
-            <button
-              type="button"
-              data-open-alert
-              class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber transition cursor-pointer shrink-0"
-            >
-              <span>{alertButtonText}</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
-        </div>
-
-        <!-- Clean Hairline Accordion -->
+        <!-- Clean Hairline Accordion Directly on Soft Mist Surface -->
         {faqs.length > 0 && (
-          <div class="bg-white border border-dubai-border rounded-2xl divide-y divide-dubai-border/80 px-5 sm:px-7">
+          <div class="divide-y divide-dubai-border border-y border-dubai-border">
             {faqs.map((faq) => (
               <details class="group">
                 <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
@@ -147,38 +84,6 @@ const safeFaqJsonLd = faqSchema
             ))}
           </div>
         )}
-
-        <!-- Bottom Route Strip & Blog CTA -->
-        {(showRouteGuides && routeGuides.length > 0) || bottomLinkText ? (
-          <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            {showRouteGuides && routeGuides.length > 0 ? (
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">
-                  {routeGuidesLabel}
-                </span>
-                {routeGuides.map((route) => (
-                  <a
-                    href={route.href}
-                    class="px-3.5 py-1.5 rounded-full bg-white border border-dubai-border hover:border-dubai-navy hover:text-dubai-navy text-xs font-semibold text-dubai-night transition"
-                  >
-                    {route.label}
-                  </a>
-                ))}
-              </div>
-            ) : (
-              <div></div>
-            )}
-
-            {bottomLinkText && (
-              <a
-                href={bottomLinkHref}
-                class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition"
-              >
-                {bottomLinkText}
-              </a>
-            )}
-          </div>
-        ) : null}
 
       </div>
     </section>
