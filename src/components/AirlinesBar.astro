@@ -1,5 +1,5 @@
 ---
-// src/components/AirlinesBar.astro — Clean 4-Column Static Airlines Grid
+// src/components/AirlinesBar.astro — Aligned 4x4 Grid (Compact on Mobile)
 import airlinesBarData from '../data/airlinesBar.json';
 
 interface PartnerAirline {
@@ -15,51 +15,106 @@ const subheading = airlinesBarData?.subheading || '';
 const airlines: PartnerAirline[] = (airlinesBarData?.airlines ?? []).filter(
   (a) => Boolean(a?.code) && Boolean(a?.name)
 );
+
+const mobilePreviewLimit = 8;
+const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
 ---
 
 {sectionEnabled && airlines.length > 0 && (
   <section
+    id="trustedAirlinesSection"
     aria-label="Trusted Airline Partners"
-    class="bg-white border-y border-dubai-border/70 py-14 sm:py-16 relative z-10"
+    class="bg-white border-y border-dubai-border/70 py-10 sm:py-16 relative z-10"
   >
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <!-- Centered Minimal Heading -->
       <div class="text-center max-w-2xl mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
           {heading}
         </h2>
         {subheading && (
-          <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2 leading-relaxed">
             {subheading}
           </p>
         )}
       </div>
 
-      <!-- 4-Column Clean Static Logo Grid -->
-      <div class="mt-10 sm:mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 sm:gap-x-10 gap-y-7 sm:gap-y-9 items-center">
-        {airlines.map((a) => (
-          <div class="flex items-center gap-3 sm:gap-3.5 group">
-            <img
-              src={`https://images.kiwi.com/airlines/64/${a.code.toUpperCase()}.png`}
-              alt={`${a.name} logo`}
-              width="40"
-              height="40"
-              loading="lazy"
-              decoding="async"
-              class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
-              onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
-            />
-            <span class="hidden w-9 h-9 rounded-lg bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[11px] font-black items-center justify-center shrink-0">
-              {a.code.toUpperCase()}
-            </span>
-            <span class="text-xs sm:text-[13.5px] font-semibold text-dubai-night/90 group-hover:text-dubai-navy transition-colors leading-snug">
-              {a.name}
-            </span>
-          </div>
-        ))}
+      <!-- Aligned 4-Column Grid (Compact on Mobile) -->
+      <div class="mt-7 sm:mt-11 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-8 lg:gap-x-10 gap-y-4 sm:gap-y-7 lg:gap-y-8 items-center">
+        {airlines.map((a, idx) => {
+          const isExtraMobile = idx >= mobilePreviewLimit;
+          return (
+            <div
+              data-airline-extra={isExtraMobile ? '1' : undefined}
+              class={`${isExtraMobile ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 sm:gap-3.5 min-w-0 group`}
+            >
+              <img
+                src={`https://images.kiwi.com/airlines/64/${a.code.toUpperCase()}.png`}
+                alt={`${a.name} logo`}
+                width="40"
+                height="40"
+                loading="lazy"
+                decoding="async"
+                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+              />
+              <span class="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[10px] sm:text-[11px] font-black items-center justify-center shrink-0">
+                {a.code.toUpperCase()}
+              </span>
+              <span class="text-xs sm:text-[13.5px] font-semibold text-dubai-night/90 group-hover:text-dubai-navy transition-colors truncate">
+                {a.name}
+              </span>
+            </div>
+          );
+        })}
       </div>
+
+      {/* Compact Mobile Toggle */}
+      {hasMoreOnMobile && (
+        <div class="mt-6 text-center sm:hidden">
+          <button
+            type="button"
+            id="toggleAirlinesMobileBtn"
+            data-expanded="false"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy bg-dubai-mist border border-dubai-border px-4 py-2 rounded-full hover:bg-dubai-navy-soft transition cursor-pointer"
+          >
+            <span>Show all {airlines.length} airlines</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+        </div>
+      )}
 
     </div>
   </section>
 )}
+
+<script is:inline>
+  (() => {
+    const initAirlinesToggle = () => {
+      const btn = document.getElementById('toggleAirlinesMobileBtn');
+      const section = document.getElementById('trustedAirlinesSection');
+      if (!btn || !section || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      const extras = section.querySelectorAll('[data-airline-extra="1"]');
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('data-expanded') === 'true';
+        const nextExpanded = !expanded;
+        btn.setAttribute('data-expanded', String(nextExpanded));
+
+        extras.forEach((el) => {
+          el.classList.toggle('hidden', !nextExpanded);
+          el.classList.toggle('flex', nextExpanded);
+        });
+
+        btn.innerHTML = nextExpanded
+          ? '<span>Show fewer</span><span aria-hidden="true">▴</span>'
+          : `<span>Show all ${extras.length + 8} airlines</span><span aria-hidden="true">▾</span>`;
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initAirlinesToggle);
+    document.addEventListener('astro:page-load', initAirlinesToggle);
+  })();
+</script>
