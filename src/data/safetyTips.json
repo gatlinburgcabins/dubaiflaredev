@@ -47,6 +47,7 @@
     "eyebrow": "Track fares without searching every day",
     "heading": "Get free alerts when Dubai airfares drop",
     "subtext": "Pick your departure city and target budget—we will notify you automatically.",
-    "ctaText": "SET PRICE ALERT"
+    "ctaText": "SET PRICE ALERT",
+    "image": "/images/alert-banner.jpg"
   }
 }
