@@ -1,8 +1,7 @@
 {
   "enabled": true,
-  "eyebrow": "Dubai Travel Guides",
-  "heading": "Latest Insights & Tips",
-  "viewAllText": "View All Guides →",
-  "viewAllHref": "/blog",
-  "sourceMode": "non_safety_blog"
+  "headline": "Exploring Cheapest Dubai Flights with Us!",
+  "ctaText": "Get Started",
+  "ctaHref": "/#search",
+  "bannerImage": ""
 }
