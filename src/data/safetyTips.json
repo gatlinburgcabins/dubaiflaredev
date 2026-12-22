@@ -1,263 +1,53 @@
----
-// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Centered Promo Banner
-import safetyConfig from '../data/safetyTips.json';
-import { withTrailingSlash } from '../lib/url';
-
-interface FeatureCard {
-  id: string;
-  badge?: string;
-  title: string;
-  description: string;
-  ctaText: string;
-  href: string;
-  image?: string;
-  theme?: 'navy' | 'amber' | 'slate' | 'gold' | string;
-}
-
-const sectionEnabled = safetyConfig?.enabled ?? true;
-
-const defaultCards: FeatureCard[] = [
-  {
-    id: 'dxb-terminals',
-    badge: 'Airport Guide',
-    title: 'DXB Arrival & Terminals',
-    description: 'Navigate Terminals 1, 2 & 3, Smart Gates, SIM counters, and Dubai Metro Red Line links.',
-    ctaText: 'Explore guides',
-    href: '/blog/',
-    image: '',
-    theme: 'navy',
-  },
-  {
-    id: 'dxb-customs',
-    badge: 'Baggage & Rules',
-    title: 'Customs & Baggage',
-    description: 'Check UAE duty-free allowances, restricted items, and airline luggage limits before flying.',
-    ctaText: 'Check baggage rules',
-    href: '/tools/dac-baggage-customs-checker/',
-    image: '',
-    theme: 'amber',
-  },
-  {
-    id: 'uae-transit',
-    badge: 'Connections',
-    title: 'Transit & Visa Info',
-    description: 'Review DXB layover buffers, UAE visa-on-arrival rules, and Abu Dhabi or Sharjah transfers.',
-    ctaText: 'Plan your transit',
-    href: '/tools/bangladesh-transfer-transit-checker/',
-    image: '',
-    theme: 'slate',
-  },
-  {
-    id: 'dubai-routes',
-    badge: 'Route Directory',
-    title: 'Routes to Dubai',
-    description: 'Compare non-stop and 1-stop carriers from the UK, USA, India, Europe & worldwide.',
-    ctaText: 'View all routes',
-    href: '/flights/',
-    image: '',
-    theme: 'gold',
-  },
-];
-
-const rawCards = (safetyConfig as any)?.cards;
-const cards: FeatureCard[] =
-  Array.isArray(rawCards) && rawCards.length > 0
-    ? rawCards.slice(0, 4).map((c: any) => ({
-        id: c.id || 'card',
-        badge: c.badge || '',
-        title: c.title || '',
-        description: c.description || '',
-        ctaText: c.ctaText || 'Find out more',
-        href: withTrailingSlash(c.href || '/flights/'),
-        image: c.image || '',
-        theme: c.theme || 'navy',
-      }))
-    : defaultCards;
-
-const promo = (safetyConfig as any)?.promoBanner ?? {
-  enabled: true,
-  eyebrow: 'Track fares without searching every day',
-  heading: 'Get free alerts when Dubai airfares drop',
-  ctaText: 'SET PRICE ALERT',
-  image: '',
-};
-
-const getVisualBg = (theme?: string) => {
-  switch (theme) {
-    case 'amber':
-      return 'bg-linear-to-br from-[#FFF4EB] via-[#FFEBD6] to-[#FDE2C4] text-dubai-amber';
-    case 'slate':
-      return 'bg-linear-to-br from-[#EFF4FB] via-[#E1EBF7] to-[#D4E2F4] text-dubai-navy';
-    case 'gold':
-      return 'bg-linear-to-br from-[#0A2458] via-[#103272] to-[#174291] text-camel-gold';
-    default:
-      return 'bg-linear-to-br from-[#081B3E] via-[#0A2458] to-[#153B82] text-white';
+{
+  "enabled": true,
+  "cards": [
+    {
+      "id": "dxb-terminals",
+      "badge": "Airport Guide",
+      "title": "DXB Arrival & Terminals",
+      "description": "Navigate Terminals 1, 2 & 3, Smart Gates, SIM counters, and Dubai Metro Red Line links.",
+      "ctaText": "Explore guides",
+      "href": "/blog/",
+      "image": "",
+      "theme": "navy"
+    },
+    {
+      "id": "dxb-customs",
+      "badge": "Baggage & Rules",
+      "title": "Customs & Baggage",
+      "description": "Check UAE duty-free allowances, restricted items, and airline luggage limits before flying.",
+      "ctaText": "Check baggage rules",
+      "href": "/tools/dac-baggage-customs-checker/",
+      "image": "",
+      "theme": "amber"
+    },
+    {
+      "id": "uae-transit",
+      "badge": "Connections",
+      "title": "Transit & Visa Info",
+      "description": "Review DXB layover buffers, UAE visa-on-arrival rules, and Abu Dhabi or Sharjah transfers.",
+      "ctaText": "Plan your transit",
+      "href": "/tools/bangladesh-transfer-transit-checker/",
+      "image": "",
+      "theme": "slate"
+    },
+    {
+      "id": "dubai-routes",
+      "badge": "Route Directory",
+      "title": "Routes to Dubai",
+      "description": "Compare non-stop and 1-stop carriers from the UK, USA, India, Europe & worldwide.",
+      "ctaText": "View all routes",
+      "href": "/flights/",
+      "image": "",
+      "theme": "gold"
+    }
+  ],
+  "promoBanner": {
+    "enabled": true,
+    "eyebrow": "Track fares without searching every day",
+    "heading": "Get free alerts when Dubai airfares drop",
+    "subtext": "Pick your departure city and target budget—we will notify you automatically.",
+    "ctaText": "SET PRICE ALERT",
+    "image": "/images/alert-banner.jpg"
   }
-};
----
-
-{sectionEnabled && (
-  <section
-    id="airport-safety"
-    aria-label="Dubai travel tools, terminal guides and price alerts"
-    class="bg-dubai-mist pt-4 pb-12 sm:pb-16 relative z-10 text-left"
-  >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-      
-      <!-- 4-Column Clean Minimal Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {cards.map((card) => (
-          <a
-            href={card.href}
-            class="group bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(8,27,62,0.04)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.09)] transition-all duration-200 flex flex-col justify-between"
-          >
-            <div>
-              {card.image ? (
-                <div class="aspect-16/9 w-full overflow-hidden bg-dubai-navy">
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-              ) : (
-                <div class={`aspect-16/9 w-full px-5 flex items-center justify-between relative overflow-hidden ${getVisualBg(card.theme)}`}>
-                  <div class="space-y-1 relative z-10">
-                    {card.badge && (
-                      <span class="inline-block text-[10px] font-bold uppercase tracking-widest opacity-80">
-                        {card.badge}
-                      </span>
-                    )}
-                    <div class="text-lg font-extrabold tracking-tight leading-none opacity-95">
-                      {card.id === 'dxb-terminals' && 'DXB · T1 / T2 / T3'}
-                      {card.id === 'dxb-customs' && 'Baggage & Duty'}
-                      {card.id === 'uae-transit' && 'Transit & Visas'}
-                      {card.id === 'dubai-routes' && 'Global → DXB'}
-                    </div>
-                  </div>
-
-                  <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-current/15 flex items-center justify-center shrink-0 relative z-10 group-hover:scale-110 transition-transform">
-                    {card.id === 'dxb-terminals' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                      </svg>
-                    )}
-                    {card.id === 'dxb-customs' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                      </svg>
-                    )}
-                    {card.id === 'uae-transit' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    )}
-                    {card.id === 'dubai-routes' && (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                      </svg>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div class="p-5 pb-3 space-y-1.5">
-                <h2 class="text-base font-extrabold text-dubai-night group-hover:text-dubai-navy transition-colors">
-                  {card.title}
-                </h2>
-                <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed line-clamp-2">
-                  {card.description}
-                </p>
-              </div>
-            </div>
-
-            <div class="px-5 pb-5 pt-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors">
-                <span>{card.ctaText}</span>
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
-
-      <!-- Balanced 50/50 Promo Banner (Centered Copy & Seamless Mobile/Desktop Fade) -->
-      {promo?.enabled !== false && (
-        <div class="relative overflow-hidden rounded-2xl border border-[#DCE4F2] bg-linear-to-r from-[#EEF3FA] via-[#F2F5FC] to-[#F7F9FD] shadow-[0_2px_14px_rgba(8,27,62,0.04)]">
-          <div class="grid grid-cols-1 md:grid-cols-12 items-center md:min-h-[215px]">
-            
-            <!-- Left Visual (50% Desktop, Clean Top Banner on Mobile) -->
-            <div class="md:col-span-6 relative h-44 sm:h-52 md:h-full md:min-h-[215px] flex items-center justify-center overflow-hidden">
-              {promo.image ? (
-                <>
-                  <img
-                    src={promo.image}
-                    alt={promo.heading}
-                    loading="lazy"
-                    decoding="async"
-                    class="absolute inset-0 w-full h-full object-cover object-center"
-                  />
-                  <!-- Desktop Right Fade -->
-                  <div
-                    aria-hidden="true"
-                    class="hidden md:block absolute inset-y-0 right-0 w-28 bg-linear-to-r from-transparent to-[#F2F5FC]"
-                  ></div>
-                  <!-- Mobile Bottom Fade -->
-                  <div
-                    aria-hidden="true"
-                    class="md:hidden absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-[#F2F5FC] to-transparent"
-                  ></div>
-                </>
-              ) : (
-                <div class="relative w-full h-full flex items-center justify-center px-6 py-5">
-                  <div
-                    aria-hidden="true"
-                    class="w-44 h-44 rounded-full bg-dubai-navy/6 blur-2xl absolute -left-8 -bottom-10 pointer-events-none"
-                  ></div>
-
-                  <div class="relative z-10 bg-white border border-[#DCE4F2] rounded-2xl px-5 py-4 shadow-[0_10px_28px_rgba(10,36,88,0.07)] flex items-center gap-4 max-w-xs w-full">
-                    <div class="w-11 h-11 rounded-full bg-dubai-navy text-camel-gold flex items-center justify-center shrink-0">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                      </svg>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-dubai-night">LHR → DXB</span>
-                        <span class="text-[10px] font-bold bg-[#E6F7EE] text-[#0E7A45] px-2 py-0.5 rounded-full">−18%</span>
-                      </div>
-                      <p class="text-[11px] text-slate-500 mt-0.5 truncate">
-                        Fare drop alert sent to inbox
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <!-- Right Centered Copy + CTA (Shifted Right & Balanced for Mobile & Desktop) -->
-            <div class="md:col-span-6 px-5 sm:px-8 md:px-10 pb-7 pt-2 md:py-8 flex flex-col items-center justify-center text-center">
-              <p class="text-xs sm:text-sm font-medium text-dubai-night/75">
-                {promo.eyebrow}
-              </p>
-              <h2 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-dubai-navy leading-snug mt-1.5 max-w-md">
-                {promo.heading}
-              </h2>
-              <button
-                type="button"
-                data-open-alert
-                class="mt-4 sm:mt-5 bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-black uppercase tracking-wide px-6 py-3 rounded-lg shadow-2xs transition cursor-pointer active:scale-95"
-              >
-                {promo.ctaText || 'SET PRICE ALERT'}
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-    </div>
-  </section>
-)}
+}
