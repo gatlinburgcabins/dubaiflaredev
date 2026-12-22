@@ -1,5 +1,5 @@
 ---
-// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Price Alert Banner
+// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Clean Promo Banner
 import safetyConfig from '../data/safetyTips.json';
 import { withTrailingSlash } from '../lib/url';
 
@@ -77,9 +77,9 @@ const cards: FeatureCard[] =
 const promo = (safetyConfig as any)?.promoBanner ?? {
   enabled: true,
   eyebrow: 'Track fares without searching every day',
-  heading: 'Get free alerts when Dubai airfares drop',
-  subtext: 'Pick your departure city and target budget—we will notify you automatically.',
+  heading: 'Get free email alerts when Dubai airfares drop',
   ctaText: 'SET PRICE ALERT',
+  image: '',
 };
 
 const getVisualBg = (theme?: string) => {
@@ -104,7 +104,7 @@ const getVisualBg = (theme?: string) => {
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
       
-      <!-- 4-Column Clean Minimal Cards (Matching Reference Pattern) -->
+      <!-- 4-Column Clean Minimal Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {cards.map((card) => (
           <a
@@ -112,7 +112,6 @@ const getVisualBg = (theme?: string) => {
             class="group bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(8,27,62,0.04)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.09)] transition-all duration-200 flex flex-col justify-between"
           >
             <div>
-              <!-- Card Top Visual (Photo if set, else Clean Minimal Graphic Header) -->
               {card.image ? (
                 <div class="aspect-16/9 w-full overflow-hidden bg-dubai-navy">
                   <img
@@ -139,7 +138,6 @@ const getVisualBg = (theme?: string) => {
                     </div>
                   </div>
 
-                  <!-- Clean Minimal Icon -->
                   <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-current/15 flex items-center justify-center shrink-0 relative z-10 group-hover:scale-110 transition-transform">
                     {card.id === 'dxb-terminals' && (
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -165,7 +163,6 @@ const getVisualBg = (theme?: string) => {
                 </div>
               )}
 
-              <!-- Card Text Content -->
               <div class="p-5 pb-3 space-y-1.5">
                 <h2 class="text-base font-extrabold text-dubai-night group-hover:text-dubai-navy transition-colors">
                   {card.title}
@@ -176,7 +173,6 @@ const getVisualBg = (theme?: string) => {
               </div>
             </div>
 
-            <!-- Minimal Footer Link -->
             <div class="px-5 pb-5 pt-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors">
                 <span>{card.ctaText}</span>
@@ -187,48 +183,68 @@ const getVisualBg = (theme?: string) => {
         ))}
       </div>
 
-      <!-- Wide Minimal Promo / Price Alert Banner (Matching Reference Lower Banner) -->
+      <!-- Clean Soft Pearl-Sky Promo Banner (Exact Light & Minimal Reference Style) -->
       {promo?.enabled !== false && (
-        <div class="relative overflow-hidden rounded-2xl border border-dubai-border bg-linear-to-r from-[#0A2458] via-[#10306D] to-[#EDF2FA] shadow-xs">
-          <div class="grid grid-cols-1 md:grid-cols-12 items-center">
+        <div class="relative overflow-hidden rounded-2xl border border-[#DCE4F2] bg-linear-to-r from-[#EBF0FA] via-[#F2F5FC] to-[#F7F9FD] shadow-[0_2px_14px_rgba(8,27,62,0.04)]">
+          <div class="grid grid-cols-1 md:grid-cols-12 items-center min-h-[175px] sm:min-h-[205px]">
             
-            <!-- Left Minimal Visual / Brand Accent -->
-            <div class="md:col-span-5 px-6 sm:px-8 py-6 sm:py-8 text-white flex items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-camel-gold/15 border border-camel-gold/35 flex items-center justify-center shrink-0">
-                <svg width="24" height="24" class="w-6 h-6 text-camel-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
-              </div>
-              <div class="space-y-0.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-camel-gold block">
-                  Smart Fare Tracker
-                </span>
-                <p class="text-sm font-semibold text-white/90 leading-snug">
-                  Daily monitoring across major airlines flying to Dubai (DXB)
-                </p>
-              </div>
+            <!-- Left Clean Visual (Optional Photo with Soft Fade, or Crisp Minimal Fare Graphic) -->
+            <div class="md:col-span-5 relative h-36 sm:h-44 md:h-full min-h-[160px] flex items-center justify-center overflow-hidden">
+              {promo.image ? (
+                <>
+                  <img
+                    src={promo.image}
+                    alt={promo.heading}
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 w-full h-full object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    class="hidden md:block absolute inset-y-0 right-0 w-24 bg-linear-to-r from-transparent to-[#F2F5FC]"
+                  ></div>
+                </>
+              ) : (
+                <div class="relative w-full h-full flex items-center justify-center px-6 py-5">
+                  <!-- Soft Decorative Background Glow -->
+                  <div
+                    aria-hidden="true"
+                    class="w-44 h-44 rounded-full bg-dubai-navy/6 blur-2xl absolute -left-8 -bottom-10 pointer-events-none"
+                  ></div>
+
+                  <!-- Clean Floating Minimal Fare Drop Preview Pill -->
+                  <div class="relative z-10 bg-white border border-[#DCE4F2] rounded-2xl px-5 py-4 shadow-[0_10px_28px_rgba(10,36,88,0.07)] flex items-center gap-4 max-w-xs w-full">
+                    <div class="w-11 h-11 rounded-full bg-dubai-navy text-camel-gold flex items-center justify-center shrink-0">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-dubai-night">LHR → DXB</span>
+                        <span class="text-[10px] font-bold bg-[#E6F7EE] text-[#0E7A45] px-2 py-0.5 rounded-full">−18%</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                        Fare drop alert sent to inbox
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <!-- Right Copy + Bold Amber CTA -->
-            <div class="md:col-span-7 bg-white/95 md:bg-transparent px-6 sm:px-8 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-500">
-                  {promo.eyebrow}
-                </p>
-                <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night leading-snug">
-                  {promo.heading}
-                </h2>
-                {promo.subtext && (
-                  <p class="text-xs text-slate-500">
-                    {promo.subtext}
-                  </p>
-                )}
-              </div>
-
+            <!-- Right Copy + Stacked Amber CTA (Clean & High Contrast) -->
+            <div class="md:col-span-7 px-6 sm:px-10 py-6 sm:py-8 flex flex-col items-start justify-center">
+              <p class="text-xs sm:text-sm font-medium text-dubai-night/80">
+                {promo.eyebrow}
+              </p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-navy leading-snug mt-1 max-w-lg">
+                {promo.heading}
+              </h2>
               <button
                 type="button"
                 data-open-alert
-                class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-black uppercase tracking-wide px-6 py-3.5 rounded-xl shadow-xs transition cursor-pointer active:scale-95 shrink-0"
+                class="mt-4 bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-black uppercase tracking-wide px-6 py-3 rounded-lg shadow-2xs transition cursor-pointer active:scale-95"
               >
                 {promo.ctaText || 'SET PRICE ALERT'}
               </button>
