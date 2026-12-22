@@ -1,5 +1,5 @@
 ---
-// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Clean Promo Banner
+// src/components/AirportSafetyTips.astro — Minimal 4-Card Feature Strip & Centered Promo Banner
 import safetyConfig from '../data/safetyTips.json';
 import { withTrailingSlash } from '../lib/url';
 
@@ -77,7 +77,7 @@ const cards: FeatureCard[] =
 const promo = (safetyConfig as any)?.promoBanner ?? {
   enabled: true,
   eyebrow: 'Track fares without searching every day',
-  heading: 'Get free email alerts when Dubai airfares drop',
+  heading: 'Get free alerts when Dubai airfares drop',
   ctaText: 'SET PRICE ALERT',
   image: '',
 };
@@ -183,13 +183,13 @@ const getVisualBg = (theme?: string) => {
         ))}
       </div>
 
-      <!-- Clean Soft Pearl-Sky Promo Banner (Exact Light & Minimal Reference Style) -->
+      <!-- Balanced 50/50 Promo Banner (Centered Copy & Seamless Mobile/Desktop Fade) -->
       {promo?.enabled !== false && (
-        <div class="relative overflow-hidden rounded-2xl border border-[#DCE4F2] bg-linear-to-r from-[#EBF0FA] via-[#F2F5FC] to-[#F7F9FD] shadow-[0_2px_14px_rgba(8,27,62,0.04)]">
-          <div class="grid grid-cols-1 md:grid-cols-12 items-center min-h-[175px] sm:min-h-[205px]">
+        <div class="relative overflow-hidden rounded-2xl border border-[#DCE4F2] bg-linear-to-r from-[#EEF3FA] via-[#F2F5FC] to-[#F7F9FD] shadow-[0_2px_14px_rgba(8,27,62,0.04)]">
+          <div class="grid grid-cols-1 md:grid-cols-12 items-center md:min-h-[215px]">
             
-            <!-- Left Clean Visual (Optional Photo with Soft Fade, or Crisp Minimal Fare Graphic) -->
-            <div class="md:col-span-5 relative h-36 sm:h-44 md:h-full min-h-[160px] flex items-center justify-center overflow-hidden">
+            <!-- Left Visual (50% Desktop, Clean Top Banner on Mobile) -->
+            <div class="md:col-span-6 relative h-44 sm:h-52 md:h-full md:min-h-[215px] flex items-center justify-center overflow-hidden">
               {promo.image ? (
                 <>
                   <img
@@ -199,20 +199,24 @@ const getVisualBg = (theme?: string) => {
                     decoding="async"
                     class="absolute inset-0 w-full h-full object-cover object-center"
                   />
+                  <!-- Desktop Right Fade -->
                   <div
                     aria-hidden="true"
-                    class="hidden md:block absolute inset-y-0 right-0 w-24 bg-linear-to-r from-transparent to-[#F2F5FC]"
+                    class="hidden md:block absolute inset-y-0 right-0 w-28 bg-linear-to-r from-transparent to-[#F2F5FC]"
+                  ></div>
+                  <!-- Mobile Bottom Fade -->
+                  <div
+                    aria-hidden="true"
+                    class="md:hidden absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-[#F2F5FC] to-transparent"
                   ></div>
                 </>
               ) : (
                 <div class="relative w-full h-full flex items-center justify-center px-6 py-5">
-                  <!-- Soft Decorative Background Glow -->
                   <div
                     aria-hidden="true"
                     class="w-44 h-44 rounded-full bg-dubai-navy/6 blur-2xl absolute -left-8 -bottom-10 pointer-events-none"
                   ></div>
 
-                  <!-- Clean Floating Minimal Fare Drop Preview Pill -->
                   <div class="relative z-10 bg-white border border-[#DCE4F2] rounded-2xl px-5 py-4 shadow-[0_10px_28px_rgba(10,36,88,0.07)] flex items-center gap-4 max-w-xs w-full">
                     <div class="w-11 h-11 rounded-full bg-dubai-navy text-camel-gold flex items-center justify-center shrink-0">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -233,18 +237,18 @@ const getVisualBg = (theme?: string) => {
               )}
             </div>
 
-            <!-- Right Copy + Stacked Amber CTA (Clean & High Contrast) -->
-            <div class="md:col-span-7 px-6 sm:px-10 py-6 sm:py-8 flex flex-col items-start justify-center">
-              <p class="text-xs sm:text-sm font-medium text-dubai-night/80">
+            <!-- Right Centered Copy + CTA (Shifted Right & Balanced for Mobile & Desktop) -->
+            <div class="md:col-span-6 px-5 sm:px-8 md:px-10 pb-7 pt-2 md:py-8 flex flex-col items-center justify-center text-center">
+              <p class="text-xs sm:text-sm font-medium text-dubai-night/75">
                 {promo.eyebrow}
               </p>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-navy leading-snug mt-1 max-w-lg">
+              <h2 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-dubai-navy leading-snug mt-1.5 max-w-md">
                 {promo.heading}
               </h2>
               <button
                 type="button"
                 data-open-alert
-                class="mt-4 bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-black uppercase tracking-wide px-6 py-3 rounded-lg shadow-2xs transition cursor-pointer active:scale-95"
+                class="mt-4 sm:mt-5 bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-black uppercase tracking-wide px-6 py-3 rounded-lg shadow-2xs transition cursor-pointer active:scale-95"
               >
                 {promo.ctaText || 'SET PRICE ALERT'}
               </button>
