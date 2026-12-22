@@ -2,17 +2,17 @@
 // src/pages/index.astro
 import Layout from '../layouts/Layout.astro';
 import HeroSearch from '../components/HeroSearch.astro';
-import AirlinesBar from '../components/AirlinesBar.astro';
 import AirportSafetyTips from '../components/AirportSafetyTips.astro';
+import AirlinesBar from '../components/AirlinesBar.astro';
 import DirectAirlines from '../components/DirectAirlines.astro';
 import DealsGrid from '../components/DealsGrid.astro';
 import TravelGuides from '../components/TravelGuides.astro';
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
 const pageTitle =
-  'DhakaFlights.com — Cheap Flights to Dhaka (DAC), Bangladesh from USA, UK, Canada & Europe';
+  'DubaiFares.com — Cheap Flights to Dubai (DXB), UAE from UK, USA, India, Europe & Worldwide';
 const pageDescription =
-  'Compare flights to Dhaka (DAC), Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore. Check non-stop & 1-stop airlines, fare tips, and DAC arrival safety guides.';
+  'Compare cheap flights to Dubai (DXB), UAE from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & worldwide. Check direct & 1-stop airlines, fare tips, and DXB arrival guides.';
 
 const homeSchema = {
   '@context': 'https://schema.org',
@@ -20,52 +20,54 @@ const homeSchema = {
     {
       '@type': 'Organization',
       '@id': `${siteOrigin}/#organization`,
-      name: 'DhakaFlights.com',
-      alternateName: 'Dhaka Flights',
+      name: 'DubaiFares.com',
+      alternateName: 'Dubai Fares',
       url: `${siteOrigin}/`,
       logo: {
         '@type': 'ImageObject',
-        url: `${siteOrigin}/images/favicon-192x192.png`,
+        url: `${siteOrigin}/images/favicon-full-192.png`,
         width: 192,
         height: 192,
       },
       description:
-        'Independent flight comparison meta-search and Bangladesh travel guide platform helping international travelers fly to Dhaka (DAC), Sylhet (ZYL), and Chattogram (CGP).',
+        'Independent flight comparison meta-search and Dubai travel guide platform helping international travelers fly to Dubai (DXB), Al Maktoum (DWC), Abu Dhabi (AUH), and Sharjah (SHJ).',
       founder: {
         '@type': 'Person',
         name: 'Mohammed Rakib',
         jobTitle: 'Founder & Lead Editor',
         url: `${siteOrigin}/about/`,
       },
-      email: 'support@dhakaflights.com',
+      email: 'support@dubaifares.com',
       knowsAbout: [
         'Flight Comparison Meta-Search',
-        'Flights to Dhaka (DAC)',
-        'Bangladesh Airport Customs & Transit Rules',
-        'International Airlines to Bangladesh',
+        'Flights to Dubai (DXB)',
+        'Dubai Airport Customs & Transit Rules',
+        'International Airlines to UAE',
       ],
       areaServed: [
         'United Kingdom',
         'United States',
         'Canada',
-        'Italy',
         'Europe',
-        'Singapore',
-        'Australia',
+        'India',
+        'Pakistan',
         'Bangladesh',
+        'Saudi Arabia',
+        'Australia',
+        'United Arab Emirates',
       ],
       contactPoint: {
         '@type': 'ContactPoint',
-        email: 'support@dhakaflights.com',
+        email: 'support@dubaifares.com',
         contactType: 'customer support',
-        availableLanguage: ['English', 'Bengali'],
+        availableLanguage: ['English'],
       },
     },
     {
       '@type': 'WebSite',
       '@id': `${siteOrigin}/#website`,
-      name: 'DhakaFlights.com',
-      alternateName: 'DhakaFlights',
+      name: 'DubaiFares.com',
+      alternateName: 'DubaiFares',
       url: `${siteOrigin}/`,
       description: pageDescription,
       inLanguage: 'en',
@@ -84,8 +86,8 @@ const homeSchema = {
       },
       about: {
         '@type': 'Airport',
-        name: 'Hazrat Shahjalal International Airport',
-        iataCode: 'DAC',
+        name: 'Dubai International Airport',
+        iataCode: 'DXB',
       },
       primaryImageOfPage: `${siteOrigin}/hero-bg.jpg`,
     },
@@ -102,8 +104,8 @@ const safeHomeSchema = JSON.stringify(homeSchema).replace(/</g, '\\u003c');
 >
   <script type="application/ld+json" set:html={safeHomeSchema} slot="head" />
   <HeroSearch />
-  <AirlinesBar />
   <AirportSafetyTips />
+  <AirlinesBar />
   <DirectAirlines />
   <DealsGrid />
   <TravelGuides />
