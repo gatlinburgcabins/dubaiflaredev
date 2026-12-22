@@ -1,5 +1,5 @@
 ---
-// src/components/AirlinesBar.astro — Aligned 4x4 Grid (Compact on Mobile)
+// src/components/AirlinesBar.astro — Pro Aligned 4-Column Airline Cards (Compact Mobile)
 import airlinesBarData from '../data/airlinesBar.json';
 
 interface PartnerAirline {
@@ -40,30 +40,37 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
         )}
       </div>
 
-      <!-- Aligned 4-Column Grid (Compact on Mobile) -->
-      <div class="mt-7 sm:mt-11 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-8 lg:gap-x-10 gap-y-4 sm:gap-y-7 lg:gap-y-8 items-center">
+      <!-- Pro 4-Column Balanced Card Grid (Zero Awkward Gaps) -->
+      <div class="mt-7 sm:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {airlines.map((a, idx) => {
           const isExtraMobile = idx >= mobilePreviewLimit;
+          const codeUpper = a.code.toUpperCase();
           return (
             <div
               data-airline-extra={isExtraMobile ? '1' : undefined}
-              class={`${isExtraMobile ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 sm:gap-3.5 min-w-0 group`}
+              class={`${isExtraMobile ? 'hidden sm:flex' : 'flex'} items-center justify-between gap-2.5 bg-dubai-mist/55 hover:bg-white border border-dubai-border/80 hover:border-dubai-navy/35 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3.5 shadow-[0_1px_3px_rgba(8,27,62,0.02)] hover:shadow-[0_6px_18px_rgba(8,27,62,0.06)] transition-all duration-200 min-w-0 group`}
             >
-              <img
-                src={`https://images.kiwi.com/airlines/64/${a.code.toUpperCase()}.png`}
-                alt={`${a.name} logo`}
-                width="40"
-                height="40"
-                loading="lazy"
-                decoding="async"
-                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
-                onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
-              />
-              <span class="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[10px] sm:text-[11px] font-black items-center justify-center shrink-0">
-                {a.code.toUpperCase()}
-              </span>
-              <span class="text-xs sm:text-[13.5px] font-semibold text-dubai-night/90 group-hover:text-dubai-navy transition-colors truncate">
-                {a.name}
+              <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <img
+                  src={`https://images.kiwi.com/airlines/64/${codeUpper}.png`}
+                  alt={`${a.name} logo`}
+                  width="36"
+                  height="36"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                  onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                />
+                <span class="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[10px] sm:text-[11px] font-black items-center justify-center shrink-0">
+                  {codeUpper}
+                </span>
+                <span class="text-xs sm:text-[13.5px] font-bold text-dubai-night/90 group-hover:text-dubai-navy transition-colors truncate">
+                  {a.name}
+                </span>
+              </div>
+
+              <span class="hidden sm:inline-block text-[10px] font-extrabold text-slate-400 group-hover:text-dubai-navy bg-white border border-dubai-border/70 px-1.5 py-0.5 rounded-md shrink-0 transition-colors">
+                {codeUpper}
               </span>
             </div>
           );
@@ -72,7 +79,7 @@ const hasMoreOnMobile = airlines.length > mobilePreviewLimit;
 
       {/* Compact Mobile Toggle */}
       {hasMoreOnMobile && (
-        <div class="mt-6 text-center sm:hidden">
+        <div class="mt-5 text-center sm:hidden">
           <button
             type="button"
             id="toggleAirlinesMobileBtn"
