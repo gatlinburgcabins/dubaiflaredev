@@ -1,4 +1,4 @@
-// src/lib/routeHelpers.ts
+// src/lib/routeHelpers.ts — Route Page Helpers for DubaiFares.com
 export interface AirlineRow {
   code: string;
   name: string;
@@ -47,71 +47,77 @@ export interface RelatedRouteLink {
 }
 
 const DEST_PROFILES: Record<string, DestProfile> = {
-  DAC: {
-    sidebarTitle: 'Landing at Dhaka (DAC)',
+  DXB: {
+    sidebarTitle: 'Landing at Dubai (DXB)',
+    bullets: [
+      'Ensure your passport has <strong>6+ months</strong> validity beyond your arrival date.',
+      'Check whether you qualify for <strong>UAE Visa-on-Arrival</strong> or need a pre-arranged e-visa.',
+      'Verify your <strong>DXB Terminal</strong>: Emirates (T3), flydubai (T2/T3), most global carriers (T1).',
+      'Use <strong>Dubai Metro Red Line</strong> (T1 & T3) or official RTA taxis outside Arrivals.',
+    ],
+    helplineTitle: 'Official Dubai (DXB) Contacts',
+    helplineLine1:
+      'Dubai Airports 24/7: <strong class="text-dubai-night">+971 4 224 5555</strong>',
+    helplineLine2:
+      'RTA Taxi/Metro: <strong class="text-dubai-night">800 9090</strong> · Emergency: <strong class="text-dubai-night">999</strong>',
+    guideLinkText: 'Read DXB Arrival & Blog Guides →',
+    guideLinkHref: '/blog/',
+  },
+  DWC: {
+    sidebarTitle: 'Landing at Al Maktoum (DWC)',
     bullets: [
       'Ensure your passport has <strong>6+ months</strong> validity beyond travel.',
-      'Confirm your <strong>NVR seal</strong> or valid Bangladesh visa prior to check-in.',
-      'Check your <strong>DAC Terminal (T1, T2 or T3)</strong> on your e-ticket.',
-      'Allow <strong>3–4 hours</strong> for separate domestic flight transfers.',
+      'Confirm UAE entry visa / Visa-on-Arrival eligibility before check-in.',
+      'Located in <strong>Dubai South</strong> (~35–45 mins south of Downtown Dubai by taxi).',
+      'Allow <strong>3–4 hours</strong> if connecting separately onto a DXB flight.',
     ],
-    helplineTitle: 'Official HSIA 24/7 Helplines',
+    helplineTitle: 'Official Dubai Airports Support',
     helplineLine1:
-      'Airport Helpline: <strong class="text-dhaka-night">13600</strong> / <strong class="text-dhaka-night">09614-013600</strong>',
-    helplineLine2: 'Emergency (Police/Medical): <strong class="text-dhaka-night">999</strong>',
-    guideLinkText: 'Read DAC Arrival Safety Guide →',
-    guideLinkHref: '/blog/?category=airport-safety',
+      'Dubai Airports 24/7: <strong class="text-dubai-night">+971 4 224 5555</strong>',
+    helplineLine2: 'UAE Emergency (Police/Medical): <strong class="text-dubai-night">999</strong>',
+    guideLinkText: 'Read Dubai Travel Guides →',
+    guideLinkHref: '/blog/',
   },
-  ZYL: {
-    sidebarTitle: 'Landing at Sylhet (ZYL)',
+  AUH: {
+    sidebarTitle: 'Landing at Abu Dhabi (AUH)',
     bullets: [
       'Ensure your passport has <strong>6+ months</strong> validity beyond arrival.',
-      'Confirm your <strong>NVR seal</strong> or valid Bangladesh visa before check-in.',
-      'Direct UK Biman arrivals land at <strong>Osmani Intl (ZYL)</strong> (~25 mins to city).',
-      'If connecting via Dhaka (DAC) on separate tickets, leave <strong>3–4 hours</strong>.',
+      'Confirm UAE visa-on-arrival or tourist visa requirements prior to departure.',
+      'Located ~<strong>75 minutes</strong> south of Dubai via E11 highway or express airport coach.',
+      'Etihad passengers can check complimentary or paid express coach transfers to Dubai.',
     ],
-    helplineTitle: 'Bangladesh Arrival Support',
-    helplineLine1: 'National Emergency: <strong class="text-dhaka-night">999</strong> (Police/Medical)',
-    helplineLine2: 'Dhaka Hub (HSIA): <strong class="text-dhaka-night">13600</strong>',
-    guideLinkText: 'Read Bangladesh Arrival Guides →',
-    guideLinkHref: '/blog/?category=airport-safety',
+    helplineTitle: 'UAE Arrival Support',
+    helplineLine1: 'UAE Emergency: <strong class="text-dubai-night">999</strong> (Police/Medical)',
+    helplineLine2: 'Dubai RTA Helpline: <strong class="text-dubai-night">800 9090</strong>',
+    guideLinkText: 'Read UAE Travel Guides →',
+    guideLinkHref: '/blog/',
   },
-  CGP: {
-    sidebarTitle: 'Landing at Chattogram (CGP)',
+  SHJ: {
+    sidebarTitle: 'Landing at Sharjah (SHJ)',
     bullets: [
       'Ensure your passport has <strong>6+ months</strong> validity beyond arrival.',
-      'Confirm your <strong>NVR seal</strong> or valid visa prior to departure.',
-      'Allow <strong>40–60+ minutes</strong> from Patenga to Agrabad or GEC Circle.',
-      'If connecting via Dhaka (DAC) on separate tickets, allow <strong>3–4 hours</strong>.',
+      'Confirm UAE entry visa or Visa-on-Arrival rules before boarding.',
+      'Located ~<strong>25–45 minutes</strong> from Deira and North Dubai depending on traffic.',
+      'Check Air Arabia / carrier baggage tier carefully before airport check-in.',
     ],
-    helplineTitle: 'Bangladesh Arrival Support',
-    helplineLine1: 'National Emergency: <strong class="text-dhaka-night">999</strong> (Police/Medical)',
-    helplineLine2: 'Dhaka Hub (HSIA): <strong class="text-dhaka-night">13600</strong>',
-    guideLinkText: 'Read Bangladesh Arrival Guides →',
-    guideLinkHref: '/blog/?category=airport-safety',
-  },
-  CXB: {
-    sidebarTitle: "Landing at Cox's Bazar (CXB)",
-    bullets: [
-      'Overseas flights connect via <strong>Dhaka (DAC)</strong>—leave 3–4 hours on separate tickets.',
-      'Verify your <strong>NVR / visa</strong> and 6+ months passport validity before boarding.',
-      'Carry BDT cash or mobile banking for airport-to-hotel transport.',
-    ],
-    helplineTitle: 'Bangladesh Arrival Support',
-    helplineLine1: 'National Emergency: <strong class="text-dhaka-night">999</strong> (Police/Medical)',
-    helplineLine2: 'Dhaka Hub Helpline: <strong class="text-dhaka-night">13600</strong>',
-    guideLinkText: 'Read Bangladesh Arrival Guides →',
-    guideLinkHref: '/blog/?category=airport-safety',
+    helplineTitle: 'UAE Arrival Support',
+    helplineLine1: 'UAE Emergency: <strong class="text-dubai-night">999</strong> (Police/Medical)',
+    helplineLine2: 'Dubai Airports Info: <strong class="text-dubai-night">+971 4 224 5555</strong>',
+    guideLinkText: 'Read UAE Travel Guides →',
+    guideLinkHref: '/blog/',
   },
 };
 
 export const getDestProfile = (destCode: string): DestProfile =>
-  DEST_PROFILES[destCode.toUpperCase()] || DEST_PROFILES.DAC;
+  DEST_PROFILES[destCode.toUpperCase()] || DEST_PROFILES.DXB;
 
 const COUNTRY_CURRENCY_MAP: Record<string, string> = {
   uk: 'GBP', 'united kingdom': 'GBP', gb: 'GBP', 'great britain': 'GBP', england: 'GBP', scotland: 'GBP',
   usa: 'USD', us: 'USD', 'united states': 'USD', 'united states of america': 'USD',
   canada: 'CAD', ca: 'CAD',
+  india: 'INR', in: 'INR',
+  pakistan: 'PKR', pk: 'PKR',
+  bangladesh: 'BDT', bd: 'BDT',
   italy: 'EUR', france: 'EUR', germany: 'EUR', spain: 'EUR', netherlands: 'EUR', portugal: 'EUR',
   belgium: 'EUR', austria: 'EUR', ireland: 'EUR', greece: 'EUR', europe: 'EUR',
   switzerland: 'CHF', ch: 'CHF',
@@ -129,13 +135,16 @@ const AIRPORT_CURRENCY_MAP: Record<string, string> = {
   LHR: 'GBP', MAN: 'GBP', BHX: 'GBP', EDI: 'GBP', LGW: 'GBP', STN: 'GBP',
   JFK: 'USD', EWR: 'USD', LAX: 'USD', SFO: 'USD', ORD: 'USD', IAD: 'USD', DTW: 'USD', DFW: 'USD', IAH: 'USD', BOS: 'USD',
   YYZ: 'CAD', YUL: 'CAD', YVR: 'CAD', YYC: 'CAD',
+  BOM: 'INR', DEL: 'INR', COK: 'INR', BLR: 'INR', HYD: 'INR', MAA: 'INR', AMD: 'INR', CCU: 'INR',
+  KHI: 'PKR', LHE: 'PKR', ISB: 'PKR',
+  DAC: 'BDT', CGP: 'BDT', ZYL: 'BDT',
   FCO: 'EUR', MXP: 'EUR', VCE: 'EUR', CDG: 'EUR', FRA: 'EUR', AMS: 'EUR', MAD: 'EUR', LIS: 'EUR', BRU: 'EUR', VIE: 'EUR', DUB: 'EUR', ATH: 'EUR',
   ZRH: 'CHF', GVA: 'CHF',
   SIN: 'SGD', KUL: 'MYR',
   SYD: 'AUD', MEL: 'AUD', BNE: 'AUD', PER: 'AUD', ADL: 'AUD',
   AKL: 'NZD', WLG: 'NZD', CHC: 'NZD',
   NRT: 'JPY', HND: 'JPY', KIX: 'JPY',
-  DXB: 'AED', AUH: 'AED', SHJ: 'AED',
+  DXB: 'AED', DWC: 'AED', AUH: 'AED', SHJ: 'AED',
   RUH: 'SAR', JED: 'SAR', DMM: 'SAR', MED: 'SAR',
   DOH: 'QAR',
 };
@@ -155,19 +164,13 @@ export const resolveRouteCurrency = (
 };
 
 const AIRLINE_CODE_MAP: Record<string, string> = {
-  biman: 'BG', 'biman bangladesh': 'BG', 'biman bangladesh airlines': 'BG',
-  'us-bangla': 'BS', 'us-bangla airlines': 'BS',
-  'qatar airways': 'QR', emirates: 'EK', 'turkish airlines': 'TK',
-  'singapore airlines': 'SQ', saudia: 'SV', etihad: 'EY', 'etihad airways': 'EY',
-  'british airways': 'BA', 'air canada': 'AC', 'ita airways': 'AZ',
+  emirates: 'EK', flydubai: 'FZ', 'etihad airways': 'EY', etihad: 'EY',
+  'air arabia': 'G9', 'british airways': 'BA', 'virgin atlantic': 'VS',
+  'qatar airways': 'QR', 'turkish airlines': 'TK', 'air india': 'AI',
+  indigo: '6E', 'air india express': 'IX', saudia: 'SV',
   lufthansa: 'LH', 'air france': 'AF', klm: 'KL', swiss: 'LX',
-  'austrian airlines': 'OS', 'malaysia airlines': 'MH', 'cathay pacific': 'CX',
-  'thai airways': 'TG', 'china southern': 'CZ', 'china eastern': 'MU',
-  'air india': 'AI', indigo: '6E', 'air arabia': 'G9', flydubai: 'FZ',
-  'gulf air': 'GF', 'oman air': 'WY', 'kuwait airways': 'KU', 'jazeera airways': 'J9',
-  pegasus: 'PC', 'pegasus airlines': 'PC', qantas: 'QF', scoot: 'TR',
-  airasia: 'AK', 'airasia x': 'D7', 'srilankan airlines': 'UL',
-  'ethiopian airlines': 'ET', egyptair: 'MS', 'royal jordanian': 'RJ',
+  'air canada': 'AC', 'united airlines': 'UA', 'singapore airlines': 'SQ',
+  qantas: 'QF', biman: 'BG', 'biman bangladesh airlines': 'BG', pia: 'PK',
 };
 
 export const buildAirlineRows = (opts: {
@@ -184,7 +187,7 @@ export const buildAirlineRows = (opts: {
   if (validCms.length > 0) return validCms;
 
   const fallbackList = (
-    opts.airlines || 'Qatar Airways, Emirates, Turkish Airlines, Saudia'
+    opts.airlines || 'Emirates, flydubai, British Airways, Qatar Airways'
   )
     .split(',')
     .map((s) => s.trim())
@@ -203,7 +206,7 @@ export const buildAirlineRows = (opts: {
 
 export const toSSRDDMM = (offsetDays: number): string => {
   const dateObj = new Date(Date.now() + offsetDays * 86400000);
-  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(dateObj);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(dateObj);
   const [, m, day] = iso.split('-');
   return `${day}${m}`;
 };
@@ -225,8 +228,8 @@ export const buildMonthTrends = (opts: {
   cheapMonths?: string[] | null;
   peakMonths?: string[] | null;
 }) => {
-  const nowDhakaISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
-  const [curY, curM, curD] = nowDhakaISO.split('-').map(Number);
+  const nowDubaiISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date());
+  const [curY, curM, curD] = nowDubaiISO.split('-').map(Number);
 
   const buildMonthSearchUrl = (mIdx: number) => {
     const todayUTC = Date.UTC(curY, curM - 1, curD);
@@ -262,13 +265,14 @@ export const buildMonthTrends = (opts: {
   };
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Dubai off-peak summer deals: May-Sep | Winter peak: Nov-Feb
   const cheapSet = new Set(
-    (opts.cheapMonths && opts.cheapMonths.length > 0 ? opts.cheapMonths : ['Feb', 'Mar', 'May', 'Sep', 'Oct', 'Nov']).map((m) =>
+    (opts.cheapMonths && opts.cheapMonths.length > 0 ? opts.cheapMonths : ['May', 'Jun', 'Jul', 'Aug', 'Sep']).map((m) =>
       m.slice(0, 3)
     )
   );
   const peakSet = new Set(
-    (opts.peakMonths && opts.peakMonths.length > 0 ? opts.peakMonths : ['Jan', 'Jul', 'Aug', 'Dec']).map((m) =>
+    (opts.peakMonths && opts.peakMonths.length > 0 ? opts.peakMonths : ['Nov', 'Dec', 'Jan', 'Feb']).map((m) =>
       m.slice(0, 3)
     )
   );
@@ -276,12 +280,12 @@ export const buildMonthTrends = (opts: {
   const monthTrends = MONTHS.map((m, idx) => {
     const href = buildMonthSearchUrl(idx);
     if (cheapSet.has(m)) {
-      return { month: m, idx, href, tier: 'Best Value', shortLabel: 'Low', y: 108, dotClass: 'bg-dhaka-green', textClass: 'text-dhaka-green' };
+      return { month: m, idx, href, tier: 'Best Value', shortLabel: 'Low', y: 108, dotClass: 'bg-dubai-navy', textClass: 'text-dubai-navy' };
     }
     if (peakSet.has(m)) {
-      return { month: m, idx, href, tier: 'Peak Season', shortLabel: 'Peak', y: 26, dotClass: 'bg-lalbagh', textClass: 'text-lalbagh' };
+      return { month: m, idx, href, tier: 'Peak Season', shortLabel: 'Peak', y: 26, dotClass: 'bg-dubai-amber', textClass: 'text-dubai-amber' };
     }
-    return { month: m, idx, href, tier: 'Moderate', shortLabel: 'Avg', y: 68, dotClass: 'bg-rickshaw-gold', textClass: 'text-rickshaw-gold-dark' };
+    return { month: m, idx, href, tier: 'Moderate', shortLabel: 'Avg', y: 68, dotClass: 'bg-camel-gold', textClass: 'text-camel-gold-dark' };
   });
 
   const monthPoints: MonthTrendPoint[] = monthTrends.map((item, idx) => {
@@ -299,7 +303,7 @@ export const buildMonthTrends = (opts: {
   }
   const seasonAreaPath = `${seasonLinePath} L ${monthPoints[monthPoints.length - 1].x} 140 L ${monthPoints[0].x} 140 Z`;
 
-  return { nowDhakaISO, monthPoints, seasonLinePath, seasonAreaPath };
+  return { nowDhakaISO: nowDubaiISO, monthPoints, seasonLinePath, seasonAreaPath };
 };
 
 export const buildRouteSchema = (opts: {
@@ -330,7 +334,7 @@ export const buildRouteSchema = (opts: {
       publisher: {
         '@type': 'Organization',
         '@id': `${opts.siteOrigin}/#organization`,
-        name: 'DhakaFlights.com',
+        name: 'DubaiFares.com',
         url: `${opts.siteOrigin}/`,
       },
       about: [
