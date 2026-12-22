@@ -1,196 +1,101 @@
 ---
-// src/components/DealsGrid.astro — Minimal 3-Column Dubai Travel Guides Grid
-import { getCollection } from 'astro:content';
+// src/components/DealsGrid.astro — Full-Width Dubai Skyline CTA Banner
 import newsConfig from '../data/latestNews.json';
-import { withTrailingSlash } from '../lib/url';
-
-interface NewsCard {
-  title: string;
-  description: string;
-  categoryLabel: string;
-  dateLabel: string;
-  dateIso: string;
-  href: string;
-  image: string;
-}
 
 const sectionEnabled = newsConfig?.enabled ?? true;
-const eyebrow = newsConfig?.eyebrow || 'Dubai Travel Guides';
-const heading = newsConfig?.heading || 'Latest Insights & Tips';
-const viewAllText = newsConfig?.viewAllText || 'View All Guides →';
-const viewAllHref = withTrailingSlash(newsConfig?.viewAllHref || '/blog/');
-const sourceMode = newsConfig?.sourceMode === 'all_blog' ? 'all_blog' : 'non_safety_blog';
-
-const CATEGORY_LABELS: Record<string, string> = {
-  'airport-safety': 'DXB Airport',
-  'travel-news': 'Travel News',
-  'airline-guides': 'Airlines',
-  'flight-tips': 'Fare Tips',
-};
-
-const formatDateLabel = (d: Date) =>
-  new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
-
-let allPosts: any[] = [];
-try {
-  allPosts = (await getCollection('blog', ({ data }) => data.published !== false))
-    // Ignore legacy Dhaka/DAC posts while transitioning to Dubai blog content
-    .filter((p) => !/(dhaka|dac|bangladesh|sylhet|chattogram)/i.test(p.id))
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-} catch {
-  allPosts = [];
-}
-
-const nonSafetyPosts = allPosts.filter((p) => p.data.category !== 'airport-safety');
-const candidatePool =
-  sourceMode === 'non_safety_blog' && nonSafetyPosts.length > 0
-    ? [...nonSafetyPosts, ...allPosts.filter((p) => p.data.category === 'airport-safety')]
-    : allPosts;
-
-const selectedPosts = candidatePool.slice(0, 3);
-
-const toCard = (post: any): NewsCard => {
-  const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
-  return {
-    title: post.data.title,
-    description: post.data.description,
-    categoryLabel: CATEGORY_LABELS[post.data.category] || 'Travel Guide',
-    dateLabel: formatDateLabel(post.data.pubDate),
-    dateIso: post.data.pubDate.toISOString().split('T')[0],
-    href: `/blog/${slug}/`,
-    image: post.data.coverImage || '',
-  };
-};
-
-const defaultCards: NewsCard[] = [
-  {
-    title: 'Best Time to Book Cheap Flights to Dubai (DXB) in 2026–2027',
-    description: 'Discover the lowest-fare shoulder months, peak winter windows, and how far ahead to book from UK, USA & India.',
-    categoryLabel: 'Fare Tips',
-    dateLabel: 'Dec 2026',
-    dateIso: '2026-12-20',
-    href: '/flights/',
-    image: '',
-  },
-  {
-    title: 'DXB Terminals 1, 2 & 3 Guide: Emirates vs. flydubai vs. Global Carriers',
-    description: 'Know which Dubai Airport terminal your airline uses, Smart Gate entry, and fast Red Line Metro access.',
-    categoryLabel: 'DXB Airport',
-    dateLabel: 'Dec 2026',
-    dateIso: '2026-12-18',
-    href: '/blog/',
-    image: '',
-  },
-  {
-    title: 'Flying to Dubai (DXB) vs. Abu Dhabi (AUH) or Sharjah (SHJ): Which Saves More?',
-    description: 'Compare ticket prices, express bus times, and taxi fares across UAE airports before choosing your flight.',
-    categoryLabel: 'Airlines',
-    dateLabel: 'Dec 2026',
-    dateIso: '2026-12-15',
-    href: '/flights/',
-    image: '',
-  },
-];
-
-const cards: NewsCard[] =
-  selectedPosts.length > 0 ? selectedPosts.map(toCard) : defaultCards;
+const headline =
+  (newsConfig as any)?.headline || 'Exploring Cheapest Dubai Flights with Us!';
+const ctaText = (newsConfig as any)?.ctaText || 'Get Started';
+const ctaHref = (newsConfig as any)?.ctaHref || '/#search';
+const bannerImage = ((newsConfig as any)?.bannerImage || '').trim();
 ---
 
-{sectionEnabled && cards.length > 0 && (
+{sectionEnabled && (
   <section
-    id="news"
-    aria-label="Latest Dubai Flight Guides and Travel Updates"
-    class="bg-white border-b border-dubai-border/70 py-14 sm:py-16 relative z-10 text-left"
+    id="explore-dubai"
+    aria-label="Start exploring cheap Dubai flights"
+    class="relative overflow-hidden bg-[#08153E] text-white min-h-[250px] sm:min-h-[320px] flex items-center text-left"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <span class="block text-[11px] font-extrabold uppercase tracking-widest text-dubai-amber">
-            {eyebrow}
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night mt-1 tracking-tight">
-            {heading}
-          </h2>
-        </div>
-
-        {viewAllText && (
-          <a
-            href={viewAllHref}
-            class="inline-flex items-center gap-1 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline shrink-0 transition"
-          >
-            <span>{viewAllText}</span>
-          </a>
-        )}
+    <!-- Background Layer: Photo if set, else Atmospheric Navy-to-Amber Dubai Sunset -->
+    {bannerImage ? (
+      <img
+        src={bannerImage}
+        alt="Dubai skyline at sunset"
+        loading="lazy"
+        decoding="async"
+        class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 pointer-events-none"
+        style="background: radial-gradient(ellipse 65% 85% at 88% 75%, rgba(255, 158, 0, 0.45) 0%, rgba(255, 158, 0, 0) 65%), radial-gradient(ellipse 55% 65% at 18% 22%, rgba(22, 54, 128, 0.72) 0%, rgba(22, 54, 128, 0) 70%), linear-gradient(112deg, #071338 0%, #10245E 52%, #6E3924 100%);"
+      >
+        <!-- Subtle Minimal Dubai Skyline Silhouette -->
+        <svg
+          viewBox="0 0 1440 220"
+          preserveAspectRatio="none"
+          class="absolute bottom-0 inset-x-0 w-full h-28 sm:h-40 opacity-35 text-[#050E2A]"
+          fill="currentColor"
+        >
+          <path d="M0,220 L0,185 L45,185 L45,165 L85,165 L85,188 L130,188 L130,150 L165,150 L165,190 L220,190 L220,160 L260,160 L260,192 L320,192 L320,145 L355,145 L355,188 L420,188 L420,155 L465,155 L465,185 L520,185 L520,138 L555,138 L555,190 L615,190 L615,148 L650,148 L650,182 L710,182 L710,115 L742,115 L742,175 L775,175 L775,92 L808,92 L808,165 L845,165 L845,130 L885,130 L885,178 L930,178 L930,108 L955,108 L955,175 L985,175 L985,135 L1015,135 L1015,180 L1035,180 L1035,120 L1052,120 L1052,65 L1060,65 L1064,12 L1068,65 L1076,65 L1076,120 L1095,120 L1095,176 L1130,176 L1130,118 L1162,118 L1162,175 L1205,175 L1205,138 L1245,138 L1245,182 L1295,182 L1295,148 L1340,148 L1340,185 L1390,185 L1390,160 L1440,160 L1440,220 Z" />
+        </svg>
       </div>
+    )}
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {cards.map((item, idx) => (
-          <article class="bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(8,27,62,0.03)] hover:shadow-[0_12px_28px_rgba(8,27,62,0.08)] transition flex flex-col justify-between group">
-            <a href={item.href} class="block flex-1">
-              {item.image ? (
-                <div class="aspect-16/9 w-full bg-dubai-navy overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-              ) : (
-                <div
-                  class={`px-5 py-4 border-b border-dubai-border/60 flex items-center justify-between ${
-                    idx === 0
-                      ? 'bg-[#EDF2FA]'
-                      : idx === 1
-                        ? 'bg-[#FFF5EB]'
-                        : 'bg-[#F2F6FC]'
-                  }`}
-                >
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
-                    {item.categoryLabel}
-                  </span>
-                  <time datetime={item.dateIso} class="text-[11px] font-semibold text-slate-500">
-                    {item.dateLabel}
-                  </time>
-                </div>
-              )}
+    <!-- Rich Navy-to-Sunset Readability Scrim -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-linear-to-r from-[#071338]/85 via-[#0E2058]/55 to-[#FF9E00]/15 pointer-events-none"
+    ></div>
 
-              <div class="p-5 sm:p-6 space-y-2.5">
-                {item.image && (
-                  <div class="flex items-center justify-between text-[11px] font-bold">
-                    <span class="text-dubai-navy uppercase tracking-wider">{item.categoryLabel}</span>
-                    <time datetime={item.dateIso} class="text-slate-400 font-medium">{item.dateLabel}</time>
-                  </div>
-                )}
-                <h3 class="text-base sm:text-[17px] font-extrabold text-dubai-night leading-snug group-hover:text-dubai-navy transition-colors line-clamp-2">
-                  {item.title}
-                </h3>
-                <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed line-clamp-2">
-                  {item.description}
-                </p>
-              </div>
-            </a>
+    <!-- Aligned Content -->
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-16 relative z-10 space-y-6">
+      <h2 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white max-w-2xl leading-[1.15] [text-shadow:0_2px_12px_rgba(5,17,41,0.45)]">
+        {headline}
+      </h2>
 
-            <div class="px-5 sm:px-6 pb-5 pt-1">
-              <a
-                href={item.href}
-                class="inline-flex items-center gap-1.5 text-xs font-bold text-dubai-navy group-hover:text-dubai-amber transition-colors"
-              >
-                <span>Read guide</span>
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-              </a>
-            </div>
-          </article>
-        ))}
+      <div>
+        <a
+          href={ctaHref}
+          id="ctaStartExploreBtn"
+          class="inline-flex items-center gap-2.5 bg-white hover:bg-camel-gold text-dubai-night font-bold text-xs sm:text-sm px-6 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-lg transition-all duration-200 active:scale-95"
+        >
+          <span>{ctaText}</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
-
     </div>
   </section>
 )}
+
+<script is:inline>
+  (() => {
+    const initExploreCta = () => {
+      const btn = document.getElementById('ctaStartExploreBtn');
+      if (!btn || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', (e) => {
+        const searchEl = document.getElementById('search');
+        if (!searchEl) return;
+        e.preventDefault();
+        searchEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        setTimeout(() => {
+          const destInput = document.getElementById('destInput');
+          const destCode = document.getElementById('destCode');
+          const originInput = document.getElementById('originInput');
+          if (destInput && destCode && !destCode.value) {
+            destInput.focus({ preventScroll: true });
+          } else if (originInput) {
+            originInput.focus({ preventScroll: true });
+          }
+        }, 480);
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', initExploreCta);
+    document.addEventListener('astro:page-load', initExploreCta);
+  })();
+</script>
