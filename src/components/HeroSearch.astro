@@ -254,48 +254,33 @@ const widgetOverlapClass = compact ? '-mt-14 sm:-mt-16' : '-mt-16 sm:-mt-20';
     </div>
   </div>
 
-  <!-- Tabbed Deep-Navy Search Container (Inspired by Reference Layout) -->
+  <!-- Single-Tab Deep-Navy Search Container (Only Tab Overlaps Hero Bottom) -->
   <div class={`${containerWidth} mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20 ${widgetOverlapClass}`}>
     
-    <!-- Top Tabs Row (Shown on Homepage, Hidden in Compact Mode) -->
+    <!-- Single Search Flights Tab with Brand Logo (Sits Over Hero Bottom Edge) -->
     {!compact && (
-      <div class="grid grid-cols-2 sm:grid-cols-4 rounded-t-2xl overflow-hidden shadow-sm">
-        <button
-          type="button"
-          class="bg-dubai-navy text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 px-4 flex items-center justify-center gap-2 cursor-default"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-camel-gold" aria-hidden="true"></span>
-          <span class="underline decoration-camel-gold decoration-2 underline-offset-4">Search Flights</span>
-        </button>
-
-        <a
-          href="/flights/"
-          class="bg-white hover:bg-dubai-mist text-dubai-night text-xs sm:text-sm font-semibold py-3 sm:py-3.5 px-4 flex items-center justify-center border-l border-dubai-border/70 transition"
-        >
-          Route Guides
-        </a>
-
-        <a
-          href="/tools/"
-          class="hidden sm:flex bg-white hover:bg-dubai-mist text-dubai-night text-xs sm:text-sm font-semibold py-3 sm:py-3.5 px-4 items-center justify-center border-l border-dubai-border/70 transition"
-        >
-          DXB Tools
-        </a>
-
-        <button
-          type="button"
-          data-open-alert
-          class="bg-white hover:bg-dubai-mist text-dubai-night text-xs sm:text-sm font-semibold py-3 sm:py-3.5 px-4 flex items-center justify-center gap-1.5 border-l border-dubai-border/70 transition cursor-pointer"
-        >
-          <span>Price Alerts</span>
-        </button>
+      <div class="flex justify-start">
+        <div class="h-11 sm:h-12 bg-dubai-navy text-white text-xs sm:text-sm font-bold pl-3.5 pr-5 rounded-t-2xl inline-flex items-center gap-2 shadow-[0_-4px_16px_rgba(5,17,41,0.18)]">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/images/dubaifares-full.svg"
+              alt=""
+              width="32"
+              height="32"
+              class="w-full h-full object-contain scale-[1.18]"
+            />
+          </span>
+          <span class="underline decoration-camel-gold decoration-2 underline-offset-4">
+            Search Flights
+          </span>
+        </div>
       </div>
     )}
 
-    <!-- Deep-Navy Main Form Panel -->
+    <!-- Deep-Navy Main Form Panel (Sits Cleanly Below Hero Image) -->
     <div
-      class={`bg-dubai-navy text-white shadow-[0_18px_46px_rgba(5,17,41,0.22)] text-left ${
-        compact ? 'rounded-2xl' : 'rounded-b-2xl'
+      class={`bg-dubai-navy text-white shadow-[0_18px_46px_rgba(5,17,41,0.20)] text-left ${
+        compact ? 'rounded-2xl' : 'rounded-b-2xl rounded-tr-2xl'
       }`}
     >
       <form
