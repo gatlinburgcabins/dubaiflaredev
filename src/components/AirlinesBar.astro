@@ -1,5 +1,5 @@
 ---
-// src/components/AirlinesBar.astro — Compact Single-Row Trust Strip
+// src/components/AirlinesBar.astro — Minimal Airline Partners Strip
 import airlinesBarData from '../data/airlinesBar.json';
 
 interface PartnerAirline {
@@ -9,7 +9,7 @@ interface PartnerAirline {
 
 const sectionEnabled = airlinesBarData?.enabled ?? true;
 const heading =
-  airlinesBarData?.heading || 'Trusted International Airlines Flying to Bangladesh';
+  airlinesBarData?.heading || 'Trusted International Airlines Flying to Dubai (DXB)';
 const subheading = airlinesBarData?.subheading || '';
 
 const airlines: PartnerAirline[] = (airlinesBarData?.airlines ?? []).filter(
@@ -20,35 +20,33 @@ const airlines: PartnerAirline[] = (airlinesBarData?.airlines ?? []).filter(
 {sectionEnabled && airlines.length > 0 && (
   <section
     aria-label="Trusted Airline Partners"
-    class="bg-dhaka-mist border-b border-dhaka-border/70 py-5 sm:py-6 relative z-10 overflow-hidden"
+    class="bg-white border-y border-dubai-border/70 py-6 sm:py-7 relative z-10 overflow-hidden"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-500">
+      <h2 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-400">
         {heading}
       </h2>
       {subheading && (
-        <p class="text-[11px] sm:text-xs text-slate-500 mt-1 mb-3.5 max-w-2xl mx-auto">
+        <p class="text-[11px] sm:text-xs text-slate-500 mt-1 mb-4 max-w-2xl mx-auto">
           {subheading}
         </p>
       )}
-      {!subheading && <div class="mb-3.5"></div>}
+      {!subheading && <div class="mb-4"></div>}
 
       <div class="df-marquee-wrap relative overflow-hidden">
-        <!-- Soft Left & Right Edge Fades -->
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-linear-to-r from-dhaka-mist to-transparent z-10"
+          class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-linear-to-r from-white to-transparent z-10"
         ></div>
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-linear-to-l from-dhaka-mist to-transparent z-10"
+          class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-linear-to-l from-white to-transparent z-10"
         ></div>
 
         <div class="df-marquee-track items-center motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center">
-          <!-- Primary Set (Indexed by Search Engines) -->
           <div class="flex items-center shrink-0">
             {airlines.map((a) => (
-              <div class="px-4 sm:px-7 py-1 flex items-center gap-2.5 shrink-0 opacity-85 hover:opacity-100 transition-opacity">
+              <div class="px-4 sm:px-7 py-1 flex items-center gap-2.5 shrink-0 opacity-80 hover:opacity-100 transition-opacity">
                 <img
                   src={`https://images.kiwi.com/airlines/64/${a.code.toUpperCase()}.png`}
                   alt={`${a.name} logo`}
@@ -56,23 +54,22 @@ const airlines: PartnerAirline[] = (airlinesBarData?.airlines ?? []).filter(
                   height="32"
                   loading="lazy"
                   decoding="async"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain mix-blend-multiply shrink-0"
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain shrink-0"
                   onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
                 />
-                <span class="hidden w-7 h-7 rounded-md bg-dhaka-green-soft text-dhaka-green border border-dhaka-green/20 text-[10px] font-black items-center justify-center shrink-0">
+                <span class="hidden w-7 h-7 rounded-md bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[10px] font-black items-center justify-center shrink-0">
                   {a.code.toUpperCase()}
                 </span>
-                <span class="text-xs sm:text-[13px] font-bold text-dhaka-night/85 whitespace-nowrap">
+                <span class="text-xs sm:text-[13px] font-bold text-dubai-night/85 whitespace-nowrap">
                   {a.name}
                 </span>
               </div>
             ))}
           </div>
 
-          <!-- Seamless Loop Duplicate (Hidden from Screen Readers / Crawlers) -->
           <div aria-hidden="true" class="flex items-center shrink-0 motion-reduce:hidden">
             {airlines.map((a) => (
-              <div class="px-4 sm:px-7 py-1 flex items-center gap-2.5 shrink-0 opacity-85 hover:opacity-100 transition-opacity">
+              <div class="px-4 sm:px-7 py-1 flex items-center gap-2.5 shrink-0 opacity-80 hover:opacity-100 transition-opacity">
                 <img
                   src={`https://images.kiwi.com/airlines/64/${a.code.toUpperCase()}.png`}
                   alt=""
@@ -80,13 +77,13 @@ const airlines: PartnerAirline[] = (airlinesBarData?.airlines ?? []).filter(
                   height="32"
                   loading="lazy"
                   decoding="async"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain mix-blend-multiply shrink-0"
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-md object-contain shrink-0"
                   onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
                 />
-                <span class="hidden w-7 h-7 rounded-md bg-dhaka-green-soft text-dhaka-green border border-dhaka-green/20 text-[10px] font-black items-center justify-center shrink-0">
+                <span class="hidden w-7 h-7 rounded-md bg-dubai-navy-soft text-dubai-navy border border-dubai-navy/15 text-[10px] font-black items-center justify-center shrink-0">
                   {a.code.toUpperCase()}
                 </span>
-                <span class="text-xs sm:text-[13px] font-bold text-dhaka-night/85 whitespace-nowrap">
+                <span class="text-xs sm:text-[13px] font-bold text-dubai-night/85 whitespace-nowrap">
                   {a.name}
                 </span>
               </div>
