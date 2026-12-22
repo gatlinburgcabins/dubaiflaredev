@@ -14,13 +14,13 @@ const bannerImage = ((newsConfig as any)?.bannerImage || '').trim();
   <section
     id="explore-dubai"
     aria-label="Start exploring cheap Dubai flights"
-    class="relative overflow-hidden bg-[#08153E] text-white min-h-[250px] sm:min-h-[320px] flex items-center text-left"
+    class="relative overflow-hidden bg-[#08153E] text-white min-h-[280px] sm:min-h-[380px] lg:min-h-[440px] flex items-center text-left"
   >
     <!-- Background Layer: Photo if set, else Atmospheric Navy-to-Amber Dubai Sunset -->
     {bannerImage ? (
       <img
         src={bannerImage}
-        alt="Dubai skyline at sunset"
+        alt="Dubai skyline at sunset with Emirates A380"
         loading="lazy"
         decoding="async"
         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
@@ -43,15 +43,15 @@ const bannerImage = ((newsConfig as any)?.bannerImage || '').trim();
       </div>
     )}
 
-    <!-- Rich Navy-to-Sunset Readability Scrim -->
+    <!-- Soft Left Readability Scrim (Keeps Right Dubai Skyline Crisp & Clear) -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 bg-linear-to-r from-[#071338]/85 via-[#0E2058]/55 to-[#FF9E00]/15 pointer-events-none"
+      class="absolute inset-0 bg-linear-to-r from-[#071338]/80 via-[#0E2058]/35 to-transparent pointer-events-none"
     ></div>
 
     <!-- Aligned Content -->
-    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-16 relative z-10 space-y-6">
-      <h2 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white max-w-2xl leading-[1.15] [text-shadow:0_2px_12px_rgba(5,17,41,0.45)]">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20 relative z-10 space-y-6">
+      <h2 class="text-2xl sm:text-3xl lg:text-[36px] font-extrabold tracking-tight text-white max-w-4xl leading-[1.15] [text-shadow:0_2px_12px_rgba(5,17,41,0.5)]">
         {headline}
       </h2>
 
