@@ -23,128 +23,72 @@ const {
   ssrSearchHref,
   whiteLabelUrl,
 } = Astro.props;
+
+const lgColsClass =
+  airlineRows.length === 1
+    ? 'lg:grid-cols-1 max-w-xs'
+    : airlineRows.length === 2
+      ? 'lg:grid-cols-2 max-w-xl'
+      : airlineRows.length === 3
+        ? 'lg:grid-cols-3 max-w-3xl'
+        : airlineRows.length === 4
+          ? 'lg:grid-cols-4'
+          : airlineRows.length === 6
+            ? 'lg:grid-cols-6'
+            : 'lg:grid-cols-5';
 ---
 
 {airlineRows.length > 0 && (
   <section
     id="routeAirlinesSection"
-    aria-label={`Airlines flying from ${originCity} to ${destCity}`}
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-4"
+    aria-label={`Popular airlines flying from ${originCity} to ${destCity}`}
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 space-y-4 sm:space-y-5"
   >
-    <div class="space-y-1 max-w-4xl">
+    <div class="space-y-1 max-w-3xl">
       <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
-        Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
+        Popular Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
       </h2>
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
         {routeSummary}
       </p>
     </div>
 
-    <div class="bg-white border border-dubai-border rounded-2xl divide-y divide-dubai-border shadow-2xs overflow-hidden">
-      <!-- Desktop Table Column Headers -->
-      <div class="hidden lg:grid lg:grid-cols-[1.85fr_1.45fr_0.9fr_1.35fr_auto] gap-5 px-6 py-3 bg-dubai-mist/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        <span>Airline</span>
-        <span>Routing</span>
-        <span>Typical Duration</span>
-        <span>Checked Baggage</span>
-        <span class="text-right pr-2">Live Fares</span>
-      </div>
-
+    <div class={`grid grid-cols-3 sm:grid-cols-4 ${lgColsClass} gap-2.5 sm:gap-4`}>
       {airlineRows.map((airline) => {
-        const stopsLower = airline.stops.toLowerCase();
-        const isDirect =
-          (stopsLower.includes('non-stop') || stopsLower.includes('direct')) &&
-          !stopsLower.includes('1-stop') &&
-          !stopsLower.includes('2-stop') &&
-          !stopsLower.includes('3-stop');
-
         const codeUpper = airline.code.toUpperCase();
 
         return (
-          <div class="p-4 sm:px-6 sm:py-4 grid grid-cols-1 lg:grid-cols-[1.85fr_1.45fr_0.9fr_1.35fr_auto] gap-3.5 lg:gap-5 items-start lg:items-center hover:bg-dubai-mist/50 transition">
-            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-dubai-mist border border-dubai-border flex items-center justify-center p-1 shrink-0">
-                <img
-                  src={`https://images.kiwi.com/airlines/64/${codeUpper}.png`}
-                  alt={`${airline.name} logo`}
-                  width="32"
-                  height="32"
-                  loading="lazy"
-                  decoding="async"
-                  class="w-7 h-7 rounded-md object-contain"
-                  onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
-                />
-                <span class="hidden w-7 h-7 rounded-md bg-dubai-navy text-white text-[10px] font-black items-center justify-center">
-                  {codeUpper}
-                </span>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-sm sm:text-[15px] font-extrabold text-dubai-night">
-                    {airline.name}
-                  </h3>
-                  {airline.badge && (
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-dubai-amber-soft text-dubai-amber border border-dubai-amber/20 shrink-0">
-                      {airline.badge}
-                    </span>
-                  )}
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 leading-snug">
-                  {airline.note || `${originCode} → ${destCode} flights`}
-                </p>
-              </div>
+          <a
+            href={ssrSearchHref}
+            target="_blank"
+            rel="nofollow noopener noreferrer"
+            aria-label={`Search ${airline.name} flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
+            data-route-live-link
+            data-origin={originCode}
+            data-dest={destCode}
+            data-search-host={whiteLabelUrl}
+            class="group bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-3 sm:p-5 shadow-2xs hover:shadow-md transition flex flex-col items-center justify-center text-center gap-2.5 sm:gap-3"
+          >
+            <div class="w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-dubai-mist border border-dubai-border/70 flex items-center justify-center p-1.5 shrink-0 group-hover:scale-105 transition-transform">
+              <img
+                src={`https://images.kiwi.com/airlines/64/${codeUpper}.png`}
+                alt={`${airline.name} logo`}
+                width="40"
+                height="40"
+                loading="lazy"
+                decoding="async"
+                class="w-8 h-8 sm:w-10 sm:h-10 rounded-md object-contain"
+                onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+              />
+              <span class="hidden w-8 h-8 sm:w-10 sm:h-10 rounded-md bg-dubai-navy text-white text-xs font-black items-center justify-center">
+                {codeUpper}
+              </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-[1.35fr_0.8fr_1.25fr] gap-3 sm:gap-4 lg:contents text-xs items-start lg:items-center">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden mb-0.5">
-                  Routing
-                </span>
-                <span
-                  class={`inline-block max-w-full px-2.5 py-1 rounded-lg font-bold leading-snug ${
-                    isDirect
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
-                      : 'bg-dubai-navy-soft text-dubai-navy'
-                  }`}
-                >
-                  {airline.stops}
-                </span>
-              </div>
-
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden">
-                  Typical Duration
-                </span>
-                <span class="font-bold text-dubai-night leading-snug block">
-                  {airline.duration}
-                </span>
-              </div>
-
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden">
-                  Checked Baggage
-                </span>
-                <span class="font-semibold text-slate-600 leading-snug block">
-                  {airline.baggage || 'Varies by fare tier'}
-                </span>
-              </div>
-            </div>
-
-            <a
-              href={ssrSearchHref}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              aria-label={`Compare ${airline.name} flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
-              data-route-live-link
-              data-origin={originCode}
-              data-dest={destCode}
-              data-search-host={whiteLabelUrl}
-              class="inline-flex items-center justify-center bg-dubai-amber-soft hover:bg-dubai-amber text-dubai-amber hover:text-white lg:bg-transparent lg:hover:bg-dubai-amber-soft lg:hover:text-dubai-amber-dark text-xs font-extrabold px-3.5 py-2 lg:px-3 lg:py-1.5 rounded-xl transition shrink-0 whitespace-nowrap"
-            >
-              Check Fares →
-            </a>
-          </div>
+            <h3 class="text-[11px] sm:text-sm font-bold text-dubai-night group-hover:text-dubai-navy leading-tight line-clamp-2 transition-colors">
+              {airline.name}
+            </h3>
+          </a>
         );
       })}
     </div>
