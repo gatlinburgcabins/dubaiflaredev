@@ -50,16 +50,24 @@ const originCode = (d.originCode || 'LHR').toUpperCase();
 const originCity = d.originCity || originCode;
 const originAirport = d.originAirport || `${originCity} (${originCode})`;
 const originCountry = d.originCountry || '';
-const destCode = (d.destCode || 'DAC').toUpperCase();
-const destCity = d.destCity || 'Dhaka';
-const destAirport = d.destAirport || 'Hazrat Shahjalal International Airport';
+const destCode = (d.destCode || 'DXB').toUpperCase();
+const destCity = d.destCity || 'Dubai';
+
+const DEFAULT_DEST_AIRPORTS: Record<string, string> = {
+  DXB: 'Dubai International Airport',
+  DWC: 'Al Maktoum International Airport',
+  AUH: 'Zayed International Airport',
+  SHJ: 'Sharjah International Airport',
+};
+const destAirport = d.destAirport || DEFAULT_DEST_AIRPORTS[destCode] || 'Dubai International Airport';
+
 const distance = d.distance || `${originCode} → ${destCode} Route`;
-const timeDiff = d.timeDiff || 'Bangladesh (GMT+6)';
-const duration = d.duration || '10h 30m';
+const timeDiff = d.timeDiff || 'Dubai (GMT+4)';
+const duration = d.duration || '7h 00m';
 const direct = d.direct ?? true;
-const bestMonths = d.bestMonths || 'Feb–Mar, May, Sep–Nov';
+const bestMonths = d.bestMonths || 'May–Sep';
 const typicalFare = d.typicalFare || '';
-const routeHeroImage = d.heroImage || '/hero-bg.jpg';
+const routeHeroImage = d.heroImage || heroData?.backgroundImage || '/images/Dubai-Fares.webp';
 const corridorHighlight = d.corridorHighlight || null;
 
 const apiCurrency = resolveRouteCurrency(d.currency, originCode, originCountry);
@@ -67,7 +75,7 @@ const apiBase = (import.meta.env.PUBLIC_WORKER_URL || '').replace(/\/$/, '');
 const whiteLabelUrl = (
   heroData?.searchHostUrl ||
   import.meta.env.PUBLIC_WHITE_LABEL_URL ||
-  'https://search.dhakaflights.com'
+  'https://search.dubaifares.com'
 ).replace(/\/$/, '');
 
 const ssrDeals = await fetchRouteDeals({
@@ -86,7 +94,7 @@ const initialFareLabel = ssrDeals.lowestRound
       : 'Best Value Months';
 
 const initialFareValue = ssrDeals.lowestAny
-  ? `From ${ssrDeals.lowestAny.symbol}${ssrDeals.lowestAny.price.toLocaleString()}`
+  ? `From ${ssrDeals.lowestAny.symbol}${ssrDeals.lowestAny.price.toLocaleString('en-US')}`
   : typicalFare || bestMonths;
 
 const airlineRows = buildAirlineRows({
@@ -102,7 +110,7 @@ const routeSummary =
   d.routeSummary ||
   `Compare ${airlineNames.slice(0, 4).join(', ')} flying between ${originAirport} (${originCode}) and ${destAirport} (${destCode}).`;
 
-const { nowDhakaISO, monthPoints, seasonLinePath, seasonAreaPath } = buildMonthTrends({
+const { nowDubaiISO, monthPoints, seasonLinePath, seasonAreaPath } = buildMonthTrends({
   originCode,
   destCode,
   whiteLabelUrl,
@@ -110,14 +118,22 @@ const { nowDhakaISO, monthPoints, seasonLinePath, seasonAreaPath } = buildMonthT
   peakMonths: d.peakMonths,
 });
 
-const validCmsTips = (d.tips ?? []).filter((t: any): t is string => typeof t === 'string' && t.trim().length > 0);
+const effectiveUpdatedDate = d.updatedAt ? new Date(d.updatedAt) : new Date();
+const updatedAtISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(effectiveUpdatedDate);
+const updatedLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Dubai',
+}).format(effectiveUpdatedDate);
+
+const validCmsTips = (d.tips ?? []).filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0);
 const tips =
   validCmsTips.length > 0
     ? validCmsTips
     : [
         `Compare non-stop and 1-stop carriers flying from ${originCity} (${originCode}) to ${destCity} (${destCode}).`,
-        'Book 6 to 10 weeks ahead for lower economy fares outside winter and Eid travel peaks.',
-        'Verify baggage allowance, transit rules, and Bangladesh visa or NVR requirements before departure.',
+        `Book 6 to 10 weeks ahead for lower economy fares outside Dubai's peak winter months (Nov–Feb) and major holidays.`,
+        'Verify baggage allowance, DXB terminal assignment (T1, T2, or T3), and UAE visa-on-arrival or e-visa rules before departure.',
       ];
 
 const validCmsFaqs = (d.faqs ?? []).filter(
@@ -137,7 +153,7 @@ const faqs =
         },
         {
           q: `When is it usually cheaper to fly from ${originCity} to ${destCity}?`,
-          a: `Lower fares are typically found outside winter and Eid travel peaks—often during ${bestMonths}, especially when booking 6 to 10 weeks in advance for mid-week departures.`,
+          a: `Lower fares are typically found outside peak winter months and holiday rushes—often during ${bestMonths}, especially when booking 6 to 10 weeks in advance for mid-week departures.`,
         },
       ];
 
@@ -145,9 +161,10 @@ const ssrSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode);
 const businessSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode, 'c');
 
 const alternateHubs: AlternateHub[] = [
-  { code: 'DAC', city: 'Dhaka' },
-  { code: 'ZYL', city: 'Sylhet' },
-  { code: 'CGP', city: 'Chattogram' },
+  { code: 'DXB', city: 'Dubai (DXB)' },
+  { code: 'DWC', city: 'Al Maktoum (DWC)' },
+  { code: 'AUH', city: 'Abu Dhabi' },
+  { code: 'SHJ', city: 'Sharjah' },
 ]
   .filter((h) => h.code !== destCode)
   .slice(0, 2)
@@ -174,23 +191,19 @@ const otherRoutes: RelatedRouteLink[] = [...allEntries]
     slug: r.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, ''),
     originCity: r.data.originCity || r.data.originCode,
     originCode: r.data.originCode,
-    destCity: r.data.destCity || r.data.destCode || 'Dhaka',
+    destCity: r.data.destCity || r.data.destCode || 'Dubai',
   }));
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
 const pageUrl = `${siteOrigin}/flights/${slug}/`;
-const updatedLabel = new Intl.DateTimeFormat('en-US', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Asia/Dhaka',
-}).format(new Date());
 
 const routeSchema = buildRouteSchema({
   siteOrigin,
   pageUrl,
   title: d.title,
   description: d.description,
-  nowDhakaISO,
+  nowDubaiISO,
+  updatedAtISO,
   originAirport,
   originCode,
   originCity,
@@ -203,15 +216,15 @@ const routeSchema = buildRouteSchema({
 
 const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
 const pageTitleSuffix = ssrDeals.lowestRound
-  ? ` from ${ssrDeals.lowestRound.symbol}${ssrDeals.lowestRound.price.toLocaleString()}`
+  ? ` from ${ssrDeals.lowestRound.symbol}${ssrDeals.lowestRound.price.toLocaleString('en-US')}`
   : '';
 ---
 
 <Layout
-  title={`Cheap Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})${pageTitleSuffix} | DhakaFlights.com`}
+  title={`Cheap Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})${pageTitleSuffix} | DubaiFares.com`}
   description={d.description}
   image={routeHeroImage}
-  transparentNav={true}
+  transparentNav={false}
 >
   <script type="application/ld+json" set:html={safeSchema} slot="head" />
 
@@ -229,6 +242,8 @@ const pageTitleSuffix = ssrDeals.lowestRound
     presetDestCode={destCode}
     presetDestCity={destCity}
     presetDestAirport={destAirport}
+    alertOrigin={originCode}
+    alertDest={destCode}
     disableGeo={true}
     compact={true}
     containerWidth="max-w-7xl"
@@ -259,7 +274,7 @@ const pageTitleSuffix = ssrDeals.lowestRound
   />
 
   <!-- BAND 3: Airlines Table + Corridor Playbook -->
-  <div class="bg-dhaka-mist pb-12 text-left">
+  <div class="bg-dubai-mist pb-12 text-left">
     <RouteAirlinesTable
       originCode={originCode}
       originCity={originCity}
@@ -287,7 +302,7 @@ const pageTitleSuffix = ssrDeals.lowestRound
   </div>
 
   <!-- BAND 4: 12-Month Seasonality Graph + Editorial Guide & Sidebar -->
-  <div class="bg-white border-y border-dhaka-border py-12 text-left">
+  <div class="bg-white border-y border-dubai-border py-12 text-left">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       <RouteSeasonalityChart
         originCode={originCode}
@@ -305,7 +320,8 @@ const pageTitleSuffix = ssrDeals.lowestRound
         originCountry={originCountry}
         destCode={destCode}
         destCity={destCity}
-        nowDhakaISO={nowDhakaISO}
+        updatedAtISO={updatedAtISO}
+        nowDubaiISO={nowDubaiISO}
         updatedLabel={updatedLabel}
         tips={tips}
         businessSearchHref={businessSearchHref}
@@ -318,12 +334,16 @@ const pageTitleSuffix = ssrDeals.lowestRound
     </div>
   </div>
 
-  <!-- BAND 5: Route FAQs & More Routes -->
+  <!-- BAND 5: Route FAQs, More Routes & Verified Sources -->
   <RouteFaqs
     originCity={originCity}
     destCity={destCity}
     faqs={faqs}
     otherRoutes={otherRoutes}
   />
-  <RouteSources updatedLabel={updatedLabel} sources={d.sources} />
+  <RouteSources
+    updatedLabel={updatedLabel}
+    updatedAtISO={updatedAtISO}
+    sources={d.sources}
+  />
 </Layout>
