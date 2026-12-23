@@ -265,25 +265,25 @@ export const buildMonthTrends = (opts: {
   };
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const normalizeMonths = (arr: string[] | null | undefined, fallback: string[]) =>
+    new Set(
+      (arr && arr.length > 0 ? arr : fallback).map((m) => m.trim().slice(0, 3).toLowerCase())
+    );
+
   // Dubai off-peak summer deals: May-Sep | Winter peak: Nov-Feb
-  const cheapSet = new Set(
-    (opts.cheapMonths && opts.cheapMonths.length > 0 ? opts.cheapMonths : ['May', 'Jun', 'Jul', 'Aug', 'Sep']).map((m) =>
-      m.slice(0, 3)
-    )
-  );
-  const peakSet = new Set(
-    (opts.peakMonths && opts.peakMonths.length > 0 ? opts.peakMonths : ['Nov', 'Dec', 'Jan', 'Feb']).map((m) =>
-      m.slice(0, 3)
-    )
-  );
+  const cheapSet = normalizeMonths(opts.cheapMonths, ['May', 'Jun', 'Jul', 'Aug', 'Sep']);
+  const peakSet = normalizeMonths(opts.peakMonths, ['Nov', 'Dec', 'Jan', 'Feb']);
 
   const monthTrends = MONTHS.map((m, idx) => {
+    const key = m.toLowerCase();
     const href = buildMonthSearchUrl(idx);
-    if (cheapSet.has(m)) {
-      return { month: m, idx, href, tier: 'Best Value', shortLabel: 'Low', y: 108, dotClass: 'bg-dubai-navy', textClass: 'text-dubai-navy' };
-    }
-    if (peakSet.has(m)) {
+
+    if (peakSet.has(key)) {
       return { month: m, idx, href, tier: 'Peak Season', shortLabel: 'Peak', y: 26, dotClass: 'bg-dubai-amber', textClass: 'text-dubai-amber' };
+    }
+    if (cheapSet.has(key)) {
+      return { month: m, idx, href, tier: 'Best Value', shortLabel: 'Low', y: 108, dotClass: 'bg-emerald-600', textClass: 'text-emerald-700' };
     }
     return { month: m, idx, href, tier: 'Moderate', shortLabel: 'Avg', y: 68, dotClass: 'bg-camel-gold', textClass: 'text-camel-gold-dark' };
   });
@@ -303,7 +303,7 @@ export const buildMonthTrends = (opts: {
   }
   const seasonAreaPath = `${seasonLinePath} L ${monthPoints[monthPoints.length - 1].x} 140 L ${monthPoints[0].x} 140 Z`;
 
-  return { nowDhakaISO: nowDubaiISO, monthPoints, seasonLinePath, seasonAreaPath };
+  return { nowDubaiISO, nowDhakaISO: nowDubaiISO, monthPoints, seasonLinePath, seasonAreaPath };
 };
 
 export const buildRouteSchema = (opts: {
@@ -311,7 +311,9 @@ export const buildRouteSchema = (opts: {
   pageUrl: string;
   title: string;
   description: string;
-  nowDhakaISO: string;
+  nowDubaiISO?: string;
+  nowDhakaISO?: string;
+  updatedAtISO?: string;
   originAirport: string;
   originCode: string;
   originCity: string;
@@ -320,62 +322,74 @@ export const buildRouteSchema = (opts: {
   destCity: string;
   airlineRows: AirlineRow[];
   faqs: { q: string; a: string }[];
-}) => ({
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebPage',
-      '@id': opts.pageUrl,
-      url: opts.pageUrl,
-      name: opts.title,
-      description: opts.description,
-      dateModified: opts.nowDhakaISO,
-      isPartOf: { '@id': `${opts.siteOrigin}/#website` },
-      publisher: {
-        '@type': 'Organization',
-        '@id': `${opts.siteOrigin}/#organization`,
-        name: 'DubaiFares.com',
-        url: `${opts.siteOrigin}/`,
+}) => {
+  const modifiedDate = opts.updatedAtISO || opts.nowDubaiISO || opts.nowDhakaISO;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': opts.pageUrl,
+        url: opts.pageUrl,
+        name: opts.title,
+        description: opts.description,
+        ...(modifiedDate ? { dateModified: modifiedDate } : {}),
+        isPartOf: { '@id': `${opts.siteOrigin}/#website` },
+        publisher: {
+          '@type': 'Organization',
+          '@id': `${opts.siteOrigin}/#organization`,
+          name: 'DubaiFares.com',
+          url: `${opts.siteOrigin}/`,
+        },
+        about: [
+          { '@type': 'Airport', name: opts.originAirport, iataCode: opts.originCode },
+          { '@type': 'Airport', name: opts.destAirport, iataCode: opts.destCode },
+        ],
       },
-      about: [
-        { '@type': 'Airport', name: opts.originAirport, iataCode: opts.originCode },
-        { '@type': 'Airport', name: opts.destAirport, iataCode: opts.destCode },
-      ],
-    },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${opts.siteOrigin}/` },
-        { '@type': 'ListItem', position: 2, name: 'Flight Routes', item: `${opts.siteOrigin}/flights/` },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: `Flights from ${opts.originCity} (${opts.originCode}) to ${opts.destCity} (${opts.destCode})`,
-          item: opts.pageUrl,
-        },
-      ],
-    },
-    {
-      '@type': 'ItemList',
-      name: `Airlines flying from ${opts.originCity} (${opts.originCode}) to ${opts.destCity} (${opts.destCode})`,
-      numberOfItems: opts.airlineRows.length,
-      itemListElement: opts.airlineRows.map((airline, idx) => ({
-        '@type': 'ListItem',
-        position: idx + 1,
-        item: {
-          '@type': 'Airline',
-          name: airline.name,
-          iataCode: airline.code.toUpperCase(),
-        },
-      })),
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: opts.faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-});
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${opts.siteOrigin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Flight Routes', item: `${opts.siteOrigin}/flights/` },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `Flights from ${opts.originCity} (${opts.originCode}) to ${opts.destCity} (${opts.destCode})`,
+            item: opts.pageUrl,
+          },
+        ],
+      },
+      ...(opts.airlineRows.length > 0
+        ? [
+            {
+              '@type': 'ItemList',
+              name: `Airlines flying from ${opts.originCity} (${opts.originCode}) to ${opts.destCity} (${opts.destCode})`,
+              numberOfItems: opts.airlineRows.length,
+              itemListElement: opts.airlineRows.map((airline, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                item: {
+                  '@type': 'Airline',
+                  name: airline.name,
+                  iataCode: airline.code.toUpperCase(),
+                },
+              })),
+            },
+          ]
+        : []),
+      ...(opts.faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: opts.faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+};
