@@ -1,3 +1,4 @@
+// src/content.config.ts
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
@@ -24,6 +25,7 @@ const routes = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    updatedAt: z.coerce.date().optional().nullable(),
     heroImage: z.string().optional().nullable(),
     corridorHighlight: z.string().optional().nullable(),
     showPlaybook: z.boolean().nullable().default(true),
@@ -44,8 +46,8 @@ const routes = defineCollection({
     originCity: z.string().default('London'),
     originAirport: z.string().optional().nullable(),
     originCountry: z.string().optional().nullable(),
-    destCode: z.string().default('DAC'),
-    destCity: z.string().default('Dhaka'),
+    destCode: z.string().default('DXB'),
+    destCity: z.string().default('Dubai'),
     destAirport: z.string().optional().nullable(),
     distance: z.string().optional().nullable(),
     timeDiff: z.string().optional().nullable(),
