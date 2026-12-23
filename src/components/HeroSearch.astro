@@ -257,12 +257,18 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         </h1>
         <div
           id="heroFareBox"
-          class={`${heroFareValue ? '' : 'hidden '}mt-2.5 sm:mt-3 [text-shadow:0_2px_10px_rgba(5,17,41,0.55)]`}
+          class={`${heroFareValue ? '' : 'hidden '}mt-3 sm:mt-4 [text-shadow:0_2px_10px_rgba(5,17,41,0.55)]`}
         >
-          <span id="heroFareLabel" class="block text-xs sm:text-sm font-medium text-white/90 tracking-wide">
+          <span
+            id="heroFareLabel"
+            class="block text-sm sm:text-base lg:text-lg font-medium text-white/95 tracking-wide"
+          >
             {heroFareLabel || 'One-way fares starting from'}
           </span>
-          <span id="heroFareValue" class="block text-2xl sm:text-[28px] lg:text-[32px] font-bold text-white leading-tight mt-0.5">
+          <span
+            id="heroFareValue"
+            class="block text-[26px] sm:text-[32px] lg:text-[36px] font-extrabold text-white leading-tight mt-1"
+          >
             {heroFareValue}
           </span>
         </div>
