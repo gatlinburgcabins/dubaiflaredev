@@ -25,133 +25,160 @@ const {
 } = Astro.props;
 ---
 
-<section
-  id="routeAirlinesSection"
-  aria-label={`Airlines flying from ${originCity} to ${destCity}`}
-  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-4"
->
-  <div class="space-y-1 max-w-4xl">
-    <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
-      Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
-    </h2>
-    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-      {routeSummary}
-    </p>
-  </div>
+{airlineRows.length > 0 && (
+  <section
+    id="routeAirlinesSection"
+    aria-label={`Airlines flying from ${originCity} to ${destCity}`}
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-4"
+  >
+    <div class="space-y-1 max-w-4xl">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
+        Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        {routeSummary}
+      </p>
+    </div>
 
-  <div class="bg-white border border-dhaka-border rounded-2xl divide-y divide-dhaka-border shadow-2xs overflow-hidden">
-    {airlineRows.map((airline) => {
-      const stopsLower = airline.stops.toLowerCase();
-      const isDirect =
-        (stopsLower.includes('non-stop') || stopsLower.includes('direct')) &&
-        !stopsLower.includes('1-stop') &&
-        !stopsLower.includes('2-stop') &&
-        !stopsLower.includes('3-stop');
+    <div class="bg-white border border-dubai-border rounded-2xl divide-y divide-dubai-border shadow-2xs overflow-hidden">
+      <!-- Desktop Table Column Headers -->
+      <div class="hidden lg:grid lg:grid-cols-[1.85fr_1.45fr_0.9fr_1.35fr_auto] gap-5 px-6 py-3 bg-dubai-mist/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <span>Airline</span>
+        <span>Routing</span>
+        <span>Typical Duration</span>
+        <span>Checked Baggage</span>
+        <span class="text-right pr-2">Live Fares</span>
+      </div>
 
-      return (
-        <div class="p-4 sm:px-6 sm:py-4 grid grid-cols-1 lg:grid-cols-[1.85fr_1.5fr_0.85fr_1.35fr_auto] gap-3.5 lg:gap-5 items-start lg:items-center hover:bg-dhaka-mist/50 transition">
-          <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-dhaka-mist border border-dhaka-border/60 flex items-center justify-center p-1 shrink-0">
-              <img
-                src={`https://images.kiwi.com/airlines/64/${airline.code.toUpperCase()}.png`}
-                alt={`${airline.name} logo`}
-                width="32"
-                height="32"
-                loading="lazy"
-                decoding="async"
-                class="w-7 h-7 rounded-md object-contain"
-                onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
-              />
-              <span class="hidden w-7 h-7 rounded-md bg-dhaka-green text-white text-[10px] font-black items-center justify-center">
-                {airline.code.toUpperCase()}
-              </span>
-            </div>
+      {airlineRows.map((airline) => {
+        const stopsLower = airline.stops.toLowerCase();
+        const isDirect =
+          (stopsLower.includes('non-stop') || stopsLower.includes('direct')) &&
+          !stopsLower.includes('1-stop') &&
+          !stopsLower.includes('2-stop') &&
+          !stopsLower.includes('3-stop');
 
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm sm:text-[15px] font-extrabold text-dhaka-night">
-                  {airline.name}
-                </h3>
-                {airline.badge && (
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rickshaw-gold/20 text-rickshaw-gold-dark shrink-0">
-                    {airline.badge}
-                  </span>
-                )}
+        const codeUpper = airline.code.toUpperCase();
+
+        return (
+          <div class="p-4 sm:px-6 sm:py-4 grid grid-cols-1 lg:grid-cols-[1.85fr_1.45fr_0.9fr_1.35fr_auto] gap-3.5 lg:gap-5 items-start lg:items-center hover:bg-dubai-mist/50 transition">
+            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-dubai-mist border border-dubai-border flex items-center justify-center p-1 shrink-0">
+                <img
+                  src={`https://images.kiwi.com/airlines/64/${codeUpper}.png`}
+                  alt={`${airline.name} logo`}
+                  width="32"
+                  height="32"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-7 h-7 rounded-md object-contain"
+                  onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                />
+                <span class="hidden w-7 h-7 rounded-md bg-dubai-navy text-white text-[10px] font-black items-center justify-center">
+                  {codeUpper}
+                </span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 leading-snug">
-                {airline.note || `${originCode} → ${destCode} flights`}
-              </p>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-[15px] font-extrabold text-dubai-night">
+                    {airline.name}
+                  </h3>
+                  {airline.badge && (
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-dubai-amber-soft text-dubai-amber border border-dubai-amber/20 shrink-0">
+                      {airline.badge}
+                    </span>
+                  )}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 leading-snug">
+                  {airline.note || `${originCode} → ${destCode} flights`}
+                </p>
+              </div>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-[1.35fr_0.8fr_1.25fr] gap-3 sm:gap-4 lg:contents text-xs items-start lg:items-center">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden mb-0.5">
+                  Routing
+                </span>
+                <span
+                  class={`inline-block max-w-full px-2.5 py-1 rounded-lg font-bold leading-snug ${
+                    isDirect
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                      : 'bg-dubai-navy-soft text-dubai-navy'
+                  }`}
+                >
+                  {airline.stops}
+                </span>
+              </div>
+
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden">
+                  Typical Duration
+                </span>
+                <span class="font-bold text-dubai-night leading-snug block">
+                  {airline.duration}
+                </span>
+              </div>
+
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block lg:hidden">
+                  Checked Baggage
+                </span>
+                <span class="font-semibold text-slate-600 leading-snug block">
+                  {airline.baggage || 'Varies by fare tier'}
+                </span>
+              </div>
+            </div>
+
+            <a
+              href={ssrSearchHref}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              aria-label={`Compare ${airline.name} flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
+              data-route-live-link
+              data-origin={originCode}
+              data-dest={destCode}
+              data-search-host={whiteLabelUrl}
+              class="inline-flex items-center justify-center bg-dubai-amber-soft hover:bg-dubai-amber text-dubai-amber hover:text-white lg:bg-transparent lg:hover:bg-dubai-amber-soft lg:hover:text-dubai-amber-dark text-xs font-extrabold px-3.5 py-2 lg:px-3 lg:py-1.5 rounded-xl transition shrink-0 whitespace-nowrap"
+            >
+              Check Fares →
+            </a>
           </div>
+        );
+      })}
+    </div>
+  </section>
+)}
 
-          <div class="grid grid-cols-1 sm:grid-cols-[1.35fr_0.8fr_1.25fr] gap-3 sm:gap-4 lg:contents text-xs items-start lg:items-center">
-            <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block sm:hidden mb-0.5">Routing</span>
-              <span
-                class={`inline-block max-w-full px-2.5 py-1 rounded-lg font-bold leading-snug ${
-                  isDirect ? 'bg-dhaka-green-soft text-dhaka-green' : 'bg-slate-100 text-slate-700'
-                }`}
-              >
-                {airline.stops}
-              </span>
-            </div>
+<script>
+  const syncAirlineLinks = () => {
+    const section = document.getElementById('routeAirlinesSection');
+    if (!section || section.dataset.linksBound) return;
+    section.dataset.linksBound = 'true';
 
-            <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">Typical Duration</span>
-              <span class="font-bold text-dhaka-night leading-snug block">{airline.duration}</span>
-            </div>
-
-            <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">Checked Baggage</span>
-              <span class="font-semibold text-slate-600 leading-snug block">{airline.baggage || 'Varies by fare tier'}</span>
-            </div>
-          </div>
-
-          <a
-            href={ssrSearchHref}
-            target="_blank"
-            rel="nofollow noopener noreferrer"
-            aria-label={`Compare ${airline.name} flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
-            data-route-live-link
-            data-origin={originCode}
-            data-dest={destCode}
-            data-search-host={whiteLabelUrl}
-            class="text-xs font-extrabold text-dhaka-green hover:text-lalbagh hover:underline transition shrink-0 whitespace-nowrap lg:text-right"
-          >
-            Check Fares →
-          </a>
-        </div>
-      );
-    })}
-  </div>
-</section>
-
-<script is:inline>
-  (() => {
-    const syncAirlineLinks = () => {
-      const section = document.getElementById('routeAirlinesSection');
-      if (!section || section.dataset.linksBound) return;
-      section.dataset.linksBound = 'true';
-
-      const toDDMM = (offsetDays) => {
-        const d = new Date(Date.now() + offsetDays * 86400000);
-        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
-        const [, m, day] = iso.split('-');
-        return `${day}${m}`;
-      };
-      const depDDMM = toDDMM(7);
-      const retDDMM = toDDMM(14);
-
-      section.querySelectorAll('[data-route-live-link]').forEach((link) => {
-        const host = (link.getAttribute('data-search-host') || 'https://search.dhakaflights.com').replace(/\/$/, '');
-        const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
-        const dest = (link.getAttribute('data-dest') || 'DAC').toUpperCase();
-        const cabin = link.getAttribute('data-cabin') || '';
-        link.setAttribute('href', `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}${cabin}1`)}`);
-      });
+    const toDDMM = (offsetDays: number): string => {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
+      const [, m, day] = iso.split('-');
+      return `${day}${m}`;
     };
 
-    document.addEventListener('DOMContentLoaded', syncAirlineLinks);
-    document.addEventListener('astro:page-load', syncAirlineLinks);
-  })();
+    const depDDMM = toDDMM(10);
+    const retDDMM = toDDMM(17);
+
+    section.querySelectorAll<HTMLAnchorElement>('[data-route-live-link]').forEach((link) => {
+      const host = (link.getAttribute('data-search-host') || 'https://search.dubaifares.com').replace(/\/$/, '');
+      const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
+      const dest = (link.getAttribute('data-dest') || 'DXB').toUpperCase();
+      const cabin = link.getAttribute('data-cabin') || '';
+      link.setAttribute(
+        'href',
+        `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}${cabin}1`)}`
+      );
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', syncAirlineLinks);
+  document.addEventListener('astro:page-load', syncAirlineLinks);
 </script>
