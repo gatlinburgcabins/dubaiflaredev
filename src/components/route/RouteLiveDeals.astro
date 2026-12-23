@@ -14,6 +14,7 @@ interface Props {
   ssrSearchHref: string;
   typicalFare: string;
   bestMonths: string;
+  allowedAirlines?: string[];
   feederAirlines?: string[];
 }
 
@@ -29,8 +30,13 @@ const {
   ssrSearchHref,
   typicalFare,
   bestMonths,
+  allowedAirlines = [],
   feederAirlines,
 } = Astro.props;
+
+const allowedList = allowedAirlines
+  .map((c) => String(c || '').trim().toUpperCase())
+  .filter((c) => /^[A-Z0-9]{2}$/.test(c));
 
 const DEFAULT_FEEDER_AIRLINES = [
   'U2', 'FR', 'VY', 'NK', 'F9', 'B6', 'WS', 'AK', 'FD', 'TR',
@@ -83,6 +89,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
   data-origin={originCode}
   data-dest={destCode}
   data-currency={apiCurrency}
+  data-airlines={allowedList.join(',')}
   data-search-host={whiteLabelUrl}
   data-initial-tab={initialActiveTab}
   data-feeder-airlines={feederList.join(',')}
@@ -99,7 +106,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
           Cheapest Recent Flights from {originCity} to {destCity}
         </h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          Cached fares found by travelers recently (may include multi-airline connections). Click to verify live seats and layovers.
+          Recent cached fares on regular airlines for the next 30 days. Click any deal to verify live seats and layovers.
         </p>
       </div>
 
@@ -322,6 +329,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
     const orig = dealsSection.getAttribute('data-origin') || 'LHR';
     const dest = dealsSection.getAttribute('data-dest') || 'DXB';
     const curr = dealsSection.getAttribute('data-currency') || 'USD';
+    const airlinesParam = dealsSection.getAttribute('data-airlines') || '';
 
     const grid = document.getElementById('liveDealsGrid');
     const emptyBox = document.getElementById('liveDealsEmpty');
@@ -536,9 +544,10 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
     });
 
     try {
-      const res = await fetch(
-        `${apiBase}/api/deals?origin=${encodeURIComponent(orig)}&dest=${encodeURIComponent(dest)}&currency=${encodeURIComponent(curr)}`
-      );
+      const apiQuery =
+        `${apiBase}/api/deals?origin=${encodeURIComponent(orig)}&dest=${encodeURIComponent(dest)}&currency=${encodeURIComponent(curr)}` +
+        (airlinesParam ? `&airlines=${encodeURIComponent(airlinesParam)}` : '');
+      const res = await fetch(apiQuery);
       const json = await res.json().catch(() => null);
 
       if (!res.ok || !json?.ok || !json?.tabs) {
