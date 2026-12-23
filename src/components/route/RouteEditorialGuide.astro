@@ -8,13 +8,16 @@ interface Props {
   originCountry: string;
   destCode: string;
   destCity: string;
-  nowDhakaISO: string;
+  updatedAtISO?: string;
+  nowDubaiISO?: string;
+  nowDhakaISO?: string;
   updatedLabel: string;
   tips: string[];
   businessSearchHref: string;
   alternateHubs: AlternateHub[];
   whiteLabelUrl: string;
   destProfile: DestProfile;
+  extraExploreLink?: { href: string; label: string } | null;
 }
 
 const {
@@ -23,6 +26,8 @@ const {
   originCountry,
   destCode,
   destCity,
+  updatedAtISO,
+  nowDubaiISO,
   nowDhakaISO,
   updatedLabel,
   tips,
@@ -30,7 +35,10 @@ const {
   alternateHubs,
   whiteLabelUrl,
   destProfile,
+  extraExploreLink,
 } = Astro.props;
+
+const timeDateTime = updatedAtISO || nowDubaiISO || nowDhakaISO || '';
 ---
 
 <div
@@ -40,39 +48,41 @@ const {
   <div class="lg:col-span-8 space-y-8">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="inline-flex items-center gap-1.5 text-dhaka-green font-bold">
-          <span class="w-2 h-2 rounded-full bg-dhaka-green shrink-0"></span>
+        <span class="inline-flex items-center gap-1.5 text-dubai-navy font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
           <span>
-            Reviewed by <a href="/about/" class="underline hover:text-dhaka-green-dark">Mohammed Rakib</a>
+            Reviewed by <a href="/about/" class="underline hover:text-dubai-amber transition">Mohammed Rakib</a>
           </span>
         </span>
         <span aria-hidden="true">•</span>
-        <time datetime={nowDhakaISO}>Updated {updatedLabel}</time>
+        <time datetime={timeDateTime}>Updated {updatedLabel}</time>
       </div>
-      <a href="/about/" class="text-[11px] font-bold text-slate-500 hover:text-dhaka-green hover:underline">
+      <a href="/about/" class="text-[11px] font-bold text-slate-500 hover:text-dubai-navy hover:underline transition">
         Editorial Standards →
       </a>
     </div>
 
-    <article class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base [&_h2]:text-xl [&_h2]:sm:text-2xl [&_h2]:font-extrabold [&_h2]:text-dhaka-night [&_h2]:pt-4 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-dhaka-night [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_strong]:text-dhaka-night [&_a]:text-dhaka-green [&_a]:font-bold [&_a]:underline [&_table]:block [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:text-xs [&_table]:sm:text-sm [&_table]:bg-dhaka-mist/40 [&_table]:border [&_table]:border-dhaka-border [&_table]:rounded-xl [&_table]:my-4 [&_thead]:bg-dhaka-mist [&_th]:text-left [&_th]:font-extrabold [&_th]:text-dhaka-night [&_th]:px-4 [&_th]:py-3 [&_th]:border-b [&_th]:border-dhaka-border [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0">
+    <article class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base [&_h2]:text-xl [&_h2]:sm:text-2xl [&_h2]:font-extrabold [&_h2]:text-dubai-night [&_h2]:pt-4 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-dubai-night [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_strong]:text-dubai-night [&_a]:text-dubai-navy [&_a]:font-bold [&_a]:underline [&_a:hover]:text-dubai-amber [&_table]:block [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:text-xs [&_table]:sm:text-sm [&_table]:bg-dubai-mist/50 [&_table]:border [&_table]:border-dubai-border [&_table]:rounded-xl [&_table]:my-4 [&_thead]:bg-dubai-mist [&_th]:text-left [&_th]:font-extrabold [&_th]:text-dubai-night [&_th]:px-4 [&_th]:py-3 [&_th]:border-b [&_th]:border-dubai-border [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0">
       <slot />
     </article>
 
-    <div class="pt-6 border-t border-slate-100 space-y-3">
-      <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">
-        Quick Tips for {originCity}{originCountry ? ` (${originCountry})` : ''} Travelers
-      </h2>
-      <ul class="space-y-2.5">
-        {tips.map((tip) => (
-          <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
-            <span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
-              ✓
-            </span>
-            <span>{tip}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    {tips.length > 0 && (
+      <div class="pt-6 border-t border-slate-100 space-y-3">
+        <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">
+          Quick Tips for {originCity}{originCountry ? ` (${originCountry})` : ''} Travelers
+        </h2>
+        <ul class="space-y-2.5">
+          {tips.map((tip) => (
+            <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+              <span class="w-5 h-5 rounded-full bg-dubai-navy-soft text-dubai-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                ✓
+              </span>
+              <span>{tip}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
 
     <div class="pt-6 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
       <span class="font-extrabold uppercase tracking-wider text-slate-400 mr-1">
@@ -87,7 +97,7 @@ const {
         data-dest={destCode}
         data-cabin="c"
         data-search-host={whiteLabelUrl}
-        class="px-3.5 py-1.5 rounded-full bg-dhaka-mist border border-dhaka-border hover:border-dhaka-green font-bold text-dhaka-night hover:text-dhaka-green transition"
+        class="px-3.5 py-1.5 rounded-full bg-dubai-mist border border-dubai-border hover:border-dubai-navy font-bold text-dubai-night hover:text-dubai-navy transition"
       >
         Business Class ({originCode} → {destCode}) ↗
       </a>
@@ -100,52 +110,52 @@ const {
           data-origin={hub.isInternal ? undefined : originCode}
           data-dest={hub.isInternal ? undefined : hub.code}
           data-search-host={hub.isInternal ? undefined : whiteLabelUrl}
-          class="px-3.5 py-1.5 rounded-full bg-dhaka-mist border border-dhaka-border hover:border-dhaka-green font-bold text-dhaka-night hover:text-dhaka-green transition"
+          class="px-3.5 py-1.5 rounded-full bg-dubai-mist border border-dubai-border hover:border-dubai-navy font-bold text-dubai-night hover:text-dubai-navy transition"
         >
           {hub.isInternal ? `${originCity} to ${hub.city}` : `Flights to ${hub.city} (${hub.code})`} →
         </a>
       ))}
       <a
-        href="/tools/dac-baggage-customs-checker/"
-        class="px-3.5 py-1.5 rounded-full bg-dhaka-mist border border-dhaka-border hover:border-dhaka-green font-bold text-dhaka-night hover:text-dhaka-green transition"
+        href={extraExploreLink?.href || '/flights/'}
+        class="px-3.5 py-1.5 rounded-full bg-dubai-mist border border-dubai-border hover:border-dubai-navy font-bold text-dubai-night hover:text-dubai-navy transition"
       >
-        DAC Customs Checker →
+        {extraExploreLink?.label || 'All Routes to Dubai →'}
       </a>
     </div>
   </div>
 
   <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-    <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-4">
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+    <div class="bg-dubai-mist/70 border border-dubai-border rounded-2xl p-6 space-y-4">
+      <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
         Arrival Essentials
       </span>
-      <h3 class="text-lg font-extrabold text-dhaka-night">
+      <h3 class="text-lg font-extrabold text-dubai-night">
         {destProfile.sidebarTitle}
       </h3>
       <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
         {destProfile.bullets.map((bulletHtml) => (
           <li class="flex items-start gap-2">
-            <span class="text-dhaka-green font-black" aria-hidden="true">•</span>
+            <span class="text-dubai-amber font-black" aria-hidden="true">•</span>
             <span set:html={bulletHtml} />
           </li>
         ))}
       </ul>
 
-      <div class="pt-3 border-t border-dhaka-border/80 text-xs space-y-1">
-        <div class="font-extrabold text-dhaka-night">{destProfile.helplineTitle}</div>
+      <div class="pt-3 border-t border-dubai-border text-xs space-y-1">
+        <div class="font-extrabold text-dubai-night">{destProfile.helplineTitle}</div>
         <div class="text-slate-600" set:html={destProfile.helplineLine1} />
         <div class="text-slate-600" set:html={destProfile.helplineLine2} />
       </div>
 
       <a
         href={destProfile.guideLinkHref}
-        class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dhaka-green hover:underline"
+        class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition"
       >
         <span>{destProfile.guideLinkText}</span>
       </a>
     </div>
 
-    <div class="bg-dhaka-green text-white rounded-2xl p-6 shadow-xs space-y-3">
+    <div class="bg-dubai-navy text-white rounded-2xl p-6 shadow-xs space-y-3">
       <h3 class="text-lg font-extrabold">Never Miss a {originCode} → {destCode} Fare Drop</h3>
       <p class="text-xs text-white/85 leading-relaxed">
         Get notified when {originCity} to {destCity} prices dip below your budget.
@@ -155,44 +165,46 @@ const {
         data-open-alert
         data-origin={originCode}
         data-dest={destCode}
-        class="w-full bg-white hover:bg-dhaka-mist text-dhaka-green font-extrabold text-xs sm:text-sm py-3 rounded-xl transition cursor-pointer active:scale-95"
+        class="w-full bg-camel-gold hover:bg-[#E58E00] text-dubai-night font-extrabold text-xs sm:text-sm py-3 rounded-xl transition cursor-pointer active:scale-95"
       >
         Activate Free Price Alert
       </button>
     </div>
 
     <p class="text-[11px] text-slate-400 leading-relaxed px-1">
-      Disclosure: DhakaFlights.com compares routes and partner platforms. Booking via outbound links may earn us a small commission at no extra cost to you.
+      Disclosure: DubaiFares.com compares routes and partner platforms. Booking via outbound links may earn us a small commission at no extra cost to you.
     </p>
   </aside>
 </div>
 
-<script is:inline>
-  (() => {
-    const syncEditorialLinks = () => {
-      const section = document.getElementById('routeEditorialSection');
-      if (!section || section.dataset.linksBound) return;
-      section.dataset.linksBound = 'true';
+<script>
+  const syncEditorialLinks = () => {
+    const section = document.getElementById('routeEditorialSection');
+    if (!section || section.dataset.linksBound) return;
+    section.dataset.linksBound = 'true';
 
-      const toDDMM = (offsetDays) => {
-        const d = new Date(Date.now() + offsetDays * 86400000);
-        const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d);
-        const [, m, day] = iso.split('-');
-        return `${day}${m}`;
-      };
-      const depDDMM = toDDMM(10);
-      const retDDMM = toDDMM(17);
-
-      section.querySelectorAll('[data-route-live-link]').forEach((link) => {
-        const host = (link.getAttribute('data-search-host') || 'https://search.dhakaflights.com').replace(/\/$/, '');
-        const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
-        const dest = (link.getAttribute('data-dest') || 'DAC').toUpperCase();
-        const cabin = link.getAttribute('data-cabin') || '';
-        link.setAttribute('href', `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}${cabin}1`)}`);
-      });
+    const toDDMM = (offsetDays: number): string => {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
+      const [, m, day] = iso.split('-');
+      return `${day}${m}`;
     };
 
-    document.addEventListener('DOMContentLoaded', syncEditorialLinks);
-    document.addEventListener('astro:page-load', syncEditorialLinks);
-  })();
+    const depDDMM = toDDMM(10);
+    const retDDMM = toDDMM(17);
+
+    section.querySelectorAll<HTMLAnchorElement>('[data-route-live-link]').forEach((link) => {
+      const host = (link.getAttribute('data-search-host') || 'https://search.dubaifares.com').replace(/\/$/, '');
+      const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
+      const dest = (link.getAttribute('data-dest') || 'DXB').toUpperCase();
+      const cabin = link.getAttribute('data-cabin') || '';
+      link.setAttribute(
+        'href',
+        `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}${cabin}1`)}`
+      );
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', syncEditorialLinks);
+  document.addEventListener('astro:page-load', syncEditorialLinks);
 </script>
