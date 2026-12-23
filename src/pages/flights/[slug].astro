@@ -85,6 +85,38 @@ const ssrDeals = await fetchRouteDeals({
   searchHost: whiteLabelUrl,
 });
 
+// Single source of truth for Hero Starting Fare, Meta Description & Page Title
+const cheapestOneWay = ssrDeals.tabs.oneway?.[0] || null;
+const cheapestReturn = ssrDeals.lowestRound || null;
+
+let heroFareLabel = '';
+let heroFareValue = '';
+let pageTitleSuffix = '';
+
+if (cheapestOneWay && (!cheapestReturn || cheapestOneWay.price <= cheapestReturn.price)) {
+  const fmt = cheapestOneWay.price.toLocaleString('en-US');
+  heroFareLabel = 'One-way fares starting from';
+  heroFareValue = `${apiCurrency} ${fmt}*`;
+  pageTitleSuffix = ` from ${cheapestOneWay.symbol}${fmt}`;
+} else if (cheapestReturn) {
+  const fmt = cheapestReturn.price.toLocaleString('en-US');
+  heroFareLabel = 'Return fares starting from';
+  heroFareValue = `${apiCurrency} ${fmt}*`;
+  pageTitleSuffix = ` from ${cheapestReturn.symbol}${fmt}`;
+} else if (d.startingFare) {
+  const fmt = Number(d.startingFare).toLocaleString('en-US');
+  heroFareLabel = 'One-way fares starting from';
+  heroFareValue = `${apiCurrency} ${fmt}*`;
+  pageTitleSuffix = ` from ${ssrDeals.symbol}${fmt}`;
+}
+
+const priceLead = heroFareValue ? `${heroFareLabel} ${heroFareValue}` : '';
+const rawMetaDesc = priceLead ? `${priceLead} ${d.description}` : d.description;
+const metaDescription =
+  rawMetaDesc.length <= 160
+    ? rawMetaDesc
+    : rawMetaDesc.slice(0, 157).replace(/\s+\S*$/, '') + '...';
+
 const initialFareLabel = ssrDeals.lowestRound
   ? 'Lowest Recent Return'
   : ssrDeals.lowestAny
@@ -201,7 +233,7 @@ const routeSchema = buildRouteSchema({
   siteOrigin,
   pageUrl,
   title: d.title,
-  description: d.description,
+  description: metaDescription,
   nowDubaiISO,
   updatedAtISO,
   originAirport,
@@ -215,14 +247,11 @@ const routeSchema = buildRouteSchema({
 });
 
 const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
-const pageTitleSuffix = ssrDeals.lowestRound
-  ? ` from ${ssrDeals.lowestRound.symbol}${ssrDeals.lowestRound.price.toLocaleString('en-US')}`
-  : '';
 ---
 
 <Layout
   title={`Cheap Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})${pageTitleSuffix} | DubaiFares.com`}
-  description={d.description}
+  description={metaDescription}
   image={routeHeroImage}
   transparentNav={false}
 >
@@ -232,6 +261,8 @@ const pageTitleSuffix = ssrDeals.lowestRound
   <HeroSearch
     customHeadline={d.title}
     customSubheadline=""
+    heroFareLabel={heroFareLabel}
+    heroFareValue={heroFareValue}
     customBgImage={routeHeroImage}
     presetOriginCode={originCode}
     presetOriginCity={originCity}
