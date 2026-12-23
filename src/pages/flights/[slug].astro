@@ -231,19 +231,14 @@ const pageTitleSuffix = ssrDeals.lowestRound
   <!-- BAND 1: Hero Banner + Search + Route Facts Strip -->
   <HeroSearch
     customHeadline={d.title}
-    customSubheadline={d.description}
+    customSubheadline=""
     customBgImage={routeHeroImage}
-    breadcrumbParentLabel="Flight Routes"
-    breadcrumbParentHref="/flights/"
-    breadcrumbLabel={`Flights from ${originCity} (${originCode}) to ${destCity} (${destCode})`}
     presetOriginCode={originCode}
     presetOriginCity={originCity}
     presetOriginAirport={originAirport}
     presetDestCode={destCode}
     presetDestCity={destCity}
     presetDestAirport={destAirport}
-    alertOrigin={originCode}
-    alertDest={destCode}
     disableGeo={true}
     compact={true}
     containerWidth="max-w-7xl"
