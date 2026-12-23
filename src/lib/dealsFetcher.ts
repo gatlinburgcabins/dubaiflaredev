@@ -47,8 +47,8 @@ const CITY_HUB_MAP: Record<string, string> = {
   PVG: 'SHA', SHA: 'SHA',
 };
 
-// Point-to-point regional LCCs that do not operate connecting interline itineraries to UAE
-const SELF_TRANSFER_ONLY_CARRIERS = new Set(['U2', 'FR', 'LS', 'VY']);
+// Fallback blocklist when a route does not pass an explicit allowedAirlines list
+const SELF_TRANSFER_ONLY_CARRIERS = new Set(['U2', 'FR', 'LS', 'VY', 'W6', 'W9', 'NK', 'F9', 'AK', 'FD', 'TR']);
 const MAX_CACHE_AGE_MS = 72 * 3600 * 1000;
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -103,6 +103,17 @@ export const getTravelpayoutsToken = (): string => {
   return String(
     procEnv?.TRAVELPAYOUTS_TOKEN || import.meta.env.TRAVELPAYOUTS_TOKEN || ''
   ).trim();
+};
+
+const getDubaiISO = (offsetDays = 0): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(
+    new Date(Date.now() + offsetDays * 86400000)
+  );
+
+const getMonthsInRange = (startISO: string, endISO: string): string[] => {
+  const m1 = startISO.slice(0, 7);
+  const m2 = endISO.slice(0, 7);
+  return m1 === m2 ? [m1] : [m1, m2];
 };
 
 const formatDuration = (minutes: unknown): string => {
@@ -182,8 +193,13 @@ const mapDealItem = (
 const fetchTravelpayouts = async (
   token: string,
   paramsObj: Record<string, string>,
-  maxStops = 1,
-  expectedDest = ''
+  opts: {
+    maxStops: number;
+    minISO: string;
+    maxISO: string;
+    expectedDest: string;
+    allowedSet: Set<string> | null;
+  }
 ): Promise<Record<string, any>[]> => {
   const apiUrl = new URL('https://api.travelpayouts.com/aviasales/v3/prices_for_dates');
   Object.entries(paramsObj).forEach(([k, v]) => {
@@ -209,24 +225,23 @@ const fetchTravelpayouts = async (
     if (!json || json.success !== true || !Array.isArray(json.data)) return [];
 
     const nowMs = Date.now();
-    const todayDubaiISO = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Dubai',
-    }).format(new Date(nowMs));
 
     return json.data.filter((item) => {
       if (!item || !item.price || Number(item.price) <= 0) return false;
 
       const outStops = Number(item.transfers ?? 0);
       const retStops = item.return_transfers != null ? Number(item.return_transfers) : 0;
-      if (outStops > maxStops || retStops > maxStops) return false;
+      if (outStops > opts.maxStops || retStops > opts.maxStops) return false;
 
       const code = String(item.airline || '').toUpperCase();
-      if ((outStops >= 1 || retStops >= 1) && SELF_TRANSFER_ONLY_CARRIERS.has(code)) {
+      if (opts.allowedSet && opts.allowedSet.size > 0) {
+        if (!opts.allowedSet.has(code)) return false;
+      } else if ((outStops >= 1 || retStops >= 1) && SELF_TRANSFER_ONLY_CARRIERS.has(code)) {
         return false;
       }
 
-      if (expectedDest && item.destination_airport) {
-        if (String(item.destination_airport).toUpperCase() !== expectedDest) return false;
+      if (opts.expectedDest && item.destination_airport) {
+        if (String(item.destination_airport).toUpperCase() !== opts.expectedDest) return false;
       }
 
       if (item.found_at) {
@@ -238,9 +253,10 @@ const fetchTravelpayouts = async (
         const expMs = Date.parse(String(item.expires_at));
         if (Number.isFinite(expMs) && expMs < nowMs) return false;
       }
-      if (item.departure_at && String(item.departure_at).slice(0, 10) < todayDubaiISO) {
-        return false;
-      }
+
+      const depISO = item.departure_at ? String(item.departure_at).slice(0, 10) : '';
+      if (!depISO || depISO < opts.minISO || depISO > opts.maxISO) return false;
+
       return true;
     });
   } catch {
@@ -248,6 +264,26 @@ const fetchTravelpayouts = async (
   } finally {
     clearTimeout(timer);
   }
+};
+
+const fetchAcrossMonths = async (
+  token: string,
+  baseParams: Record<string, string>,
+  months: string[],
+  filterOpts: {
+    maxStops: number;
+    minISO: string;
+    maxISO: string;
+    expectedDest: string;
+    allowedSet: Set<string> | null;
+  }
+): Promise<Record<string, any>[]> => {
+  const settled = await Promise.allSettled(
+    months.map((m) =>
+      fetchTravelpayouts(token, { ...baseParams, departure_at: m, limit: '300' }, filterOpts)
+    )
+  );
+  return settled.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
 };
 
 const dedupeAndSort = (
@@ -292,6 +328,7 @@ export const fetchRouteDeals = (opts: {
   dest?: string;
   currency?: string;
   searchHost?: string;
+  allowedAirlines?: string[];
 }): Promise<RouteDealsResult> => {
   const rawOrigin = (opts.origin || 'LHR').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
   const dest = (opts.dest || 'DXB').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
@@ -299,12 +336,18 @@ export const fetchRouteDeals = (opts: {
   const currencyUpper = CURRENCY_SYMBOLS[rawCurr] ? rawCurr : 'USD';
   const symbol = CURRENCY_SYMBOLS[currencyUpper] || '$';
 
+  const allowedList = (opts.allowedAirlines || [])
+    .map((c) => String(c || '').trim().toUpperCase())
+    .filter((c) => /^[A-Z0-9]{2}$/.test(c));
+  const allowedSet = allowedList.length > 0 ? new Set(allowedList) : null;
+  const airlinesKey = allowedList.slice().sort().join(',');
+
   const queryOrigin = CITY_HUB_MAP[rawOrigin] || rawOrigin;
   const queryDest = CITY_HUB_MAP[dest] || dest;
   const expectedDest = queryDest === dest ? dest : '';
   const searchHost = (opts.searchHost || 'https://search.dubaifares.com').replace(/\/$/, '');
 
-  const cacheKey = `${rawOrigin}-${dest}-${currencyUpper}-${searchHost}`;
+  const cacheKey = `${rawOrigin}-${dest}-${currencyUpper}-${airlinesKey}-${searchHost}`;
   const existing = buildFlightCache.get(cacheKey);
   if (existing) return existing;
 
@@ -325,6 +368,10 @@ export const fetchRouteDeals = (opts: {
     const token = getTravelpayoutsToken();
     if (!token) return emptyResult;
 
+    const todayISO = getDubaiISO(0);
+    const max30ISO = getDubaiISO(30);
+    const months30 = getMonthsInRange(todayISO, max30ISO);
+
     const currLower = currencyUpper.toLowerCase();
     const baseParams = {
       origin: queryOrigin,
@@ -333,30 +380,27 @@ export const fetchRouteDeals = (opts: {
       sorting: 'price',
     };
 
-    const [roundRes, onewayRes, directRoundRes] = await Promise.allSettled([
-      fetchTravelpayouts(
-        token,
-        { ...baseParams, one_way: 'false', direct: 'false', limit: '30' },
-        1,
-        expectedDest
-      ),
-      fetchTravelpayouts(
-        token,
-        { ...baseParams, one_way: 'true', direct: 'false', limit: '30' },
-        1,
-        expectedDest
-      ),
-      fetchTravelpayouts(
-        token,
-        { ...baseParams, one_way: 'false', direct: 'true', limit: '20' },
-        0,
-        expectedDest
-      ),
-    ]);
+    const baseFilter = {
+      minISO: todayISO,
+      maxISO: max30ISO,
+      expectedDest,
+      allowedSet,
+    };
 
-    let roundRaw = roundRes.status === 'fulfilled' ? roundRes.value : [];
-    let onewayRaw = onewayRes.status === 'fulfilled' ? onewayRes.value : [];
-    let directRaw = directRoundRes.status === 'fulfilled' ? directRoundRes.value : [];
+    let [roundRaw, onewayRaw, directRaw] = await Promise.all([
+      fetchAcrossMonths(token, { ...baseParams, one_way: 'false', direct: 'false' }, months30, {
+        ...baseFilter,
+        maxStops: 1,
+      }),
+      fetchAcrossMonths(token, { ...baseParams, one_way: 'true', direct: 'false' }, months30, {
+        ...baseFilter,
+        maxStops: 1,
+      }),
+      fetchAcrossMonths(token, { ...baseParams, one_way: 'false', direct: 'true' }, months30, {
+        ...baseFilter,
+        maxStops: 0,
+      }),
+    ]);
 
     const usedHub = queryOrigin !== rawOrigin || queryDest !== dest;
     if (usedHub && roundRaw.length === 0 && onewayRaw.length === 0) {
@@ -366,30 +410,47 @@ export const fetchRouteDeals = (opts: {
         currency: currLower,
         sorting: 'price',
       };
-      const [r2, o2] = await Promise.allSettled([
-        fetchTravelpayouts(
-          token,
-          { ...exactParams, one_way: 'false', direct: 'false', limit: '20' },
-          1,
-          dest
-        ),
-        fetchTravelpayouts(
-          token,
-          { ...exactParams, one_way: 'true', direct: 'false', limit: '20' },
-          1,
-          dest
-        ),
+      [roundRaw, onewayRaw] = await Promise.all([
+        fetchAcrossMonths(token, { ...exactParams, one_way: 'false', direct: 'false' }, months30, {
+          ...baseFilter,
+          expectedDest: dest,
+          maxStops: 1,
+        }),
+        fetchAcrossMonths(token, { ...exactParams, one_way: 'true', direct: 'false' }, months30, {
+          ...baseFilter,
+          expectedDest: dest,
+          maxStops: 1,
+        }),
       ]);
-      roundRaw = r2.status === 'fulfilled' ? r2.value : [];
-      onewayRaw = o2.status === 'fulfilled' ? o2.value : [];
+    }
+
+    // Fallback to 60-day window only if the next 30 days returned zero matching deals
+    if (roundRaw.length === 0 && onewayRaw.length === 0 && directRaw.length === 0) {
+      const max60ISO = getDubaiISO(60);
+      const months60 = getMonthsInRange(todayISO, max60ISO);
+      const filter60 = { ...baseFilter, maxISO: max60ISO };
+      [roundRaw, onewayRaw, directRaw] = await Promise.all([
+        fetchAcrossMonths(token, { ...baseParams, one_way: 'false', direct: 'false' }, months60, {
+          ...filter60,
+          maxStops: 1,
+        }),
+        fetchAcrossMonths(token, { ...baseParams, one_way: 'true', direct: 'false' }, months60, {
+          ...filter60,
+          maxStops: 1,
+        }),
+        fetchAcrossMonths(token, { ...baseParams, one_way: 'false', direct: 'true' }, months60, {
+          ...filter60,
+          maxStops: 0,
+        }),
+      ]);
     }
 
     if (directRaw.length === 0) {
-      directRaw = await fetchTravelpayouts(
+      directRaw = await fetchAcrossMonths(
         token,
-        { ...baseParams, one_way: 'true', direct: 'true', limit: '15' },
-        0,
-        expectedDest
+        { ...baseParams, one_way: 'true', direct: 'true' },
+        months30,
+        { ...baseFilter, maxStops: 0 }
       );
     }
 
