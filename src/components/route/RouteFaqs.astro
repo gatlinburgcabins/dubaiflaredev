@@ -10,68 +10,76 @@ interface Props {
 }
 
 const { originCity, destCity, faqs, otherRoutes } = Astro.props;
+const hasFaqs = Array.isArray(faqs) && faqs.length > 0;
+const hasOtherRoutes = Array.isArray(otherRoutes) && otherRoutes.length > 0;
 ---
 
-<section class="bg-dhaka-mist py-12 text-left">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-    <div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
-        {originCity} to {destCity} Flight FAQs
-      </h2>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1">
-        Quick answers before you book your itinerary to Bangladesh.
-      </p>
-    </div>
-
-    <div class="divide-y divide-dhaka-border border-y border-dhaka-border">
-      {faqs.map((faq, idx) => (
-        <details class="group" open={idx === 0}>
-          <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
-            <h3 class="text-sm sm:text-[15px] font-bold text-dhaka-night group-hover:text-dhaka-green group-open:text-dhaka-green transition-colors leading-snug">
-              {faq.q}
-            </h3>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              aria-hidden="true"
-              class="w-4 h-4 text-slate-400 group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-          </summary>
-          <div class="pb-5 pr-4 sm:pr-8 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
-            {faq.a}
+{(hasFaqs || hasOtherRoutes) && (
+  <section aria-label={`${originCity} to ${destCity} flight FAQs`} class="bg-dubai-mist py-12 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      {hasFaqs && (
+        <>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
+              {originCity} to {destCity} Flight FAQs
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Quick answers before you book your itinerary to {destCity}.
+            </p>
           </div>
-        </details>
-      ))}
-    </div>
 
-    {otherRoutes.length > 0 && (
-      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-extrabold uppercase tracking-wider text-slate-500 mr-1">
-            More Routes:
-          </span>
-          {otherRoutes.map((r) => (
-            <a
-              href={`/flights/${r.slug}/`}
-              class="px-3.5 py-1.5 rounded-full bg-white border border-dhaka-border hover:border-dhaka-green hover:text-dhaka-green font-bold text-dhaka-night transition"
-            >
-              {r.originCity} → {r.destCity} ({r.originCode})
-            </a>
-          ))}
+          <div class="divide-y divide-dubai-border border-y border-dubai-border">
+            {faqs.map((faq, idx) => (
+              <details class="group" open={idx === 0}>
+                <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
+                  <h3 class="text-sm sm:text-[15px] font-bold text-dubai-night group-hover:text-dubai-navy group-open:text-dubai-navy transition-colors leading-snug">
+                    {faq.q}
+                  </h3>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    aria-hidden="true"
+                    class="w-4 h-4 text-slate-400 group-open:text-dubai-navy group-open:rotate-180 transition-transform duration-200 shrink-0"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </summary>
+                <div class="pb-5 pr-4 sm:pr-8 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                  {faq.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </>
+      )}
+
+      {hasOtherRoutes && (
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+              More Routes:
+            </span>
+            {otherRoutes.map((r) => (
+              <a
+                href={`/flights/${r.slug}/`}
+                class="px-3.5 py-1.5 rounded-full bg-white border border-dubai-border hover:border-dubai-navy hover:text-dubai-navy font-bold text-dubai-night transition"
+              >
+                {r.originCity} → {r.destCity} ({r.originCode})
+              </a>
+            ))}
+          </div>
+          <a href="/flights/" class="font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition shrink-0">
+            View All Routes →
+          </a>
         </div>
-        <a href="/flights/" class="font-extrabold text-dhaka-green hover:underline shrink-0">
-          View All Routes →
-        </a>
-      </div>
-    )}
-  </div>
-</section>
+      )}
+    </div>
+  </section>
+)}
 
 <style>
   details > summary::-webkit-details-marker {
