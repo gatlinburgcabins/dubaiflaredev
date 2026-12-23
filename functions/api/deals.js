@@ -13,6 +13,9 @@ const CITY_HUB_MAP = {
 };
 
 const UAE_AIRPORTS = new Set(['DXB', 'DWC', 'AUH', 'SHJ', 'RKT', 'AAN']);
+// Point-to-point regional LCCs that do not operate connecting interline itineraries to UAE
+const SELF_TRANSFER_ONLY_CARRIERS = new Set(['U2', 'FR', 'LS', 'VY']);
+const MAX_CACHE_AGE_MS = 72 * 3600 * 1000;
 
 const CURRENCY_SYMBOLS = {
   GBP: '£',
@@ -40,7 +43,7 @@ const AIRLINE_NAMES = {
   SV: 'Saudia', BA: 'British Airways', VS: 'Virgin Atlantic',
   AC: 'Air Canada', AZ: 'ITA Airways', LH: 'Lufthansa', AF: 'Air France',
   KL: 'KLM', LX: 'SWISS', OS: 'Austrian Airlines', SN: 'Brussels Airlines',
-  EW: 'Eurowings', DE: 'Condor', FR: 'Ryanair', U2: 'easyJet',
+  EW: 'Eurowings', DE: 'Condor', FR: 'Ryanair', U2: 'easyJet', LS: 'Jet2.com',
   W6: 'Wizz Air', W9: 'Wizz Air UK', PC: 'Pegasus Airlines', VY: 'Vueling',
   IB: 'Iberia', TP: 'TAP Air Portugal', SK: 'SAS', AY: 'Finnair',
   LO: 'LOT Polish Airlines', MH: 'Malaysia Airlines', CX: 'Cathay Pacific', TG: 'Thai Airways',
@@ -57,6 +60,7 @@ const AIRLINE_NAMES = {
   NH: 'ANA', VN: 'Vietnam Airlines', PR: 'Philippine Airlines', GA: 'Garuda Indonesia',
   PK: 'PIA', PA: 'Airblue', ER: 'SereneAir', '9P': 'Fly Jinnah',
   KB: 'Drukair', H9: 'Himalaya Airlines', RA: 'Nepal Airlines', SU: 'Aeroflot',
+  BT: 'airBaltic', HV: 'Transavia',
 };
 
 const jsonResponse = (data, status = 200, extraHeaders = {}) =>
@@ -138,7 +142,7 @@ const mapDealItem = (item, currencyUpper, searchHost, currentDubaiYear) => {
   };
 };
 
-const fetchTravelpayouts = async (token, paramsObj, todayDubaiISO, maxStops = 2) => {
+const fetchTravelpayouts = async (token, paramsObj, todayDubaiISO, maxStops = 1, expectedDest = '') => {
   const apiUrl = new URL('https://api.travelpayouts.com/aviasales/v3/prices_for_dates');
   Object.entries(paramsObj).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== '') {
@@ -166,9 +170,24 @@ const fetchTravelpayouts = async (token, paramsObj, todayDubaiISO, maxStops = 2)
 
     return json.data.filter((item) => {
       if (!item || !item.price || Number(item.price) <= 0) return false;
+
       const outStops = Number(item.transfers ?? 0);
       const retStops = item.return_transfers != null ? Number(item.return_transfers) : 0;
       if (outStops > maxStops || retStops > maxStops) return false;
+
+      const code = String(item.airline || '').toUpperCase();
+      if ((outStops >= 1 || retStops >= 1) && SELF_TRANSFER_ONLY_CARRIERS.has(code)) {
+        return false;
+      }
+
+      if (expectedDest && item.destination_airport) {
+        if (String(item.destination_airport).toUpperCase() !== expectedDest) return false;
+      }
+
+      if (item.found_at) {
+        const foundMs = Date.parse(String(item.found_at));
+        if (Number.isFinite(foundMs) && nowMs - foundMs > MAX_CACHE_AGE_MS) return false;
+      }
 
       if (item.expires_at) {
         const expMs = Date.parse(String(item.expires_at));
@@ -235,7 +254,6 @@ export async function onRequestGet(context) {
   const currencyUpper = CURRENCY_SYMBOLS[rawCurrency] ? rawCurrency : 'USD';
   const currencyLower = currencyUpper.toLowerCase();
 
-  // Auto-allow any valid 3-letter IATA airport connected to UAE/Dubai
   const isValidRoute =
     /^[A-Z]{3}$/.test(rawOrigin) &&
     /^[A-Z]{3}$/.test(dest) &&
@@ -262,7 +280,7 @@ export async function onRequestGet(context) {
   const currentDubaiYear = Number(todayDubai.slice(0, 4));
   const cache = caches.default;
   const cacheKey = new Request(
-    `${url.origin}/api/deals?origin=${rawOrigin}&dest=${dest}&currency=${currencyUpper}&d=${todayDubai}&v=7`,
+    `${url.origin}/api/deals?origin=${rawOrigin}&dest=${dest}&currency=${currencyUpper}&d=${todayDubai}&v=8`,
     { method: 'GET' }
   );
   const cached = await cache.match(cacheKey);
@@ -270,6 +288,7 @@ export async function onRequestGet(context) {
 
   const queryOrigin = CITY_HUB_MAP[rawOrigin] || rawOrigin;
   const queryDest = CITY_HUB_MAP[dest] || dest;
+  const expectedDest = queryDest === dest ? dest : '';
   const searchHost = (env.WHITE_LABEL_URL || 'https://search.dubaifares.com').replace(/\/$/, '');
 
   const baseParams = {
@@ -284,19 +303,22 @@ export async function onRequestGet(context) {
       env.TRAVELPAYOUTS_TOKEN,
       { ...baseParams, one_way: 'false', direct: 'false', limit: '30' },
       todayDubai,
-      2
+      1,
+      expectedDest
     ),
     fetchTravelpayouts(
       env.TRAVELPAYOUTS_TOKEN,
       { ...baseParams, one_way: 'true', direct: 'false', limit: '30' },
       todayDubai,
-      2
+      1,
+      expectedDest
     ),
     fetchTravelpayouts(
       env.TRAVELPAYOUTS_TOKEN,
       { ...baseParams, one_way: 'false', direct: 'true', limit: '20' },
       todayDubai,
-      0
+      0,
+      expectedDest
     ),
   ]);
 
@@ -317,13 +339,15 @@ export async function onRequestGet(context) {
         env.TRAVELPAYOUTS_TOKEN,
         { ...exactParams, one_way: 'false', direct: 'false', limit: '20' },
         todayDubai,
-        2
+        1,
+        dest
       ),
       fetchTravelpayouts(
         env.TRAVELPAYOUTS_TOKEN,
         { ...exactParams, one_way: 'true', direct: 'false', limit: '20' },
         todayDubai,
-        2
+        1,
+        dest
       ),
     ]);
     roundRaw = r2.status === 'fulfilled' ? r2.value : [];
@@ -335,7 +359,8 @@ export async function onRequestGet(context) {
       env.TRAVELPAYOUTS_TOKEN,
       { ...baseParams, one_way: 'true', direct: 'true', limit: '15' },
       todayDubai,
-      0
+      0,
+      expectedDest
     );
   }
 
