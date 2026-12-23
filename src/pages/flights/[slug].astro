@@ -78,11 +78,29 @@ const whiteLabelUrl = (
   'https://search.dubaifares.com'
 ).replace(/\/$/, '');
 
+// Build route-specific regular airlines first so both SSR & live deals filter strictly to these carriers
+const airlineRows = buildAirlineRows({
+  airlineOptions: d.airlineOptions,
+  airlines: d.airlines,
+  direct,
+  duration,
+  originCode,
+  destCode,
+});
+const allowedAirlines = Array.from(
+  new Set(airlineRows.map((a) => a.code.trim().toUpperCase()).filter(Boolean))
+);
+const airlineNames = airlineRows.map((a) => a.name);
+const routeSummary =
+  d.routeSummary ||
+  `Compare ${airlineNames.slice(0, 4).join(', ')} flying between ${originAirport} (${originCode}) and ${destAirport} (${destCode}).`;
+
 const ssrDeals = await fetchRouteDeals({
   origin: originCode,
   dest: destCode,
   currency: apiCurrency,
   searchHost: whiteLabelUrl,
+  allowedAirlines,
 });
 
 // Single source of truth for Hero Starting Fare, Meta Description & Page Title
@@ -135,19 +153,6 @@ const initialFareLabel = ssrDeals.lowestRound
 const initialFareValue = ssrDeals.lowestAny
   ? `From ${ssrDeals.lowestAny.symbol}${ssrDeals.lowestAny.price.toLocaleString('en-US')}`
   : typicalFare || bestMonths;
-
-const airlineRows = buildAirlineRows({
-  airlineOptions: d.airlineOptions,
-  airlines: d.airlines,
-  direct,
-  duration,
-  originCode,
-  destCode,
-});
-const airlineNames = airlineRows.map((a) => a.name);
-const routeSummary =
-  d.routeSummary ||
-  `Compare ${airlineNames.slice(0, 4).join(', ')} flying between ${originAirport} (${originCode}) and ${destAirport} (${destCode}).`;
 
 const { nowDubaiISO, monthPoints, seasonLinePath, seasonAreaPath } = buildMonthTrends({
   originCode,
@@ -304,6 +309,7 @@ const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
     ssrSearchHref={ssrSearchHref}
     typicalFare={typicalFare}
     bestMonths={bestMonths}
+    allowedAirlines={allowedAirlines}
   />
 
   <!-- BAND 3: Airlines Table + Corridor Playbook -->
