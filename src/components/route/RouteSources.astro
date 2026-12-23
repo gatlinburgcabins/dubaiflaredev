@@ -9,73 +9,148 @@ interface SourceItem {
 
 interface Props {
   updatedLabel?: string;
+  updatedAtISO?: string;
   sources?: SourceItem[] | null;
+  useDubaiFallback?: boolean;
 }
 
-const { updatedLabel = 'Dec 2026', sources = [] } = Astro.props;
-const validSources = Array.isArray(sources)
-  ? sources.filter((s) => s?.title?.trim() && s?.url?.trim())
+const DEFAULT_DUBAI_SOURCES: SourceItem[] = [
+  {
+    title: 'Dubai Airports — Official DXB & DWC Passenger Guide',
+    description:
+      'Official terminal directories (T1, T2, T3), Dubai Metro connections, baggage services, and real-time airport operations.',
+    domain: 'dubaiairports.ae',
+    url: 'https://www.dubaiairports.ae/',
+  },
+  {
+    title: 'GDRFA Dubai — Official UAE Visa & Entry Requirements',
+    description:
+      'Authoritative entry permit rules, tourist visa guidelines, and passport validity requirements for arrivals in Dubai.',
+    domain: 'gdrfad.gov.ae',
+    url: 'https://www.gdrfad.gov.ae/en',
+  },
+];
+
+const {
+  updatedLabel,
+  updatedAtISO,
+  sources = [],
+  useDubaiFallback = true,
+} = Astro.props;
+
+const isSafeHttpUrl = (url: string): boolean => /^https?:\/\//i.test(url.trim());
+
+const cmsSources = Array.isArray(sources)
+  ? sources.filter((s) => s?.title?.trim() && s?.url?.trim() && isSafeHttpUrl(s.url))
   : [];
+
+const validSources =
+  cmsSources.length > 0 ? cmsSources : useDubaiFallback ? DEFAULT_DUBAI_SOURCES : [];
+
+const getDomain = (src: SourceItem): string => {
+  if (src.domain?.trim()) return src.domain.trim().replace(/^www\./, '');
+  try {
+    return new URL(src.url).hostname.replace(/^www\./, '');
+  } catch {
+    return src.url;
+  }
+};
+
+const getAuthorityLabel = (domain: string): string => {
+  const d = domain.toLowerCase();
+  if (d.includes('.gov') || d === 'u.ae') return 'Government Authority';
+  if (d.includes('airport') || d === 'iata.org' || d.includes('heathrow') || d.includes('dubaiairports')) {
+    return 'Airport & Aviation';
+  }
+  if (
+    d.includes('emirates.com') ||
+    d.includes('flydubai.com') ||
+    d.includes('britishairways.com') ||
+    d.includes('etihad.com') ||
+    d.includes('qatarairways.com')
+  ) {
+    return 'Operating Airline';
+  }
+  return 'Official Source';
+};
 ---
 
 {validSources.length > 0 && (
-  <section aria-label="Sources and Official Information" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-dhaka-border/60 text-left">
-    <div class="inline-flex items-center gap-1.5 bg-white border border-dhaka-border text-dhaka-night text-xs font-semibold px-3 py-1 rounded-full mb-4">
-      <svg class="w-3.5 h-3.5 text-dhaka-green shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-      </svg>
-      <span>Verified Sources • Last Updated {updatedLabel}</span>
-    </div>
-
-    <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
-      Sources &amp; Official Information
-    </h2>
-    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-2xl">
-      Information on this page is verified and cross-referenced with official travel, airline, and governmental authorities:
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5">
-      {validSources.map((src) => {
-        const displayDomain =
-          src.domain?.trim() ||
-          (() => {
-            try {
-              return new URL(src.url).hostname.replace(/^www\./, '');
-            } catch {
-              return src.url;
-            }
-          })();
-
-        return (
-          <a
-            href={src.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group bg-white border border-dhaka-border hover:border-dhaka-green rounded-xl p-4 transition flex flex-col justify-between gap-2"
-          >
-            <div>
-              <h3 class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green transition">
-                {src.title}
-              </h3>
-              {src.description && (
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                  {src.description}
-                </p>
+  <section
+    aria-labelledby="route-sources-heading"
+    class="bg-white border-t border-dubai-border text-left"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="inline-flex items-center gap-1.5 bg-dubai-mist border border-dubai-border text-dubai-night text-xs font-semibold px-3 py-1 rounded-full mb-4">
+        <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        </svg>
+        <span>
+          Verified Authorities
+          {updatedLabel && (
+            <>
+              {' • '}
+              {updatedAtISO ? (
+                <time datetime={updatedAtISO}>Last Verified {updatedLabel}</time>
+              ) : (
+                <span>Last Verified {updatedLabel}</span>
               )}
-            </div>
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 group-hover:text-dhaka-green mt-1">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-              </svg>
-              <span>{displayDomain}</span>
-            </div>
-          </a>
-        );
-      })}
-    </div>
+            </>
+          )}
+        </span>
+      </div>
 
-    <p class="text-[11px] text-slate-500 mt-5">
-      Notice: Flight schedules, airline baggage rules, and visa requirements can change without notice. Always verify exact conditions with your operating carrier before travel.
-    </p>
+      <h2 id="route-sources-heading" class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
+        Sources &amp; Official Information
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-2xl">
+        Flight, terminal, and entry details on this page are cross-referenced with official aviation, airline, and UAE government authorities:
+      </p>
+
+      <ul class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5 list-none p-0">
+        {validSources.map((src) => {
+          const displayDomain = getDomain(src);
+          const badgeLabel = getAuthorityLabel(displayDomain);
+
+          return (
+            <li class="relative group bg-dubai-mist/40 hover:bg-white border border-dubai-border hover:border-dubai-navy rounded-xl p-4 transition flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-dubai-navy-soft text-dubai-navy">
+                    {badgeLabel}
+                  </span>
+                </div>
+                <h3 class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy transition leading-snug">
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline"
+                  >
+                    {src.title}
+                  </a>
+                </h3>
+                {src.description && (
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    {src.description}
+                  </p>
+                )}
+              </div>
+
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 group-hover:text-dubai-navy mt-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+                <span>{displayDomain}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p class="text-[11px] text-slate-500 mt-5 leading-relaxed">
+        Notice: Flight schedules, DXB/DWC terminal assignments, baggage allowances, and UAE entry rules can change without notice. Always confirm exact requirements with your operating carrier before travel.
+      </p>
+    </div>
   </section>
 )}
