@@ -88,6 +88,8 @@ const ssrDeals = await fetchRouteDeals({
 // Single source of truth for Hero Starting Fare, Meta Description & Page Title
 const cheapestOneWay = ssrDeals.tabs.oneway?.[0] || null;
 const cheapestReturn = ssrDeals.lowestRound || null;
+const typicalMatch = typicalFare.match(/[\d,]+/);
+const typicalStartNum = typicalMatch ? Number(typicalMatch[0].replace(/,/g, '')) : 0;
 
 let heroFareLabel = '';
 let heroFareValue = '';
@@ -106,6 +108,11 @@ if (cheapestOneWay && (!cheapestReturn || cheapestOneWay.price <= cheapestReturn
 } else if (d.startingFare) {
   const fmt = Number(d.startingFare).toLocaleString('en-US');
   heroFareLabel = 'One-way fares starting from';
+  heroFareValue = `${apiCurrency} ${fmt}*`;
+  pageTitleSuffix = ` from ${ssrDeals.symbol}${fmt}`;
+} else if (Number.isFinite(typicalStartNum) && typicalStartNum > 0) {
+  const fmt = typicalStartNum.toLocaleString('en-US');
+  heroFareLabel = 'Return fares starting from';
   heroFareValue = `${apiCurrency} ${fmt}*`;
   pageTitleSuffix = ` from ${ssrDeals.symbol}${fmt}`;
 }
