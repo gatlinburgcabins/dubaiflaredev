@@ -238,12 +238,12 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         </div>
       )}
 
-      <div class="max-w-3xl">
+      <div class={customHeadline ? 'w-full' : 'max-w-3xl'}>
         <h1
-          class={`font-extrabold tracking-tight text-white leading-tight [text-shadow:0_2px_10px_rgba(5,17,41,0.35)] ${
-            compact
-              ? 'text-2xl sm:text-4xl'
-              : 'text-3xl sm:text-4xl lg:text-[42px]'
+          class={`tracking-tight text-white [text-shadow:0_2px_10px_rgba(5,17,41,0.35)] ${
+            customHeadline
+              ? 'font-bold text-[22px] sm:text-[28px] lg:text-[32px] leading-[1.25] text-balance'
+              : 'font-extrabold text-3xl sm:text-4xl lg:text-[42px] leading-tight'
           }`}
         >
           {headline}
