@@ -205,8 +205,8 @@ const ssrSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode);
 const businessSearchHref = buildRouteSearchLink(whiteLabelUrl, originCode, destCode, 'c');
 
 const alternateHubs: AlternateHub[] = [
-  { code: 'DXB', city: 'Dubai (DXB)' },
-  { code: 'DWC', city: 'Al Maktoum (DWC)' },
+  { code: 'DXB', city: 'Dubai' },
+  { code: 'DWC', city: 'Al Maktoum' },
   { code: 'AUH', city: 'Abu Dhabi' },
   { code: 'SHJ', city: 'Sharjah' },
 ]
@@ -312,8 +312,8 @@ const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
     allowedAirlines={allowedAirlines}
   />
 
-  <!-- BAND 3: Airlines Table + Corridor Playbook -->
-  <div class="bg-dubai-mist pb-12 text-left">
+  <!-- BAND 3: Airlines Grid + Corridor Playbook -->
+  <div class="bg-dubai-mist pb-10 sm:pb-12 text-left">
     <RouteAirlinesTable
       originCode={originCode}
       originCity={originCity}
@@ -341,8 +341,8 @@ const safeSchema = JSON.stringify(routeSchema).replace(/</g, '\\u003c');
   </div>
 
   <!-- BAND 4: 12-Month Seasonality Graph + Editorial Guide & Sidebar -->
-  <div class="bg-white border-y border-dubai-border py-12 text-left">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+  <div class="bg-white border-y border-dubai-border py-8 sm:py-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
       <RouteSeasonalityChart
         originCode={originCode}
         originCity={originCity}
