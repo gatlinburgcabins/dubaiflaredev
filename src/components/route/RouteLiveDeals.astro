@@ -80,6 +80,14 @@ const hasSsrDeals =
   ssrDeals.tabs.oneway.length > 0 ||
   ssrDeals.tabs.direct.length > 0;
 
+// Mobile: horizontal snap swipe (compact height, all 6 cards stay visible in DOM for SEO)
+// Tablet/Desktop: 2-column / 3-column grid
+const DEAL_GRID_CLASS =
+  'flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-2 md:pb-0 scroll-pl-4 sm:scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+
+const DEAL_CARD_CLASS =
+  'w-[82vw] max-w-[320px] sm:w-[300px] md:w-auto md:max-w-none shrink-0 snap-start bg-dubai-mist/50 hover:bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl p-4 sm:p-5 hover:shadow-sm transition flex flex-col justify-between gap-3.5 sm:gap-4';
+
 const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
 ---
 
@@ -97,9 +105,9 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
   data-fallback-fare-value={typicalFare || bestMonths}
   data-fallback-fare-highlight={typicalFare ? '1' : '0'}
   aria-label={`Recent flight deals from ${originCity} to ${destCity}`}
-  class={`${hasSsrDeals ? '' : 'hidden '}bg-white border-y border-dubai-border py-12 text-left`}
+  class={`${hasSsrDeals ? '' : 'hidden '}bg-white border-y border-dubai-border py-10 sm:py-12 text-left overflow-x-hidden`}
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
@@ -110,34 +118,42 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
         </p>
       </div>
 
-      <div id="liveDealTabs" class="inline-flex items-center bg-dubai-mist border border-dubai-border rounded-xl p-1 gap-1 self-start md:self-auto shrink-0">
-        {(['round', 'oneway', 'direct'] as const).map((tabKey) => {
-          const tabLabels = { round: 'Return', oneway: 'One-way', direct: 'Direct' };
-          const count = ssrDeals.tabs[tabKey]?.length || 0;
-          const isActive = initialActiveTab === tabKey;
-          return (
-            <button
-              type="button"
-              data-deal-tab={tabKey}
-              class={`${count === 0 ? 'hidden ' : ''}px-3.5 py-2 rounded-lg text-xs transition cursor-pointer ${
-                isActive
-                  ? 'font-extrabold bg-dubai-navy text-white shadow-2xs'
-                  : 'font-bold text-slate-600 hover:text-dubai-navy'
-              }`}
-            >
-              {tabLabels[tabKey]}{' '}
-              <span data-tab-count={tabKey} class="opacity-85">
-                {count > 0 ? `(${count})` : ''}
-              </span>
-            </button>
-          );
-        })}
+      <div class="flex items-center justify-between gap-3 w-full md:w-auto">
+        <div id="liveDealTabs" class="inline-flex items-center bg-dubai-mist border border-dubai-border rounded-xl p-1 gap-1 shrink-0">
+          {(['round', 'oneway', 'direct'] as const).map((tabKey) => {
+            const tabLabels = { round: 'Return', oneway: 'One-way', direct: 'Direct' };
+            const count = ssrDeals.tabs[tabKey]?.length || 0;
+            const isActive = initialActiveTab === tabKey;
+            return (
+              <button
+                type="button"
+                data-deal-tab={tabKey}
+                class={`${count === 0 ? 'hidden ' : ''}px-3 sm:px-3.5 py-2 rounded-lg text-xs transition cursor-pointer ${
+                  isActive
+                    ? 'font-extrabold bg-dubai-navy text-white shadow-2xs'
+                    : 'font-bold text-slate-600 hover:text-dubai-navy'
+                }`}
+              >
+                {tabLabels[tabKey]}{' '}
+                <span data-tab-count={tabKey} class="opacity-85">
+                  {count > 0 ? `(${count})` : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span id="liveDealsSwipeHint" class="md:hidden text-[11px] font-bold text-slate-400 shrink-0">
+          Swipe →
+        </span>
       </div>
     </div>
 
     <div
       id="liveDealsGrid"
-      class={initialDealsList.length > 0 ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' : 'hidden'}
+      data-grid-class={DEAL_GRID_CLASS}
+      data-card-class={DEAL_CARD_CLASS}
+      class={initialDealsList.length > 0 ? DEAL_GRID_CLASS : 'hidden'}
     >
       {initialDealsList.map((item) => {
         const dateStr = item.returnLabel ? `${item.departLabel} – ${item.returnLabel}` : item.departLabel;
@@ -148,7 +164,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
         const durationLabel = getDurationLabel(item);
 
         return (
-          <article class="bg-dubai-mist/50 hover:bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl p-5 hover:shadow-sm transition flex flex-col justify-between gap-4">
+          <article class={DEAL_CARD_CLASS}>
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-lg bg-white border border-dubai-border flex items-center justify-center p-1 shrink-0">
@@ -169,7 +185,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
                   <h3 class="text-sm font-extrabold text-dubai-night truncate" title={airlineLabel}>
                     {airlineLabel}
                   </h3>
-                  <span class="text-[11px] text-slate-500 block">
+                  <span class="text-[11px] text-slate-500 block truncate">
                     {item.originAirport} → {item.destAirport}
                     {item.flightNumber ? ` · ${multi ? '1st leg ' : ''}${item.flightNumber}` : ''}
                     {multi ? ' · Multi-airline' : ''}
@@ -188,7 +204,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
               )}
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
               <span class="font-bold text-dubai-night">{dateStr}</span>
               {durationLabel && (
                 <>
@@ -333,10 +349,19 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
 
     const grid = document.getElementById('liveDealsGrid');
     const emptyBox = document.getElementById('liveDealsEmpty');
+    const swipeHint = document.getElementById('liveDealsSwipeHint');
     const tabButtons = Array.from(dealsSection.querySelectorAll<HTMLButtonElement>('[data-deal-tab]'));
     const fareLabelEl = document.getElementById('routeFareLabel');
     const fareValueEl = document.getElementById('routeFareValue');
     const ssrStore = document.getElementById('ssrDealsDataStore');
+
+    const gridLayoutClass =
+      grid?.getAttribute('data-grid-class') ||
+      'flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-2 md:pb-0 scroll-pl-4 sm:scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+
+    const cardLayoutClass =
+      grid?.getAttribute('data-card-class') ||
+      'w-[82vw] max-w-[320px] sm:w-[300px] md:w-auto md:max-w-none shrink-0 snap-start bg-dubai-mist/50 hover:bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl p-4 sm:p-5 hover:shadow-sm transition flex flex-col justify-between gap-3.5 sm:gap-4';
 
     const pruneStaleDeals = (rawTabs: Partial<TabsMap> | null | undefined): TabsMap => {
       const clean: TabsMap = { round: [], oneway: [], direct: [] };
@@ -423,7 +448,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
         const isEmptyTab = tabsData[tabKey].length === 0;
         btn.className =
           (isEmptyTab ? 'hidden ' : '') +
-          'px-3.5 py-2 rounded-lg text-xs transition cursor-pointer ' +
+          'px-3 sm:px-3.5 py-2 rounded-lg text-xs transition cursor-pointer ' +
           (isMatch
             ? 'font-extrabold bg-dubai-navy text-white shadow-2xs'
             : 'font-bold text-slate-600 hover:text-dubai-navy');
@@ -433,11 +458,13 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
       if (!list.length) {
         grid.className = 'hidden';
         emptyBox.classList.remove('hidden');
+        swipeHint?.classList.add('hidden');
         return;
       }
 
       emptyBox.classList.add('hidden');
-      grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+      grid.className = gridLayoutClass;
+      swipeHint?.classList.toggle('hidden', list.length <= 1);
 
       grid.innerHTML = list
         .map((item) => {
@@ -464,7 +491,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
           const dealHref = safeHref(item.searchUrl, searchHost);
 
           return `
-            <article class="bg-dubai-mist/50 hover:bg-white border border-dubai-border hover:border-dubai-navy/40 rounded-2xl p-5 hover:shadow-sm transition flex flex-col justify-between gap-4">
+            <article class="${cardLayoutClass}">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-9 h-9 rounded-lg bg-white border border-dubai-border flex items-center justify-center p-1 shrink-0">
@@ -483,7 +510,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
                   </div>
                   <div class="min-w-0">
                     <h3 class="text-sm font-extrabold text-dubai-night truncate" title="${esc(airlineLabel)}">${esc(airlineLabel)}</h3>
-                    <span class="text-[11px] text-slate-500 block">
+                    <span class="text-[11px] text-slate-500 block truncate">
                       ${esc(item.originAirport)} → ${esc(item.destAirport)}${flightPart}${multiPart}
                     </span>
                   </div>
@@ -491,7 +518,7 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
                 ${stopBadge}
               </div>
 
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
                 <span class="font-bold text-dubai-night">${dateStr}</span>
                 ${durationLabel ? `<span class="text-slate-300">•</span><span>${esc(durationLabel)}</span>` : ''}
                 <span class="text-slate-300">•</span>
