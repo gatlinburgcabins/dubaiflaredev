@@ -32,7 +32,6 @@ const {
   feederAirlines,
 } = Astro.props;
 
-// Regional / short-haul carriers that typically operate feeder legs rather than full-route intercontinental connections
 const DEFAULT_FEEDER_AIRLINES = [
   'U2', 'FR', 'VY', 'NK', 'F9', 'B6', 'WS', 'AK', 'FD', 'TR',
 ];
@@ -356,20 +355,38 @@ const safeSsrDealsJson = JSON.stringify(ssrDeals.tabs).replace(/</g, '\\u003c');
     };
 
     const syncSummaryFare = (tabsObj: TabsMap) => {
-      if (!fareLabelEl || !fareValueEl) return;
       const bestRound = tabsObj.round[0];
-      const bestAny = bestRound || tabsObj.oneway[0] || tabsObj.direct[0];
-      if (bestAny) {
-        fareLabelEl.textContent = bestRound ? 'Lowest Recent Return' : 'Lowest Recent One-Way';
-        fareValueEl.textContent = `From ${bestAny.symbol}${fmtPrice(bestAny.price)}`;
-        fareValueEl.classList.remove('text-dubai-night');
-        fareValueEl.classList.add('text-dubai-amber');
-      } else {
-        fareLabelEl.textContent = dealsSection.getAttribute('data-fallback-fare-label') || 'Best Value Months';
-        fareValueEl.textContent = dealsSection.getAttribute('data-fallback-fare-value') || '';
-        const isHighlight = dealsSection.getAttribute('data-fallback-fare-highlight') === '1';
-        fareValueEl.classList.toggle('text-dubai-amber', isHighlight);
-        fareValueEl.classList.toggle('text-dubai-night', !isHighlight);
+      const bestOneWay = tabsObj.oneway[0];
+      const bestAny = bestRound || bestOneWay || tabsObj.direct[0];
+
+      if (fareLabelEl && fareValueEl) {
+        if (bestAny) {
+          fareLabelEl.textContent = bestRound ? 'Lowest Recent Return' : 'Lowest Recent One-Way';
+          fareValueEl.textContent = `From ${bestAny.symbol}${fmtPrice(bestAny.price)}`;
+          fareValueEl.classList.remove('text-dubai-night');
+          fareValueEl.classList.add('text-dubai-amber');
+        } else {
+          fareLabelEl.textContent = dealsSection.getAttribute('data-fallback-fare-label') || 'Best Value Months';
+          fareValueEl.textContent = dealsSection.getAttribute('data-fallback-fare-value') || '';
+          const isHighlight = dealsSection.getAttribute('data-fallback-fare-highlight') === '1';
+          fareValueEl.classList.toggle('text-dubai-amber', isHighlight);
+          fareValueEl.classList.toggle('text-dubai-night', !isHighlight);
+        }
+      }
+
+      const heroFareBox = document.getElementById('heroFareBox');
+      const heroFareLabelEl = document.getElementById('heroFareLabel');
+      const heroFareValueEl = document.getElementById('heroFareValue');
+      if (heroFareBox && heroFareLabelEl && heroFareValueEl) {
+        if (bestOneWay && (!bestRound || bestOneWay.price <= bestRound.price)) {
+          heroFareLabelEl.textContent = 'One-way fares starting from';
+          heroFareValueEl.textContent = `${curr} ${fmtPrice(bestOneWay.price)}*`;
+          heroFareBox.classList.remove('hidden');
+        } else if (bestRound) {
+          heroFareLabelEl.textContent = 'Return fares starting from';
+          heroFareValueEl.textContent = `${curr} ${fmtPrice(bestRound.price)}*`;
+          heroFareBox.classList.remove('hidden');
+        }
       }
     };
 
