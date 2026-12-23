@@ -7,7 +7,7 @@ interface Props {
   originCity: string;
   destCode: string;
   destCity: string;
-  routeSummary: string;
+  routeSummary?: string;
   airlineRows: AirlineRow[];
   ssrSearchHref: string;
   whiteLabelUrl: string;
@@ -18,7 +18,6 @@ const {
   originCity,
   destCode,
   destCity,
-  routeSummary,
   airlineRows,
   ssrSearchHref,
   whiteLabelUrl,
@@ -42,18 +41,13 @@ const lgColsClass =
   <section
     id="routeAirlinesSection"
     aria-label={`Popular airlines flying from ${originCity} to ${destCity}`}
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 space-y-4 sm:space-y-5"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 space-y-5 sm:space-y-6"
   >
-    <div class="space-y-1 max-w-3xl">
-      <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
-        Popular Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
-      </h2>
-      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        {routeSummary}
-      </p>
-    </div>
+    <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight text-center">
+      Popular Airlines Flying {originCity} ({originCode}) to {destCity} ({destCode})
+    </h2>
 
-    <div class={`grid grid-cols-3 sm:grid-cols-4 ${lgColsClass} gap-2.5 sm:gap-4`}>
+    <div class={`grid grid-cols-3 sm:grid-cols-4 ${lgColsClass} gap-2.5 sm:gap-4 mx-auto`}>
       {airlineRows.map((airline) => {
         const codeUpper = airline.code.toUpperCase();
 
