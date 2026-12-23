@@ -69,9 +69,10 @@ const whiteLabelUrl = (
 
 const headline = customHeadline || heroData?.headline || 'Fly smart to Dubai';
 const subheadline =
-  customSubheadline ||
-  heroData?.subheadline ||
-  'Compare non-stop & 1-stop fares to Dubai (DXB) from the UK, USA, India, Europe & worldwide';
+  customSubheadline !== undefined
+    ? customSubheadline
+    : heroData?.subheadline ||
+      'Compare non-stop & 1-stop fares to Dubai (DXB) from the UK, USA, India, Europe & worldwide';
 const heroBgImage = customBgImage || heroData?.backgroundImage || '/hero-bg.jpg';
 const defaultTripType = heroData?.defaultTripType === 'oneway' ? 'oneway' : 'round';
 const defaultOriginCode = (presetOriginCode || heroData?.defaultOriginCode || 'DXB').toUpperCase();
@@ -149,7 +150,7 @@ const ssrReturn = formatSSRDate(defaultReturnDays);
 const safeAirportsJson = JSON.stringify(airports).replace(/</g, '\\u003c');
 
 const bannerPaddingClass = compact
-  ? 'pt-10 sm:pt-14 pb-20 sm:pb-24'
+  ? 'pt-12 sm:pt-16 pb-20 sm:pb-24'
   : 'pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 lg:pb-32';
 const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
 ---
@@ -247,9 +248,11 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         >
           {headline}
         </h1>
-        <p class="mt-2 text-sm sm:text-base text-white/90 font-normal leading-relaxed max-w-2xl [text-shadow:0_1px_4px_rgba(5,17,41,0.45)]">
-          {subheadline}
-        </p>
+        {subheadline && (
+          <p class="mt-2 text-sm sm:text-base text-white/90 font-normal leading-relaxed max-w-2xl [text-shadow:0_1px_4px_rgba(5,17,41,0.45)]">
+            {subheadline}
+          </p>
+        )}
       </div>
     </div>
   </div>
