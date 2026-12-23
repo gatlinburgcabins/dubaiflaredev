@@ -59,30 +59,28 @@ const gridColsClass =
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 text-left space-y-4"
   >
     {(cleanEyebrow || cleanHeading || cleanSubtitle) && (
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          {cleanEyebrow && (
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
-              {cleanEyebrow}
-            </span>
-          )}
-          {cleanHeading && (
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight mt-0.5">
-              {cleanHeading}
-            </h2>
-          )}
-          {cleanSubtitle && (
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              {cleanSubtitle}
-            </p>
-          )}
-        </div>
+      <div>
+        {cleanEyebrow && (
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
+            {cleanEyebrow}
+          </span>
+        )}
+        {cleanHeading && (
+          <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight mt-0.5">
+            {cleanHeading}
+          </h2>
+        )}
+        {cleanSubtitle && (
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            {cleanSubtitle}
+          </p>
+        )}
       </div>
     )}
 
     {cleanHighlight && (
-      <div class="bg-dhaka-green-soft/60 border border-dhaka-green/30 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-dhaka-night leading-relaxed">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green block mb-1">
+      <div class="bg-dubai-amber-soft border border-dubai-amber/25 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-dubai-night leading-relaxed">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-amber block mb-1">
           Editor&apos;s Route Note
         </span>
         <p>{cleanHighlight}</p>
@@ -92,11 +90,11 @@ const gridColsClass =
     {customCards.length > 0 && (
       <div class={`grid gap-4 ${gridColsClass}`}>
         {customCards.map((card) => (
-          <div class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-2">
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-2.5 py-0.5 rounded-full">
+          <div class="bg-white border border-dubai-border rounded-2xl p-5 sm:p-6 shadow-2xs space-y-2.5">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy bg-dubai-navy-soft px-2.5 py-0.5 rounded-full">
               {card.tag}
             </span>
-            <h3 class="text-sm sm:text-base font-extrabold text-dhaka-night leading-snug">
+            <h3 class="text-sm sm:text-base font-extrabold text-dubai-night leading-snug">
               {card.title}
             </h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
