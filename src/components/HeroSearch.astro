@@ -151,8 +151,9 @@ const safeAirportsJson = JSON.stringify(airports).replace(/</g, '\\u003c');
 
 const bannerPaddingClass = compact
   ? 'pt-12 sm:pt-16 pb-20 sm:pb-24'
-  : 'pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 lg:pb-32';
-const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
+  : subheadline
+    ? 'pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 lg:pb-32'
+    : 'pt-16 sm:pt-24 lg:pt-28 pb-24 sm:pb-32 lg:pb-36';
 ---
 
 <section id="search" class="relative z-30 pb-6 sm:pb-10 bg-dubai-mist">
