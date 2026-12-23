@@ -29,6 +29,8 @@ interface Props {
   containerWidth?: 'max-w-7xl' | 'max-w-6xl';
   alertOrigin?: string;
   alertDest?: string;
+  heroFareLabel?: string;
+  heroFareValue?: string;
 }
 
 const {
@@ -50,6 +52,8 @@ const {
   containerWidth = 'max-w-7xl',
   alertOrigin,
   alertDest,
+  heroFareLabel,
+  heroFareValue,
 } = Astro.props;
 
 const resolvedBreadcrumbParentLabel =
@@ -149,9 +153,12 @@ const ssrDepart = formatSSRDate(defaultDepartDays);
 const ssrReturn = formatSSRDate(defaultReturnDays);
 const safeAirportsJson = JSON.stringify(airports).replace(/</g, '\\u003c');
 
+const hasHeroSubContent = Boolean(subheadline || heroFareValue);
 const bannerPaddingClass = compact
   ? 'pt-12 sm:pt-16 pb-20 sm:pb-24'
-  : 'pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 lg:pb-32';
+  : hasHeroSubContent
+    ? 'pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 lg:pb-32'
+    : 'pt-16 sm:pt-24 lg:pt-28 pb-24 sm:pb-32 lg:pb-36';
 const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
 ---
 
@@ -248,6 +255,16 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         >
           {headline}
         </h1>
+        {heroFareValue && (
+          <div class="mt-2.5 sm:mt-3 [text-shadow:0_2px_10px_rgba(5,17,41,0.55)]">
+            <span class="block text-xs sm:text-sm font-medium text-white/90 tracking-wide">
+              {heroFareLabel || 'Fares starting from'}
+            </span>
+            <span class="block text-2xl sm:text-[28px] lg:text-[32px] font-bold text-white leading-tight mt-0.5">
+              {heroFareValue}
+            </span>
+          </div>
+        )}
         {subheadline && (
           <p class="mt-2 text-sm sm:text-base text-white/90 font-normal leading-relaxed max-w-2xl [text-shadow:0_1px_4px_rgba(5,17,41,0.45)]">
             {subheadline}
@@ -651,7 +668,6 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
     </div>
   </div>
 </section>
-
 <script id="airportsDataStore" type="application/json" set:html={safeAirportsJson} />
 
 <script is:inline>
