@@ -245,7 +245,7 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         </div>
       )}
 
-      <div class={customHeadline ? 'w-full' : 'max-w-3xl'}>
+   <div class={customHeadline ? 'w-full' : 'max-w-3xl'}>
         <h1
           class={`tracking-tight text-white [text-shadow:0_2px_10px_rgba(5,17,41,0.35)] ${
             customHeadline
@@ -255,16 +255,6 @@ const widgetOverlapClass = compact ? '-mt-12 sm:-mt-14' : '-mt-11 sm:-mt-12';
         >
           {headline}
         </h1>
-        {heroFareValue && (
-          <div class="mt-2.5 sm:mt-3 [text-shadow:0_2px_10px_rgba(5,17,41,0.55)]">
-            <span class="block text-xs sm:text-sm font-medium text-white/90 tracking-wide">
-              {heroFareLabel || 'Fares starting from'}
-            </span>
-            <span class="block text-2xl sm:text-[28px] lg:text-[32px] font-bold text-white leading-tight mt-0.5">
-              {heroFareValue}
-            </span>
-          </div>
-        )}
         <div
           id="heroFareBox"
           class={`${heroFareValue ? '' : 'hidden '}mt-2.5 sm:mt-3 [text-shadow:0_2px_10px_rgba(5,17,41,0.55)]`}
