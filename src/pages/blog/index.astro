@@ -9,20 +9,20 @@ const allPosts = (await getCollection('blog', ({ data }) => data.published !== f
 
 const CATEGORY_META: Record<string, { label: string; badgeClass: string }> = {
   'airport-safety': {
-    label: 'DAC Airport Safety',
-    badgeClass: 'bg-dhaka-green text-white',
+    label: 'DXB Airport & Arrival',
+    badgeClass: 'bg-dubai-navy text-white',
   },
   'travel-news': {
     label: 'Travel News',
-    badgeClass: 'bg-dhaka-night text-white',
+    badgeClass: 'bg-dubai-night text-white',
   },
   'airline-guides': {
     label: 'Airline Guides',
-    badgeClass: 'bg-lalbagh text-white',
+    badgeClass: 'bg-dubai-amber text-white',
   },
   'flight-tips': {
     label: 'Flight Tips',
-    badgeClass: 'bg-rickshaw-gold-dark text-white',
+    badgeClass: 'bg-camel-gold text-dubai-night',
   },
 };
 
@@ -36,7 +36,7 @@ const formatDate = (d: Date) =>
 
 const categories = [
   { id: 'all', label: 'All Articles' },
-  { id: 'airport-safety', label: 'DAC Airport Safety' },
+  { id: 'airport-safety', label: 'DXB Airport & Arrival' },
   { id: 'travel-news', label: 'Travel News' },
   { id: 'airline-guides', label: 'Airline Guides' },
   { id: 'flight-tips', label: 'Flight Tips' },
@@ -46,13 +46,13 @@ const featuredIdx = allPosts.findIndex((p) => p.data.featured === true);
 const leadPost = allPosts.length > 0 ? allPosts[featuredIdx >= 0 ? featuredIdx : 0] : null;
 const gridPosts = leadPost ? allPosts.filter((p) => p.id !== leadPost.id) : [];
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
 const blogSchema = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'CollectionPage',
-      name: 'Dhaka Travel Blog & DAC Airport Safety Guides',
+      name: 'Dubai Travel Blog & DXB Airport Guides',
       url: `${siteOrigin}/blog/`,
     },
     {
@@ -62,44 +62,62 @@ const blogSchema = {
         { '@type': 'ListItem', position: 2, name: 'Blog & Guides', item: `${siteOrigin}/blog/` },
       ],
     },
+    ...(allPosts.length > 0
+      ? [
+          {
+            '@type': 'ItemList',
+            name: 'DubaiFares Travel & Airport Guides',
+            numberOfItems: allPosts.length,
+            itemListElement: allPosts.slice(0, 20).map((post, i) => {
+              const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+              return {
+                '@type': 'ListItem',
+                position: i + 1,
+                name: post.data.title,
+                url: `${siteOrigin}/blog/${slug}/`,
+              };
+            }),
+          },
+        ]
+      : []),
   ],
 };
 const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
 ---
 
 <Layout
-  title="Dhaka Travel Blog & DAC Airport Safety Guides | DhakaFlights.com"
-  description="Practical Hazrat Shahjalal International Airport (DAC) safety guides, baggage & NVR entry rules, airline comparisons, and airfare tips for flying to Bangladesh."
+  title="Dubai Travel Blog & DXB Airport Guides | DubaiFares.com"
+  description="Practical Dubai International Airport (DXB) terminal guides, UAE visa & entry rules, airline comparisons, and airfare tips for flying to Dubai."
 >
   <script type="application/ld+json" set:html={safeBlogSchema} slot="head" />
 
-  <!-- Editorial Header (Aligned max-w-7xl, Light Surface) -->
-  <header class="bg-white border-b border-dhaka-border pt-16 sm:pt-20 pb-8 sm:pb-10 text-left">
+  <!-- Editorial Header -->
+  <header class="bg-linear-to-br from-white via-white to-dubai-navy-soft border-b border-dubai-border pt-10 sm:pt-14 pb-8 sm:pb-10 text-left">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
-        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <a href="/" class="hover:text-dubai-navy transition">Home</a>
         <span aria-hidden="true">/</span>
-        <span class="text-dhaka-night" aria-current="page">Blog &amp; Guides</span>
+        <span class="text-dubai-night" aria-current="page">Blog &amp; Guides</span>
       </nav>
 
-      <span class="block text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
-        DhakaFlights Journal
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
+        DubaiFares Journal
       </span>
-      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dhaka-night tracking-tight leading-tight">
-        Dhaka Travel Blog &amp; Airport Guides
+      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dubai-night tracking-tight leading-tight">
+        Dubai Travel Blog &amp; Airport Guides
       </h1>
       <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-        Arrival safety checklists for Hazrat Shahjalal International Airport (DAC), airline comparisons, NVR/terminal guides, and seasonal booking tips for flying to Bangladesh.
+        Terminal guides for Dubai International Airport (DXB), UAE entry &amp; visa rules, airline baggage comparisons, and seasonal airfare insights.
       </p>
     </div>
   </header>
 
   <!-- Filter Bar + Magazine Lead + 3-Col Grid -->
-  <section class="bg-dhaka-mist/60 py-10 sm:py-12 flex-1 text-left">
+  <section class="bg-dubai-mist/70 py-10 sm:py-12 flex-1 text-left">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      
+
       <!-- Category Pills & Search Toolbar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-dhaka-border rounded-2xl p-3.5 sm:p-4 shadow-2xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-dubai-border rounded-2xl p-3.5 sm:p-4 shadow-2xs">
         <div id="blogCategoryFilters" class="flex flex-wrap items-center gap-2">
           {categories.map((cat, idx) => (
             <button
@@ -107,8 +125,8 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
               data-blog-filter={cat.id}
               class={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                 idx === 0
-                  ? 'bg-dhaka-green text-white shadow-xs'
-                  : 'bg-dhaka-mist text-slate-600 hover:bg-dhaka-green-soft hover:text-dhaka-green'
+                  ? 'bg-dubai-navy text-white shadow-xs'
+                  : 'bg-dubai-mist text-slate-600 hover:bg-dubai-navy-soft hover:text-dubai-navy'
               }`}
             >
               {cat.label}
@@ -122,7 +140,7 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
             id="blogSearchInput"
             placeholder="Search guides, terminals, airlines..."
             aria-label="Search blog articles"
-            class="w-full border border-dhaka-border focus:border-dhaka-green rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-dhaka-night placeholder:text-slate-400 focus:outline-none bg-dhaka-mist/50"
+            class="w-full border border-dubai-border focus:border-dubai-navy rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-dubai-night placeholder:text-slate-400 focus:outline-none bg-dubai-mist/50"
           />
           <svg
             width="16"
@@ -140,9 +158,9 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
       </div>
 
       {allPosts.length === 0 ? (
-        <div class="bg-white border border-dhaka-border rounded-2xl p-10 text-center space-y-2">
-          <h2 class="text-lg font-extrabold text-dhaka-night">No blog articles published yet</h2>
-          <p class="text-sm text-slate-500">Add your first post from Pages CMS under Blog &amp; Airport Safety Guides.</p>
+        <div class="bg-white border border-dubai-border rounded-2xl p-10 text-center space-y-2">
+          <h2 class="text-lg font-extrabold text-dubai-night">No blog articles published yet</h2>
+          <p class="text-sm text-slate-500">Add your first post under <code>src/content/blog/</code> to publish Dubai travel &amp; DXB airport guides.</p>
         </div>
       ) : (
         <div class="space-y-8">
@@ -150,23 +168,23 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
           {leadPost && (() => {
             const leadSlug = leadPost.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
             const leadCat = CATEGORY_META[leadPost.data.category] || CATEGORY_META['travel-news'];
-            const leadCover = leadPost.data.coverImage || '/hero-bg.jpg';
+            const leadCover = leadPost.data.coverImage || '/images/Dubai-Fares.webp';
             const leadHaystack = `${leadPost.data.title} ${leadPost.data.description} ${leadCat.label}`.toLowerCase();
             return (
               <article
                 data-blog-card
                 data-category={leadPost.data.category}
                 data-search={leadHaystack}
-                class="bg-white border border-dhaka-border hover:border-dhaka-green/60 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition grid grid-cols-1 lg:grid-cols-12 group"
+                class="bg-white border border-dubai-border hover:border-dubai-navy/60 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition grid grid-cols-1 lg:grid-cols-12 group"
               >
-                <a href={`/blog/${leadSlug}/`} class="lg:col-span-7 relative min-h-[250px] sm:min-h-[320px] bg-dhaka-night overflow-hidden block">
+                <a href={`/blog/${leadSlug}/`} class="lg:col-span-7 relative min-h-[250px] sm:min-h-[320px] bg-dubai-night overflow-hidden block">
                   <img
                     src={leadCover}
                     alt={leadPost.data.title}
                     onerror="this.onerror=null;this.src='/hero-bg.jpg';"
                     class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span class="absolute top-4 left-4 bg-rickshaw-gold text-dhaka-night text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs">
+                  <span class="absolute top-4 left-4 bg-camel-gold text-dubai-night text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs">
                     Featured Guide
                   </span>
                 </a>
@@ -182,7 +200,7 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
                       </time>
                     </div>
 
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night leading-snug group-hover:text-dhaka-green transition-colors">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night leading-snug group-hover:text-dubai-navy transition-colors">
                       <a href={`/blog/${leadSlug}/`}>{leadPost.data.title}</a>
                     </h2>
 
@@ -193,7 +211,7 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
 
                   <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="font-semibold text-slate-500">{leadPost.data.author}</span>
-                    <a href={`/blog/${leadSlug}/`} class="font-extrabold text-dhaka-green hover:underline">
+                    <a href={`/blog/${leadSlug}/`} class="font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
                       Read Full Guide →
                     </a>
                   </div>
@@ -203,85 +221,87 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
           })()}
 
           {/* 3-Column Articles Grid */}
-          <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {gridPosts.map((post) => {
-              const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
-              const catMeta = CATEGORY_META[post.data.category] || CATEGORY_META['travel-news'];
-              const tipOrder =
-                post.data.safetyTipOrder && post.data.safetyTipOrder !== 'none'
-                  ? post.data.safetyTipOrder
-                  : '';
-              const cover = post.data.coverImage || '/hero-bg.jpg';
-              const searchHaystack = `${post.data.title} ${post.data.description} ${catMeta.label}`.toLowerCase();
+          {gridPosts.length > 0 && (
+            <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {gridPosts.map((post) => {
+                const slug = post.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+                const catMeta = CATEGORY_META[post.data.category] || CATEGORY_META['travel-news'];
+                const tipOrder =
+                  post.data.safetyTipOrder && post.data.safetyTipOrder !== 'none'
+                    ? post.data.safetyTipOrder
+                    : '';
+                const cover = post.data.coverImage || '/images/Dubai-Fares.webp';
+                const searchHaystack = `${post.data.title} ${post.data.description} ${catMeta.label}`.toLowerCase();
 
-              return (
-                <article
-                  data-blog-card
-                  data-category={post.data.category}
-                  data-search={searchHaystack}
-                  class="bg-white border border-dhaka-border hover:border-dhaka-green/60 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col group"
-                >
-                  <a href={`/blog/${slug}/`} class="relative block h-48 bg-dhaka-night overflow-hidden shrink-0">
-                    <img
-                      src={cover}
-                      alt={post.data.title}
-                      loading="lazy"
-                      decoding="async"
-                      onerror="this.onerror=null;this.src='/hero-bg.jpg';"
-                      class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div class="absolute top-3 left-3 flex items-center gap-2">
-                      <span class={`${catMeta.badgeClass} text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs`}>
-                        {catMeta.label}
-                      </span>
-                      {tipOrder && (
-                        <span class="bg-rickshaw-gold text-dhaka-night text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md shadow-xs">
-                          Tip {tipOrder}
+                return (
+                  <article
+                    data-blog-card
+                    data-category={post.data.category}
+                    data-search={searchHaystack}
+                    class="bg-white border border-dubai-border hover:border-dubai-navy/60 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col group"
+                  >
+                    <a href={`/blog/${slug}/`} class="relative block h-48 bg-dubai-night overflow-hidden shrink-0">
+                      <img
+                        src={cover}
+                        alt={post.data.title}
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null;this.src='/hero-bg.jpg';"
+                        class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div class="absolute top-3 left-3 flex items-center gap-2">
+                        <span class={`${catMeta.badgeClass} text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs`}>
+                          {catMeta.label}
                         </span>
-                      )}
-                    </div>
-                  </a>
+                        {tipOrder && (
+                          <span class="bg-camel-gold text-dubai-night text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md shadow-xs">
+                            Tip {tipOrder}
+                          </span>
+                        )}
+                      </div>
+                    </a>
 
-                  <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div class="space-y-2">
-                      <div class="flex items-center gap-2 text-[11px] font-medium text-slate-500">
-                        <time datetime={post.data.pubDate.toISOString().split('T')[0]}>
-                          {formatDate(post.data.pubDate)}
-                        </time>
-                        <span aria-hidden="true">•</span>
-                        <span>{post.data.author}</span>
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+                          <time datetime={post.data.pubDate.toISOString().split('T')[0]}>
+                            {formatDate(post.data.pubDate)}
+                          </time>
+                          <span aria-hidden="true">•</span>
+                          <span>{post.data.author}</span>
+                        </div>
+
+                        <h2 class="text-base sm:text-lg font-extrabold text-dubai-night leading-snug group-hover:text-dubai-navy transition-colors">
+                          <a href={`/blog/${slug}/`} class="hover:underline">
+                            {post.data.title}
+                          </a>
+                        </h2>
+
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                          {post.data.description}
+                        </p>
                       </div>
 
-                      <h2 class="text-base sm:text-lg font-extrabold text-dhaka-night leading-snug group-hover:text-dhaka-green transition-colors">
-                        <a href={`/blog/${slug}/`} class="hover:underline">
-                          {post.data.title}
+                      <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <a
+                          href={`/blog/${slug}/`}
+                          class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dubai-navy hover:text-dubai-amber transition"
+                        >
+                          <span>Read Full Guide</span>
+                          <span aria-hidden="true">→</span>
                         </a>
-                      </h2>
-
-                      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                        {post.data.description}
-                      </p>
+                      </div>
                     </div>
-
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <a
-                        href={`/blog/${slug}/`}
-                        class="inline-flex items-center gap-1.5 text-xs font-extrabold text-dhaka-green hover:text-dhaka-green-dark transition"
-                      >
-                        <span>Read Full Guide</span>
-                        <span aria-hidden="true">→</span>
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
-      <div id="blogEmptyFilterState" class="hidden bg-white border border-dhaka-border rounded-2xl p-10 text-center space-y-2">
-        <h2 class="text-base font-extrabold text-dhaka-night">No matching articles found</h2>
+      <div id="blogEmptyFilterState" class="hidden bg-white border border-dubai-border rounded-2xl p-10 text-center space-y-2">
+        <h2 class="text-base font-extrabold text-dubai-night">No matching articles found</h2>
         <p class="text-xs sm:text-sm text-slate-500">Try clearing the search box or choosing another category.</p>
       </div>
 
@@ -289,65 +309,63 @@ const safeBlogSchema = JSON.stringify(blogSchema).replace(/</g, '\\u003c');
   </section>
 </Layout>
 
-<script is:inline>
-  (() => {
-    const initBlogPage = () => {
-      const filtersWrap = document.getElementById('blogCategoryFilters');
-      const searchInput = document.getElementById('blogSearchInput');
-      const cards = Array.from(document.querySelectorAll('[data-blog-card]'));
-      const emptyState = document.getElementById('blogEmptyFilterState');
+<script>
+  const initBlogPage = () => {
+    const filtersWrap = document.getElementById('blogCategoryFilters');
+    const searchInput = document.getElementById('blogSearchInput') as HTMLInputElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-card]'));
+    const emptyState = document.getElementById('blogEmptyFilterState');
 
-      if (!filtersWrap || filtersWrap.dataset.bound) return;
-      filtersWrap.dataset.bound = 'true';
+    if (!filtersWrap || filtersWrap.dataset.bound) return;
+    filtersWrap.dataset.bound = 'true';
 
-      const buttons = Array.from(filtersWrap.querySelectorAll('[data-blog-filter]'));
-      const params = new URLSearchParams(window.location.search);
-      let activeCategory = params.get('category') || 'all';
-      if (!buttons.some((b) => b.getAttribute('data-blog-filter') === activeCategory)) {
-        activeCategory = 'all';
-      }
+    const buttons = Array.from(filtersWrap.querySelectorAll<HTMLButtonElement>('[data-blog-filter]'));
+    const params = new URLSearchParams(window.location.search);
+    let activeCategory = params.get('category') || 'all';
+    if (!buttons.some((b) => b.getAttribute('data-blog-filter') === activeCategory)) {
+      activeCategory = 'all';
+    }
 
-      const applyFilters = () => {
-        const query = (searchInput?.value || '').trim().toLowerCase();
-        let visibleCount = 0;
-
-        buttons.forEach((btn) => {
-          const isMatch = btn.getAttribute('data-blog-filter') === activeCategory;
-          btn.className = isMatch
-            ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dhaka-green text-white shadow-xs'
-            : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dhaka-mist text-slate-600 hover:bg-dhaka-green-soft hover:text-dhaka-green';
-        });
-
-        cards.forEach((card) => {
-          const cat = card.getAttribute('data-category') || '';
-          const haystack = card.getAttribute('data-search') || '';
-          const matchCat = activeCategory === 'all' || cat === activeCategory;
-          const matchQuery = !query || haystack.includes(query);
-          const show = matchCat && matchQuery;
-          card.classList.toggle('hidden', !show);
-          if (show) visibleCount += 1;
-        });
-
-        emptyState?.classList.toggle('hidden', visibleCount > 0 || cards.length === 0);
-      };
+    const applyFilters = () => {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visibleCount = 0;
 
       buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCategory = btn.getAttribute('data-blog-filter') || 'all';
-          const nextUrl = new URL(window.location.href);
-          if (!nextUrl.pathname.endsWith('/')) nextUrl.pathname += '/';
-          if (activeCategory === 'all') nextUrl.searchParams.delete('category');
-          else nextUrl.searchParams.set('category', activeCategory);
-          window.history.replaceState({}, '', nextUrl.toString());
-          applyFilters();
-        });
+        const isMatch = btn.getAttribute('data-blog-filter') === activeCategory;
+        btn.className = isMatch
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dubai-navy text-white shadow-xs'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dubai-mist text-slate-600 hover:bg-dubai-navy-soft hover:text-dubai-navy';
       });
 
-      searchInput?.addEventListener('input', applyFilters);
-      applyFilters();
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const haystack = card.getAttribute('data-search') || '';
+        const matchCat = activeCategory === 'all' || cat === activeCategory;
+        const matchQuery = !query || haystack.includes(query);
+        const show = matchCat && matchQuery;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      });
+
+      emptyState?.classList.toggle('hidden', visibleCount > 0 || cards.length === 0);
     };
 
-    document.addEventListener('DOMContentLoaded', initBlogPage);
-    document.addEventListener('astro:page-load', initBlogPage);
-  })();
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-blog-filter') || 'all';
+        const nextUrl = new URL(window.location.href);
+        if (!nextUrl.pathname.endsWith('/')) nextUrl.pathname += '/';
+        if (activeCategory === 'all') nextUrl.searchParams.delete('category');
+        else nextUrl.searchParams.set('category', activeCategory);
+        window.history.replaceState({}, '', nextUrl.toString());
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+    applyFilters();
+  };
+
+  document.addEventListener('DOMContentLoaded', initBlogPage);
+  document.addEventListener('astro:page-load', initBlogPage);
 </script>
