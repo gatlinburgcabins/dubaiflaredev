@@ -2,16 +2,16 @@
 // src/pages/privacy-policy.astro
 import Layout from '../layouts/Layout.astro';
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
-const contactEmail = 'support@dhakaflights.com';
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+const contactEmail = 'support@dubaifares.com';
 
 const sections = [
-  { id: 'overview', title: '1. Who Operates DhakaFlights.com' },
+  { id: 'overview', title: '1. Who Operates DubaiFares.com' },
   { id: 'alerts', title: '2. Flight Price Alert Data' },
   { id: 'geo-storage', title: '3. Automated Location & Browser Storage' },
   { id: 'partners', title: '4. Third-Party Search & Affiliate Links' },
   { id: 'infrastructure', title: '5. Security, Rate Limiting & Logs' },
-  { id: 'rights', title: '6. International Privacy Rights (UK/EU/US/CA)' },
+  { id: 'rights', title: '6. International Privacy Rights' },
   { id: 'children', title: '7. Children’s Privacy & Updates' },
 ];
 
@@ -26,110 +26,110 @@ const schema = {
 ---
 
 <Layout
-  title="Privacy Policy | DhakaFlights.com"
-  description="Read how DhakaFlights.com collects, protects, and minimizes data for international travelers using flight search, airport tools, and free price drop alerts."
+  title="Privacy Policy | DubaiFares.com"
+  description="Read how DubaiFares.com collects, protects, and minimizes data for international travelers using Dubai flight search, route guides, and free price drop alerts."
 >
   <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} slot="head" />
 
-  <!-- 1. Clean Pure White Header + At a Glance Strip -->
-  <header class="bg-white border-b border-dhaka-border/80 pt-12 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center">
+  <!-- BAND 1: Clean Editorial Header + At a Glance Strip -->
+  <header class="bg-linear-to-br from-white via-white to-dubai-navy-soft border-b border-dubai-border pt-12 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center">
     <div class="max-w-4xl mx-auto space-y-4">
       <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-2 text-xs text-slate-500 font-semibold">
-        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <a href="/" class="hover:text-dubai-navy transition">Home</a>
         <span aria-hidden="true">/</span>
-        <span class="text-dhaka-night" aria-current="page">Privacy Policy</span>
+        <span class="text-dubai-night" aria-current="page">Privacy Policy</span>
       </nav>
 
-      <span class="inline-block bg-dhaka-green-soft text-dhaka-green text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
+      <span class="inline-block bg-dubai-navy-soft text-dubai-navy text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
         Privacy &amp; Data Transparency
       </span>
 
-      <h1 class="text-3xl sm:text-5xl font-extrabold text-dhaka-night tracking-tight">
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-dubai-night tracking-tight">
         Privacy Policy
       </h1>
 
       <p class="text-xs sm:text-sm text-slate-500 font-medium">
-        Last updated: December 16, 2026 &nbsp;•&nbsp; Applies to DhakaFlights.com &amp; alerts.dhakaflights.com
+        Last updated: December 24, 2026 &nbsp;•&nbsp; Applies to DubaiFares.com &amp; alerts.dubaifares.com
       </p>
 
       <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-left">
-        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
-          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">No Email Selling</div>
-          <p class="text-xs text-slate-600 mt-1">Alert emails are used solely for flight drop notices—never sold or rented.</p>
+        <div class="bg-white border border-dubai-border rounded-2xl p-4 shadow-2xs">
+          <div class="text-xs font-extrabold text-dubai-navy uppercase tracking-wider">No Email Selling</div>
+          <p class="text-xs text-slate-600 mt-1">Alert emails are used solely for fare drop notices—never sold or rented.</p>
         </div>
-        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
-          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">1-Click Unsubscribe</div>
+        <div class="bg-dubai-amber-soft border border-dubai-amber/20 rounded-2xl p-4 shadow-2xs">
+          <div class="text-xs font-extrabold text-dubai-amber uppercase tracking-wider">1-Click Unsubscribe</div>
           <p class="text-xs text-slate-600 mt-1">Delete your alert record anytime via email footer or 180-day auto-expiry.</p>
         </div>
-        <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4">
-          <div class="text-xs font-extrabold text-dhaka-green uppercase tracking-wider">Minimal Tracking</div>
+        <div class="bg-dubai-navy-soft border border-dubai-border rounded-2xl p-4 shadow-2xs">
+          <div class="text-xs font-extrabold text-dubai-navy uppercase tracking-wider">Minimal Tracking</div>
           <p class="text-xs text-slate-600 mt-1">Temporary session storage only for pre-filling your departure airport.</p>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- 2. Main 2-Column Legal Reader -->
-  <section class="bg-dhaka-mist/50 py-12 sm:py-14 px-4 sm:px-6 lg:px-8 flex-1 text-left">
+  <!-- BAND 2: Main 2-Column Legal Reader -->
+  <section class="bg-dubai-mist/60 py-12 sm:py-14 px-4 sm:px-6 lg:px-8 flex-1 text-left">
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-      
+
       <!-- Sticky Left Table of Contents -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24">
-        <nav aria-label="Privacy sections" class="bg-white border border-dhaka-border rounded-2xl p-5 shadow-2xs space-y-3">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+        <nav aria-label="Privacy sections" class="bg-white border border-dubai-border rounded-2xl p-5 shadow-2xs space-y-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
             Quick Navigation
           </div>
-          <ul class="space-y-2 text-xs sm:text-[13px]">
+          <ul class="space-y-2 text-xs sm:text-[13px] list-none p-0">
             {sections.map((s) => (
               <li>
-                <a href={`#${s.id}`} class="text-slate-600 hover:text-dhaka-green font-semibold block py-0.5 transition">
+                <a href={`#${s.id}`} class="text-slate-600 hover:text-dubai-navy font-semibold block py-0.5 transition">
                   {s.title}
                 </a>
               </li>
             ))}
           </ul>
           <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-            Also review our <a href="/terms/" class="text-dhaka-green font-bold underline">Terms of Use</a>.
+            Also review our <a href="/terms/" class="text-dubai-navy hover:text-dubai-amber font-bold underline transition">Terms of Use</a>.
           </div>
         </nav>
       </aside>
 
       <!-- Right Policy Body -->
-      <article class="lg:col-span-8 bg-white border border-dhaka-border rounded-2xl p-6 sm:p-10 shadow-2xs space-y-8 text-sm sm:text-base text-slate-700 leading-[1.75]">
-        
+      <article class="lg:col-span-8 bg-white border border-dubai-border rounded-2xl p-6 sm:p-10 shadow-2xs space-y-8 text-sm sm:text-base text-slate-700 leading-[1.75]">
+
         <div id="overview" class="scroll-mt-24 space-y-2.5">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">1. Who Operates DhakaFlights.com</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">1. Who Operates DubaiFares.com</h2>
           <p>
-            <strong>DhakaFlights.com</strong> is independently operated by <strong>Mohammed Rakib</strong> to help international travelers from the UK, USA, Canada, Italy, Europe, Singapore, Australia, and worldwide compare inbound flights and arrival information for Bangladesh. For any privacy questions, contact <a href={`mailto:${contactEmail}`} class="text-dhaka-green font-bold underline">{contactEmail}</a>.
+            <strong>DubaiFares.com</strong> is independently operated by <strong>Mohammed Rakib</strong> to help international travelers from the UK, USA, India, Pakistan, Canada, Europe, Singapore, Australia, and worldwide compare inbound flights and arrival information for Dubai and the UAE. For any privacy questions, contact <a href={`mailto:${contactEmail}`} class="text-dubai-navy hover:text-dubai-amber font-bold underline transition">{contactEmail}</a>.
           </p>
         </div>
 
         <div id="alerts" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">2. Flight Price Alert Data</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">2. Flight Price Alert Data</h2>
           <p>
-            When you voluntarily submit our <strong>Price Alert</strong> form, we collect your email address, selected origin and destination airport IATA codes, preferred currency (such as GBP, USD, CAD, EUR, SGD, AUD, QAR, MYR, CHF, or BDT), and optional target budget.
+            When you voluntarily submit our <strong>Price Alert</strong> form, we collect your email address, selected origin and destination airport IATA codes, preferred currency (such as GBP, USD, INR, EUR, AED, CAD, PKR, SGD, AUD, SAR, or CHF), and optional target budget.
           </p>
           <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600">
             <li><strong>Storage &amp; Retention:</strong> Records are stored in Cloudflare KV for up to <strong>180 days</strong> and automatically expire if not renewed.</li>
-            <li><strong>Email Delivery:</strong> Automated fare notifications are dispatched through <strong>Resend</strong> from <code>alerts@dhakaflights.com</code>.</li>
-            <li><strong>Instant Removal:</strong> Every alert email includes a signed 1-click unsubscribe link hosted on <code>alerts.dhakaflights.com</code> that immediately deletes your record.</li>
+            <li><strong>Email Delivery:</strong> Automated fare notifications are dispatched through <strong>Resend</strong> from <code>alerts@dubaifares.com</code>.</li>
+            <li><strong>Instant Removal:</strong> Every alert email includes a signed 1-click unsubscribe link hosted on <code>alerts.dubaifares.com</code> that immediately deletes your record.</li>
           </ul>
         </div>
 
         <div id="geo-storage" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">3. Automated Location &amp; Browser Storage</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">3. Automated Location &amp; Browser Storage</h2>
           <p>
-            To pre-select your nearest departure airport on our homepage search bar, DhakaFlights.com uses an edge geolocation endpoint (<code>/api/geo</code>) backed by Cloudflare network location data, Travelpayouts&apos; IP-to-airport lookup (<code>whereami</code> &amp; <code>places2</code>), and fallback timezone/country checks (<code>/cdn-cgi/trace</code> or <code>api.country.is</code>).
+            To pre-select your nearest departure airport on our homepage search bar, DubaiFares.com uses an edge geolocation endpoint (<code>/api/geo</code>) backed by Cloudflare network location data, Travelpayouts&apos; IP-to-airport lookup (<code>whereami</code> &amp; <code>places2</code>), and fallback timezone/country checks (<code>/cdn-cgi/trace</code> or <code>api.country.is</code>).
           </p>
           <p class="text-sm text-slate-600">
-            We cache only your detected 2-letter country code and resolved nearest airport temporarily in your browser&apos;s <code>sessionStorage</code> (keys: <code>df_geo_country</code> and <code>df_geo_airport</code>), which clears automatically when you close your browser session. DhakaFlights.com does not set third-party behavioral advertising cookies directly on its pages.
+            We cache only your detected 2-letter country code and resolved nearest airport temporarily in your browser&apos;s <code>sessionStorage</code> (keys: <code>df_geo_country</code> and <code>df_geo_airport</code>), which clears automatically when you close your browser session. DubaiFares.com does not set third-party behavioral advertising cookies directly on its pages.
           </p>
         </div>
 
         <div id="partners" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">4. Third-Party Search &amp; Affiliate Links</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">4. Third-Party Search &amp; Affiliate Links</h2>
           <p>
-            When you click search or a flight deal card, you are routed to our white-label search portal (<code>search.dhakaflights.com</code> powered by Travelpayouts) or partner comparison/airline websites (such as Google Flights, Skyscanner, Kayak, or airlines).
+            When you click search or a flight deal card, you are routed to our white-label search portal (<code>search.dubaifares.com</code> powered by Travelpayouts) or partner comparison/airline websites (such as Google Flights, Skyscanner, Kayak, or operating airlines).
           </p>
           <p class="text-sm text-slate-600">
             Once you navigate to those external platforms, their own privacy and cookie policies apply—including affiliate referral tracking cookies used to attribute bookings at no extra cost to you.
@@ -137,26 +137,26 @@ const schema = {
         </div>
 
         <div id="infrastructure" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">5. Security, Rate Limiting &amp; Infrastructure Logs</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">5. Security, Rate Limiting &amp; Infrastructure Logs</h2>
           <p>
-            DhakaFlights.com runs on <strong>Cloudflare Pages and Workers</strong>. To prevent automated spam and protect service availability, Cloudflare processes standard technical request metadata (such as IP address and browser user agent) and briefly caches rate-limit counters (e.g., 10-minute edge buckets on alert submissions).
+            DubaiFares.com runs on <strong>Cloudflare Pages and Workers</strong>. To prevent automated spam and protect service availability, Cloudflare processes standard technical request metadata (such as IP address and browser user agent) and briefly caches rate-limit counters (e.g., 10-minute edge buckets on alert submissions).
           </p>
         </div>
 
         <div id="rights" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">6. International Privacy Rights (UK, EU, USA, Canada &amp; Australia)</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">6. International Privacy Rights (UK, EU, UAE, USA, Canada &amp; Australia)</h2>
           <p>
-            Depending on your jurisdiction (including UK GDPR, EU GDPR, US state privacy laws, Canada PIPEDA, or Australia Privacy Act), you have the right to request access to, correction of, or deletion of personal information we hold (which is limited to any Price Alert email you submitted), or withdraw consent at any time.
+            Depending on your jurisdiction (including UK GDPR, EU GDPR, UAE Personal Data Protection Law, US state privacy laws, Canada PIPEDA, or Australia Privacy Act), you have the right to request access to, correction of, or deletion of personal information we hold (which is limited to any Price Alert email you submitted), or withdraw consent at any time.
           </p>
           <p class="text-sm text-slate-600">
-            To exercise any of these rights, click the Unsubscribe link in any alert email or email <a href={`mailto:${contactEmail}?subject=Privacy%20Data%20Request`} class="text-dhaka-green font-bold underline">{contactEmail}</a>.
+            To exercise any of these rights, click the Unsubscribe link in any alert email or email <a href={`mailto:${contactEmail}?subject=Privacy%20Data%20Request%20-%20DubaiFares`} class="text-dubai-navy hover:text-dubai-amber font-bold underline transition">{contactEmail}</a>.
           </p>
         </div>
 
         <div id="children" class="scroll-mt-24 space-y-2.5 pt-6 border-t border-slate-100">
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">7. Children&apos;s Privacy &amp; Policy Updates</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">7. Children&apos;s Privacy &amp; Policy Updates</h2>
           <p>
-            DhakaFlights.com is intended for adult travelers and is not directed to individuals under the age of 16. We may update this Privacy Policy periodically as our features evolve, with the latest revision date displayed at the top of this page.
+            DubaiFares.com is intended for adult travelers and is not directed to individuals under the age of 16. We may update this Privacy Policy periodically as our features evolve, with the latest revision date displayed at the top of this page.
           </p>
         </div>
 
@@ -164,25 +164,25 @@ const schema = {
     </div>
   </section>
 
-  <!-- 3. Soft Green Band: Contact CTA -->
-  <section class="bg-[#EAF3ED] border-t border-dhaka-border/70 py-12 px-4 sm:px-6 lg:px-8 text-left">
+  <!-- BAND 3: Deep Navy Contact CTA -->
+  <section class="bg-dubai-navy text-white py-12 px-4 sm:px-6 lg:px-8 text-left">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="space-y-1">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-camel-gold block">
           Data Requests &amp; Questions
         </span>
-        <h2 class="text-xl font-extrabold text-dhaka-night">
+        <h2 class="text-xl sm:text-2xl font-extrabold">
           Need to Remove an Email or Ask About Privacy?
         </h2>
-        <p class="text-xs sm:text-sm text-slate-700">
-          Write directly to <a href={`mailto:${contactEmail}`} class="font-bold text-dhaka-green underline">{contactEmail}</a> or visit our Contact page.
+        <p class="text-xs sm:text-sm text-white/85">
+          Write directly to <a href={`mailto:${contactEmail}`} class="font-bold text-camel-gold underline">{contactEmail}</a> or visit our Contact page.
         </p>
       </div>
       <div class="flex flex-wrap gap-3 shrink-0">
-        <a href="/contact/" class="bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
+        <a href="/contact/" class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
           Contact Support →
         </a>
-        <a href="/terms/" class="bg-white hover:bg-dhaka-mist text-dhaka-night border border-dhaka-border text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition">
+        <a href="/terms/" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition">
           Read Terms of Use
         </a>
       </div>
