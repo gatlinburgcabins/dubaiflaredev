@@ -41,11 +41,11 @@
       },
       {
         "label": "DXB Customs & Baggage",
-        "href": "/tools/dac-baggage-customs-checker"
+        "href": "/tools/dxb-customs-baggage-checker"
       },
       {
         "label": "Transit & DXB Transfer",
-        "href": "/tools/bangladesh-transfer-transit-checker"
+        "href": "/tools/dubai-transit-transfer-checker"
       }
     ]
   }
