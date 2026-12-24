@@ -1,0 +1,494 @@
+---
+// src/pages/tools/dubai-transit-transfer-checker.astro
+import Layout from '../../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/tools/dubai-transit-transfer-checker/`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Dubai Transit Visa & DXB Terminal Transfer Planner',
+      url: pageUrl,
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'AED' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Tools', item: `${siteOrigin}/tools/` },
+        { '@type': 'ListItem', position: 3, name: 'Transit & DXB Transfer Planner', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Dubai Transit Visa Checker & DXB Terminal Transfer Planner | DubaiFares.com"
+  description="Interactive tool to check UAE transit visa & Visa-on-Arrival rules (including Indian US/UK/EU permit rules), separate-ticket risks, DXB Terminal 1/2/3 transfers & Dubai city ETAs."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} slot="head" />
+
+  <!-- Airy DubaiFares Header -->
+  <header class="bg-linear-to-br from-white via-white to-dubai-navy-soft border-b border-dubai-border pt-10 sm:pt-14 pb-8 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+          <a href="/" class="hover:text-dubai-navy transition">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools/" class="hover:text-dubai-navy transition">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-dubai-night" aria-current="page">Transit &amp; DXB Transfer</span>
+        </nav>
+
+        <!-- Tool Suite Switcher -->
+        <div class="inline-flex items-center bg-white border border-dubai-border rounded-xl p-1 gap-1 text-xs shadow-2xs">
+          <a
+            href="/tools/dxb-customs-baggage-checker/"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-dubai-navy font-bold transition"
+          >
+            ← DXB Customs &amp; Baggage
+          </a>
+          <span class="px-3 py-1.5 rounded-lg bg-dubai-navy text-white font-extrabold">
+            Transit &amp; DXB Transfer
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-w-3xl">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-dubai-navy bg-dubai-navy-soft px-3 py-1 rounded-full">
+          UAE Entry, Layover &amp; Terminal Connection Utility
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-dubai-night tracking-tight leading-tight">
+          Dubai Transit Visa &amp; DXB Transfer Planner
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Verify whether your layover or stopover requires a pre-arranged UAE transit visa, and calculate safe connection times across DXB Terminals 1, 2, 3, DWC, and Dubai city districts.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-dubai-mist/70 py-8 sm:py-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-7 items-start">
+
+      <!-- TOOL 1: UAE Transit & Entry Visa Checker -->
+      <div class="bg-white border border-dubai-border rounded-3xl p-5 sm:p-7 shadow-2xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <span class="w-9 h-9 rounded-xl bg-dubai-navy text-white flex items-center justify-center font-black text-sm shrink-0">
+            1
+          </span>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">
+              Pre-Flight Entry &amp; Layover Check
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night leading-tight">
+              Do You Need a Dubai / UAE Transit Visa?
+            </h2>
+          </div>
+        </div>
+
+        <!-- Step 1: Passport -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            1. Your Traveling Passport
+          </span>
+          <div id="dxbPassTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-pass="voa" aria-pressed="true" class="px-3 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer">
+              <span class="block">UK / US / EU / CA / AU</span>
+              <span class="block text-[10px] opacity-80 font-semibold">30/90-day VoA eligible</span>
+            </button>
+            <button type="button" data-pass="india" aria-pressed="false" class="px-3 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+              <span class="block">Indian Passport</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Special US/UK/EU rule</span>
+            </button>
+            <button type="button" data-pass="visa_req" aria-pressed="false" class="px-3 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+              <span class="block">Other Passports</span>
+              <span class="block text-[10px] text-slate-500 font-medium">PK, BD, PH, EG, NG, etc.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Indian Passport US/UK/EU Permit Check -->
+        <div id="dxbIndiaExWrap" class="hidden space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            2. Do You Hold a Valid US, UK, or EU Visa / Residence Permit?
+          </span>
+          <div id="dxbIndiaExTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-india-ex="no" aria-pressed="true" class="px-3 py-2 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer">
+              No US / UK / EU Visa or Residence
+            </button>
+            <button type="button" data-india-ex="yes" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+              Yes — Valid 6+ Mos (US/UK/EU)
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Stay / Connection Type -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Dubai Connection / Visit Type
+          </span>
+          <div id="dxbTripTabs" class="grid grid-cols-1 gap-2">
+            <button type="button" data-trip="airside" aria-pressed="true" class="px-3.5 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer">
+              Single-Ticket Airside Transit at DXB (&lt;24 hrs, bags checked through)
+            </button>
+            <button type="button" data-trip="stopover" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+              Stopover / Entering Dubai (48–96 hrs or Holiday Visit)
+            </button>
+            <button type="button" data-trip="separate" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+              Separate Self-Transfer Tickets OR Airport Switch (DXB ↔ DWC / AUH)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Verdict Card -->
+        <div id="dxbTrResultBox" class="rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 p-5 space-y-2">
+          <span id="dxbTrBadge" class="inline-block bg-emerald-700 text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            Visa on Arrival Eligible
+          </span>
+          <h3 id="dxbTrTitle" class="text-base font-extrabold text-dubai-night"></h3>
+          <p id="dxbTrBody" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Advisory only: Airlines enforce IATA Timatic rules at check-in. Passports must generally have <strong>6+ months validity</strong> from your UAE arrival date. Verify at <strong>gdrfad.gov.ae</strong> or with your airline.
+        </p>
+      </div>
+
+      <!-- TOOL 2: DXB Terminal & City Transfer Planner -->
+      <div class="bg-white border border-dubai-border rounded-3xl p-5 sm:p-7 shadow-2xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <span class="w-9 h-9 rounded-xl bg-dubai-night text-white flex items-center justify-center font-black text-sm shrink-0">
+            2
+          </span>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">
+              Upon Landing at Dubai
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night leading-tight">
+              DXB Terminal &amp; City Transfer Planner
+            </h2>
+          </div>
+        </div>
+
+        <!-- Arrival Time Window -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            1. Estimated DXB Landing Window
+          </span>
+          <div id="dxbTimeTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-time="peak" aria-pressed="true" class="px-3.5 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-left transition cursor-pointer">
+              <span class="block text-xs font-extrabold">Rush Hour / Night Wave</span>
+              <span class="block text-[11px] opacity-80">7–10 AM · 5–9 PM · Midnight</span>
+            </button>
+            <button type="button" data-time="offpeak" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-left transition cursor-pointer">
+              <span class="block text-xs font-extrabold">Off-Peak Midday / Late</span>
+              <span class="block text-[11px] text-slate-500">11 AM – 4 PM · 2–5 AM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Destination -->
+        <div class="space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            2. Where Are You Connecting or Heading?
+          </span>
+          <div id="dxbDestTabs" class="grid grid-cols-1 gap-2">
+            <button type="button" data-dest="same_term" aria-pressed="true" class="px-3.5 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer flex items-center justify-between gap-2">
+              <span>Same-Terminal Airside Connection (e.g. Emirates T3 → T3)</span>
+              <span class="text-[11px] opacity-80 shrink-0">1.5–2.5h</span>
+            </button>
+            <button type="button" data-dest="cross_term" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between gap-2">
+              <span>Cross-Terminal DXB (T2 ↔ T1/T3 Separate Tickets)</span>
+              <span class="text-[11px] text-slate-500 shrink-0">3.5–4.5h</span>
+            </button>
+            <button type="button" data-dest="dwc_auh" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between gap-2">
+              <span>Airport Switch: DXB ↔ Al Maktoum (DWC) or Abu Dhabi (AUH)</span>
+              <span class="text-[11px] text-slate-500 shrink-0">4.5–5.5h</span>
+            </button>
+            <button type="button" data-dest="downtown" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between gap-2">
+              <span>Downtown Dubai / Burj Khalifa / Business Bay (~13 km)</span>
+              <span class="text-[11px] text-slate-500 shrink-0">20–45m</span>
+            </button>
+            <button type="button" data-dest="marina" aria-pressed="false" class="px-3.5 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer flex items-center justify-between gap-2">
+              <span>Dubai Marina / JBR / Palm Jumeirah (~32 km)</span>
+              <span class="text-[11px] text-slate-500 shrink-0">30–70m</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Buffer & Tips Card -->
+        <div class="rounded-2xl border border-dubai-border bg-dubai-mist/70 overflow-hidden">
+          <div class="bg-dubai-navy text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-camel-gold block">
+                Recommended Buffer / ETA
+              </span>
+              <h3 id="dxbPlanTitle" class="text-sm sm:text-base font-extrabold leading-snug mt-0.5"></h3>
+            </div>
+            <span id="dxbPlanPill" class="bg-camel-gold text-dubai-night text-xs font-black px-3 py-1.5 rounded-full shrink-0"></span>
+          </div>
+
+          <div class="p-5 space-y-3">
+            <ul id="dxbPlanBullets" class="space-y-2.5 text-xs sm:text-sm text-slate-700 list-none p-0"></ul>
+            <div class="pt-3 border-t border-dubai-border flex flex-wrap gap-4 text-xs font-extrabold text-dubai-navy">
+              <a href="/tools/dxb-customs-baggage-checker/" class="hover:text-dubai-amber hover:underline transition">
+                DXB Customs Checker →
+              </a>
+              <a href="/blog/" class="hover:text-dubai-amber hover:underline transition">
+                Read DXB Terminal Guides →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const initDxbTransitTool = () => {
+    const passTabs = document.getElementById('dxbPassTabs');
+    const indiaExWrap = document.getElementById('dxbIndiaExWrap');
+    const indiaExTabs = document.getElementById('dxbIndiaExTabs');
+    const tripTabs = document.getElementById('dxbTripTabs');
+
+    const trBox = document.getElementById('dxbTrResultBox');
+    const trBadge = document.getElementById('dxbTrBadge');
+    const trTitle = document.getElementById('dxbTrTitle');
+    const trBody = document.getElementById('dxbTrBody');
+
+    const timeTabs = document.getElementById('dxbTimeTabs');
+    const destTabs = document.getElementById('dxbDestTabs');
+    const planPill = document.getElementById('dxbPlanPill');
+    const planTitle = document.getElementById('dxbPlanTitle');
+    const planBullets = document.getElementById('dxbPlanBullets');
+
+    if (!passTabs || !destTabs || passTabs.dataset.bound) return;
+    passTabs.dataset.bound = 'true';
+
+    const trState = {
+      pass: 'voa',
+      indiaEx: 'no',
+      trip: 'airside',
+    };
+
+    const planState = {
+      time: 'peak',
+      dest: 'same_term',
+    };
+
+    const syncGroup = (wrap: HTMLElement | null, attr: string, active: string, pad = 'px-3 py-2') => {
+      if (!wrap) return;
+      wrap.querySelectorAll(`[${attr}]`).forEach((btn) => {
+        const isMatch = btn.getAttribute(attr) === active;
+        btn.setAttribute('aria-pressed', String(isMatch));
+        const flexExtra = btn.className.includes('flex items-center justify-between')
+          ? ' flex items-center justify-between gap-2'
+          : '';
+        btn.className = isMatch
+          ? `${pad} rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer${flexExtra}`
+          : `${pad} rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer${flexExtra}`;
+      });
+    };
+
+    const updateTransitVerdict = () => {
+      const { pass, indiaEx, trip } = trState;
+      if (indiaExWrap) indiaExWrap.classList.toggle('hidden', pass !== 'india');
+
+      let level: 'green' | 'amber' | 'red' = 'green';
+      let badgeTxt = '';
+      let titleTxt = '';
+      let bodyTxt = '';
+
+      if (pass === 'voa') {
+        if (trip === 'separate') {
+          level = 'amber';
+          badgeTxt = 'Passport 6-Month Rule + Buffer';
+          titleTxt = 'Visa on Arrival covers entry, but allow 4+ hrs for separate tickets';
+          bodyTxt =
+            'UK, US, EU, Canadian, Australian & Singapore passports receive a free 30-day or 90-day UAE Visa on Arrival—so clearing immigration to collect bags or switch terminals/airports is permitted. However, airlines will deny boarding if your passport has under 6 months validity.';
+        } else {
+          level = 'green';
+          badgeTxt = 'Visa on Arrival Eligible';
+          titleTxt = 'Free 30-day or 90-day UAE Visa on Arrival';
+          bodyTxt =
+            'No pre-arranged UAE transit or tourist visa is needed. You can stay airside for a quick connection or enter Dubai for a stopover/holiday—just ensure your passport is valid for 6+ months beyond arrival.';
+        }
+      } else if (pass === 'india') {
+        if (indiaEx === 'yes') {
+          level = 'amber';
+          badgeTxt = '14-Day UAE Visa on Arrival Eligible';
+          titleTxt = 'Indian passport + valid US/UK/EU visa or residence qualifies for VoA';
+          bodyTxt =
+            'Indian citizens holding a valid US visa/Green Card, UK residence permit/eVisa, or EU residence permit (valid for at least 6 months) can obtain a paid 14-day (or extendable) UAE Visa on Arrival at DXB immigration counters—even on separate tickets or stopovers.';
+        } else if (trip === 'airside') {
+          level = 'green';
+          badgeTxt = 'Airside Exempt (Single Ticket)';
+          titleTxt = 'No UAE transit visa required if staying airside (<24 hrs)';
+          bodyTxt =
+            'On a single through-ticket where your luggage is checked through to your final destination and you remain inside the DXB international transit zone, Indian passport holders do not need a transit visa. (Verify with Emirates/flydubai if switching between T3 and T2 airside.)';
+        } else {
+          level = 'red';
+          badgeTxt = 'Pre-Arranged UAE Visa Required';
+          titleTxt = 'Obtain a 48h/96h UAE Transit Visa or e-Visa before flying';
+          bodyTxt =
+            'Without an eligible US/UK/EU visa or residence permit, leaving DXB for a stopover, collecting bags on separate tickets, or switching airports (DXB ↔ DWC/AUH) requires a pre-arranged 48-hour/96-hour UAE Transit Visa or Tourist e-Visa arranged via your airline (Emirates/flydubai/Etihad) prior to departure.';
+        }
+      } else {
+        if (trip === 'airside') {
+          level = 'green';
+          badgeTxt = 'Airside Exempt (Single Ticket)';
+          titleTxt = 'No UAE transit visa required for single-ticket airside connections';
+          bodyTxt =
+            'If flying on a single through-ticket with baggage checked to your final destination and staying inside DXB’s international transit area (under 24 hours), a UAE transit visa is normally not required. Do not book separate self-transfer tickets without a visa.';
+        } else {
+          level = 'red';
+          badgeTxt = 'UAE Transit / Tourist Visa Required';
+          titleTxt = 'Pre-arranged UAE visa mandatory before check-in';
+          bodyTxt =
+            'Exiting the airport for a Dubai stopover, clearing immigration on separate self-transfer tickets, or transferring between DXB, DWC, and AUH requires a pre-arranged 48h/96h UAE Transit Visa or Tourist e-Visa sponsored by your airline or authorized travel partner before you board.';
+        }
+      }
+
+      if (trBox) {
+        trBox.className =
+          level === 'red'
+            ? 'rounded-2xl border-2 border-rose-600 bg-rose-50/60 p-5 space-y-2'
+            : level === 'amber'
+              ? 'rounded-2xl border-2 border-dubai-amber bg-dubai-amber-soft/70 p-5 space-y-2'
+              : 'rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 p-5 space-y-2';
+      }
+      if (trBadge) {
+        trBadge.className =
+          level === 'red'
+            ? 'inline-block bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full'
+            : level === 'amber'
+              ? 'inline-block bg-dubai-amber text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full'
+              : 'inline-block bg-emerald-700 text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full';
+        trBadge.textContent = badgeTxt;
+      }
+      if (trTitle) trTitle.textContent = titleTxt;
+      if (trBody) trBody.textContent = bodyTxt;
+    };
+
+    const updateDxbPlan = () => {
+      const { time, dest } = planState;
+      let pill = '';
+      let title = '';
+      let items: string[] = [];
+
+      if (dest === 'same_term') {
+        pill = '1.5 – 2.5 hrs';
+        title = 'Comfortable airside connection within the same DXB terminal';
+        items = [
+          'Emirates flights operate across Terminal 3 Concourses A, B, and C (connected by underground train and walkways—no immigration check).',
+          'Terminal 1 (Concourse D) connects to other global carriers airside via the Automated People Mover (APM).',
+          time === 'peak'
+            ? 'During midnight/morning peak bank waves, allow at least 90–120 minutes for transit security screening.'
+            : 'Midday off-peak transit security queues usually clear in 15–25 minutes.',
+        ];
+      } else if (dest === 'cross_term') {
+        pill = '3.5 – 4.5 hrs';
+        title = 'T2 sits on the opposite side of the runways from T1 & T3';
+        items = [
+          'On separate tickets, you must clear UAE immigration, claim checked luggage, and take an RTA taxi or bus around the airfield (~15–25 mins).',
+          'Note: Dubai Metro serves Terminal 1 and Terminal 3 ONLY—there is no Metro station at Terminal 2.',
+          'If flying Emirates + flydubai on a SINGLE ticket, use the dedicated airside inter-terminal shuttle buses instead of exiting immigration.',
+        ];
+      } else if (dest === 'dwc_auh') {
+        pill = '4.5 – 5.5 hrs';
+        title = 'Inter-airport transfers require a valid UAE entry visa';
+        items = [
+          'DXB ↔ DWC (Al Maktoum Airport): ~45–55 mins by taxi (~45 km south), or Dubai Metro Red Line to Expo 2020 + RTA Bus F55.',
+          'DXB ↔ AUH (Abu Dhabi): ~75–90 mins via E11 highway by express coach or inter-emirate taxi.',
+          time === 'peak'
+            ? 'Add an extra 30 minutes buffer during evening Sheikh Zayed Road rush hour (5:00–8:30 PM).'
+            : 'Allow at least 2 hours before your next flight for baggage drop and security.',
+        ];
+      } else if (dest === 'downtown') {
+        pill = time === 'peak' ? '30–45 min' : '20–30 min';
+        title = 'DXB to Downtown Dubai / Burj Khalifa (~13 km)';
+        items = [
+          'Dubai Metro Red Line runs directly from Terminal 1 and Terminal 3 to Burj Khalifa / Dubai Mall Station (~22 mins, bypassing road traffic).',
+          'Official RTA cream-roof taxis operate 24/7 outside Arrivals (starting flag-fall AED 25 from the airport).',
+          'Pick up a complimentary tourist eSIM/SIM card at Passport Control and buy a Silver Nol Card at the Metro desk.',
+        ];
+      } else {
+        pill = time === 'peak' ? '45–70 min' : '30–40 min';
+        title = 'DXB to Dubai Marina / JBR / Palm Jumeirah (~32 km)';
+        items = [
+          time === 'peak'
+            ? 'During evening rush hour on Sheikh Zayed Road, Dubai Metro Red Line (T1/T3 to Sobha Realty / DMCC, ~45–50 mins) is often faster than a taxi.'
+            : 'Off-peak taxis and Careem/Uber reach Dubai Marina or Palm Jumeirah in ~30–35 minutes via Sheikh Zayed Road.',
+          'Use only official RTA airport taxis or verified Careem / Uber pickup zones—avoid unlicensed drivers inside Arrivals.',
+          'DXB 24/7 Passenger Helpline: +971 4 224 5555 | RTA Helpline: 800 9090.',
+        ];
+      }
+
+      if (planPill) planPill.textContent = pill;
+      if (planTitle) planTitle.textContent = title;
+      if (planBullets) {
+        planBullets.innerHTML = items
+          .map(
+            (t) =>
+              `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dubai-navy-soft text-dubai-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span><span>${t}</span></li>`
+          )
+          .join('');
+      }
+    };
+
+    passTabs.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-pass]');
+      if (!btn) return;
+      trState.pass = btn.getAttribute('data-pass') || 'voa';
+      syncGroup(passTabs, 'data-pass', trState.pass, 'px-3 py-2.5');
+      updateTransitVerdict();
+    });
+
+    indiaExTabs?.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-india-ex]');
+      if (!btn) return;
+      trState.indiaEx = btn.getAttribute('data-india-ex') || 'no';
+      syncGroup(indiaExTabs, 'data-india-ex', trState.indiaEx, 'px-3 py-2');
+      updateTransitVerdict();
+    });
+
+    tripTabs?.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-trip]');
+      if (!btn) return;
+      trState.trip = btn.getAttribute('data-trip') || 'airside';
+      syncGroup(tripTabs, 'data-trip', trState.trip, 'px-3.5 py-2.5');
+      updateTransitVerdict();
+    });
+
+    timeTabs?.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-time]');
+      if (!btn) return;
+      planState.time = btn.getAttribute('data-time') || 'peak';
+      syncGroup(timeTabs, 'data-time', planState.time, 'px-3.5 py-2.5');
+      updateDxbPlan();
+    });
+
+    destTabs.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-dest]');
+      if (!btn) return;
+      planState.dest = btn.getAttribute('data-dest') || 'same_term';
+      syncGroup(destTabs, 'data-dest', planState.dest, 'px-3.5 py-2.5');
+      updateDxbPlan();
+    });
+
+    updateTransitVerdict();
+    updateDxbPlan();
+  };
+
+  document.addEventListener('DOMContentLoaded', initDxbTransitTool);
+  document.addEventListener('astro:page-load', initDxbTransitTool);
+</script>
