@@ -25,7 +25,7 @@ const sortedRoutes = [...publishedRoutes].sort((a, b) => {
   return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
 });
 
-const targetCorridors: CorridorCard[] = sortedRoutes.slice(0, 6).map((entry) => {
+const targetCorridors: CorridorCard[] = sortedRoutes.slice(0, 4).map((entry) => {
   const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
   const originCity = entry.data.originCity || entry.data.originCode;
   const originCode = String(entry.data.originCode || '').trim().toUpperCase();
@@ -36,20 +36,16 @@ const targetCorridors: CorridorCard[] = sortedRoutes.slice(0, 6).map((entry) => 
   const tag = originCountry
     ? destCode !== 'DXB'
       ? `${originCountry} → ${destCity}`
-      : `${originCountry}`
+      : originCountry
     : originCode
       ? `${originCode} → ${destCode}`
-      : 'Featured Corridor';
+      : 'Featured Route';
 
   const label = originCode
     ? `${originCity} (${originCode}) → ${destCity} (${destCode})`
     : `${originCity} → ${destCity}`;
 
-  return {
-    label,
-    href: `/flights/${slug}/`,
-    tag,
-  };
+  return { label, href: `/flights/${slug}/`, tag };
 });
 
 const defaultAlertOrigin = String(sortedRoutes[0]?.data.originCode || 'LHR').toUpperCase();
@@ -109,41 +105,26 @@ const aboutSchema = {
   ],
 };
 
-const heroStats = [
-  { value: '115+', label: 'Departure Gateways', sub: 'LHR, JFK, BOM, DEL, YYZ & more' },
-  { value: '4 Hubs', label: 'UAE Airports', sub: 'DXB · DWC · AUH · SHJ' },
-  { value: '0-1 Stop', label: 'Quality Filter', sub: 'Regular carriers, no 2-stop hacks' },
-  { value: '$0 / £0', label: 'Added Fees', sub: '100% free search & fare alerts' },
-];
-
-const pillars = [
+const coreValues = [
   {
-    num: '01',
-    title: 'Dubai-First Route Clarity',
-    desc: 'Every guide focuses strictly on flying into Dubai (DXB / DWC) and neighboring UAE hubs—covering exact airport pairs, baggage tiers, and GMT+4 time math.',
-    cardClass: 'bg-dubai-mist border-dubai-border',
-    numClass: 'text-dubai-navy bg-white border border-dubai-border',
+    title: 'Put Clarity Before Clutter',
+    desc: 'Every route guide focuses on real schedules, terminal arrivals, and honest baggage rules—without noisy popups.',
+    icon: 'globe',
   },
   {
-    num: '02',
-    title: 'No Risky Self-Transfer Traps',
-    desc: 'Unlike generic aggregators that push cheap 2-stop unlinked budget hops, our route feeds highlight regular non-stop and 1-stop airlines you can actually rely on.',
-    cardClass: 'bg-dubai-amber-soft border-dubai-amber/20',
-    numClass: 'text-dubai-amber bg-white border border-dubai-amber/25',
+    title: 'Love Travel & Aviation Tech',
+    desc: 'We blend live Travelpayouts fare feeds with Dubai-specific airport research to surface realistic 0–1 stop options.',
+    icon: 'plane',
   },
   {
-    num: '03',
-    title: 'Terminal & Entry Preparedness',
-    desc: 'From knowing whether you land at DXB Terminal 1 or Terminal 3 to checking the strict 6-month passport rule and Visa-on-Arrival eligibility before check-in.',
-    cardClass: 'bg-dubai-navy-soft border-dubai-border',
-    numClass: 'text-dubai-navy bg-white border border-dubai-border',
+    title: 'Protect Traveler Trust',
+    desc: 'We filter out risky 2-stop unlinked self-transfer traps and verify airport rules against official UAE authorities.',
+    icon: 'shield',
   },
   {
-    num: '04',
-    title: 'Verified Against Official Sources',
-    desc: 'Airport contacts, Metro Red Line transfers, and entry updates are cross-checked with Dubai Airports, GDRFA Dubai, and operating carrier policies.',
-    cardClass: 'bg-white border-dubai-border',
-    numClass: 'text-dubai-night bg-dubai-mist border border-dubai-border',
+    title: 'Zero Hidden Fees, Always Free',
+    desc: 'Comparing routes and setting multi-currency price alerts on DubaiFares.com costs you nothing extra.',
+    icon: 'scale',
   },
 ];
 ---
@@ -154,249 +135,320 @@ const pillars = [
 >
   <script type="application/ld+json" set:html={JSON.stringify(aboutSchema).replace(/</g, '\\u003c')} slot="head" />
 
-  <!-- BAND 1: Split Deep-Navy Aviation Hero -->
-  <section class="sky-hero text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-white/10 text-left">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-      <div class="lg:col-span-7 space-y-4">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-white/75 font-semibold">
-          <a href="/" class="hover:text-camel-gold transition">Home</a>
+  <!-- BAND 1: Wego-Style Airy Editorial Split Hero -->
+  <section class="relative overflow-hidden bg-linear-to-br from-white via-white to-dubai-navy-soft pt-12 sm:pt-16 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8 text-left">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-camel-gold/15 blur-3xl"
+    ></div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+      <div class="lg:col-span-6 space-y-5">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
+          <a href="/" class="hover:text-dubai-navy transition">Home</a>
           <span aria-hidden="true">/</span>
-          <span class="text-white" aria-current="page">About Us</span>
+          <span class="text-dubai-night" aria-current="page">About Us</span>
         </nav>
 
-        <span class="inline-block bg-white/10 border border-white/20 text-camel-gold text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
-          Independent Dubai Flight Guide
-        </span>
-
-        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15]">
-          Helping Travelers Fly Smart to Dubai Without the Guesswork
-        </h1>
-
-        <p class="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed">
-          Whether you are flying from the <strong>UK, USA, India, Pakistan, Europe, Canada, or Asia</strong>, DubaiFares.com brings together realistic carrier fares, DXB terminal guides, and UAE arrival essentials in one clear place.
+        <p class="text-base sm:text-lg font-extrabold text-dubai-amber tracking-tight">
+          Built for clarity...
         </p>
 
-        <div class="pt-2 flex flex-wrap gap-3">
+        <h1 class="text-3xl sm:text-5xl font-black text-dubai-night tracking-tight leading-[1.1]">
+          &amp; with a <span class="text-dubai-amber">love</span> for{' '}
+          <span class="text-dubai-navy">Dubai travel</span>
+        </h1>
+
+        <div class="space-y-3.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg">
+          <p>
+            From London and New York to Mumbai, Toronto, and Singapore, flying into Dubai should feel effortless before you even board.
+          </p>
+          <p>
+            Generic flight search engines often bury terminal changes, missing checked baggage, and multi-stop self-transfer traps.
+          </p>
+          <p>
+            <strong>DubaiFares.com</strong> exists to make comparing routes, airlines, and DXB arrival tips clear, fast, and transparent.
+          </p>
+          <p class="font-medium text-dubai-night">
+            The best way to experience it?
+          </p>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center gap-5">
           <a
-            href="/flights/"
-            class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition"
+            href="/#search"
+            class="inline-flex items-center gap-1.5 text-sm sm:text-base font-extrabold text-dubai-navy hover:text-dubai-amber transition"
           >
-            Browse Dubai Routes →
+            <span>Try DubaiFares</span>
+            <span aria-hidden="true">→</span>
           </a>
           <a
-            href="/contact/"
-            class="bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition"
+            href="/flights/"
+            class="text-xs sm:text-sm font-bold text-slate-500 hover:text-dubai-navy transition"
           >
-            Contact Editorial Team
+            Browse Route Guides
           </a>
         </div>
       </div>
 
-      <!-- Right: 2x2 Frosted Stats Grid -->
-      <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-        {heroStats.map((item) => (
-          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 sm:p-5 space-y-1">
-            <div class="text-2xl sm:text-3xl font-black text-camel-gold tracking-tight">{item.value}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-white">{item.label}</div>
-            <div class="text-[11px] text-white/75 leading-snug">{item.sub}</div>
+      <!-- Right Visual Card (Using Real DubaiFares Assets) -->
+      <div class="lg:col-span-6 relative">
+        <div class="relative rounded-3xl overflow-hidden shadow-xl border border-dubai-border bg-dubai-navy aspect-[4/3]">
+          <img
+            src="/images/Dubai-Fares.webp"
+            alt="Dubai skyline and Emirates Airbus A380 arriving in Dubai"
+            width="800"
+            height="600"
+            loading="eager"
+            decoding="async"
+            onerror="this.src='/hero-bg.jpg'"
+            class="w-full h-full object-cover object-center"
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-dubai-night/75 via-transparent to-transparent"></div>
+
+          <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex flex-wrap items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-camel-gold block">
+                115+ Global Gateways
+              </span>
+              <span class="text-base sm:text-lg font-extrabold block leading-snug">
+                Direct &amp; 1-Stop Fares to DXB · DWC
+              </span>
+            </div>
+            <span class="bg-white/15 backdrop-blur-xs border border-white/25 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shrink-0">
+              $0 Added Fees
+            </span>
           </div>
-        ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- BAND 2: Asymmetric Bento — Founder Card + 4 Core Pillars -->
-  <section class="bg-white py-12 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-left">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+  <!-- BAND 2: Wego-Style Centered Editorial Story ("Why DubaiFares?") -->
+  <section class="relative bg-linear-to-b from-white via-white to-dubai-mist py-14 sm:py-20 px-4 sm:px-6 lg:px-8 text-left">
+    <div class="max-w-2xl mx-auto space-y-5">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+        Why DubaiFares?
+      </h2>
 
-      <!-- Left: Editorial Leadership & Founder Card -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="space-y-2">
-          <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
-            Who Runs DubaiFares.com
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight leading-snug">
-            Built for Transparency &amp; Smarter Fare Decisions
+      <div class="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+        <p>
+          We&apos;re on a mission to help travelers discover the smartest way to fly to Dubai: to compare honest fares, understand airline rules, and land prepared.
+        </p>
+        <p>
+          Whether you are flying for winter sunshine, family visits, business meetings, or a stopover, booking a ticket to Dubai involves more than a headline price. Knowing whether your carrier lands at <strong>DXB Terminal 1, Terminal 2, or Terminal 3</strong>, whether checked luggage is included, and which months offer off-peak savings can save hours of stress and hundreds in extra fees.
+        </p>
+        <p>
+          That is why <strong>DubaiFares.com</strong> combines live fare feeds with route-by-route editorial guides—filtering out unrealistic 2-stop budget self-transfers so regular non-stop and 1-stop carriers stay front and center.
+        </p>
+        <p>
+          We believe better travel decisions start with clear, unbiased information—which is why our comparisons, arrival guides, and multi-currency fare alerts will always remain free to use.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 3: Wego-Style Split — Left "Our Mission" + Quote Box | Right "Core Values" -->
+  <section class="bg-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-dubai-border/70 text-left">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+      <!-- Left: Our Mission + Quote Box -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="space-y-3">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+            Our Mission
           </h2>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Most global flight engines bury baggage exclusions, risky multi-airport self-transfers, and landing terminal differences. <strong>DubaiFares.com</strong> was created to surface clear, honest comparisons tailored for travelers heading into the UAE.
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            We believe that by making international air travel to Dubai clearer, safer, and more affordable to compare, travelers everywhere can connect with the UAE with confidence.
           </p>
         </div>
 
-        <!-- Compact Founder Card -->
-        <div class="bg-dubai-navy-soft border border-dubai-border rounded-2xl p-5 flex items-start gap-4">
-          <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-dubai-navy flex items-center justify-center shrink-0">
+        <blockquote class="bg-dubai-mist border border-dubai-border/80 rounded-2xl p-6 sm:p-8 space-y-4">
+          <span aria-hidden="true" class="block text-5xl font-black leading-none text-slate-300 select-none">
+            &ldquo;
+          </span>
+          <p class="text-sm sm:text-[15px] text-dubai-night font-medium leading-relaxed">
+            Travel is fatal to prejudice, bigotry, and narrow-mindedness, and many of our people need it sorely on these accounts. Broad, wholesome, charitable views of men and things cannot be acquired by vegetating in one little corner of the earth all one&apos;s lifetime.
+          </p>
+          <footer class="text-right text-xs sm:text-sm font-bold text-slate-500">
+            — Mark Twain, 1869
+          </footer>
+        </blockquote>
+      </div>
+
+      <!-- Right: DubaiFares' Core Values -->
+      <div class="lg:col-span-6 space-y-6">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+          DubaiFares&apos; Core Values
+        </h2>
+
+        <ul class="space-y-6 list-none p-0">
+          {coreValues.map((v) => (
+            <li class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl border-2 border-dubai-navy/20 bg-dubai-navy-soft text-dubai-navy flex items-center justify-center shrink-0 mt-0.5">
+                {v.icon === 'globe' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                  </svg>
+                )}
+                {v.icon === 'plane' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                  </svg>
+                )}
+                {v.icon === 'shield' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                  </svg>
+                )}
+                {v.icon === 'scale' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.97zm-13.5 0c-1.01.143-2.01.317-3 .52m3-.52L2.62 15.696c-.122.499.106 1.028.589 1.202a5.989 5.989 0 002.031.352 5.989 5.989 0 002.031-.352c.483-.174.711-.703.59-1.202L5.25 4.97z" />
+                  </svg>
+                )}
+              </div>
+              <div class="space-y-1">
+                <h3 class="text-base font-extrabold text-dubai-night">{v.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{v.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 4: Wego-Style "Learn More" Editorial Leadership + Corridors & Directory -->
+  <section class="bg-dubai-mist/70 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-dubai-border text-left">
+    <div class="max-w-6xl mx-auto space-y-10">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
+        Learn More About DubaiFares
+      </h2>
+
+      <!-- Asymmetric 2-Card Showcase (Founder + Route Coverage) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Wide Feature Card: Founder & Editorial Standards -->
+        <div class="lg:col-span-7 bg-white border border-dubai-border rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6 shadow-2xs">
+          <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-dubai-border bg-dubai-navy flex items-center justify-center shrink-0">
             <img
               src="/images/mohammed-rakib.jpg"
               alt="Mohammed Rakib, Founder of DubaiFares.com"
-              width="72"
-              height="72"
-              loading="eager"
+              width="128"
+              height="128"
+              loading="lazy"
               decoding="async"
               onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
               class="w-full h-full object-cover object-center"
             />
-            <span class="hidden w-full h-full items-center justify-center text-white text-xl font-black">
+            <span class="hidden w-full h-full items-center justify-center text-white text-3xl font-black">
               MR
             </span>
           </div>
 
-          <div class="min-w-0 space-y-1">
-            <h3 class="text-base font-extrabold text-dubai-night">Mohammed Rakib</h3>
-            <p class="text-xs font-bold text-dubai-navy">Founder &amp; Lead Editor</p>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Curates route comparisons, airline baggage tables, and official DXB/UAE arrival updates.
+          <div class="space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
+              Founder &amp; Lead Editor
+            </span>
+            <h3 class="text-xl font-extrabold text-dubai-night">Mohammed Rakib</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              DubaiFares.com is independently operated by Mohammed Rakib. Every corridor guide, carrier table, and DXB arrival note is reviewed against live fare data and official Dubai Airports and GDRFA guidelines.
             </p>
-            <div class="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold">
+            <div class="pt-1 flex flex-wrap items-center gap-3 text-xs font-bold">
               <a href="mailto:support@dubaifares.com" class="text-dubai-navy hover:text-dubai-amber hover:underline transition">
                 support@dubaifares.com
               </a>
-              <span class="text-slate-400" aria-hidden="true">•</span>
+              <span class="text-slate-300" aria-hidden="true">•</span>
               <a href="/contact/" class="text-dubai-amber hover:underline">
-                Message Editorial →
+                Contact Us →
               </a>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Right: 2x2 Numbered Bento Pillars -->
-      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {pillars.map((p) => (
-          <div class={`border rounded-2xl p-5 space-y-2.5 ${p.cardClass}`}>
-            <span class={`inline-flex items-center justify-center text-xs font-black px-2.5 py-1 rounded-lg ${p.numClass}`}>
-              {p.num}
+        <!-- Right Tall Navy Card: Popular Dubai Routes -->
+        <div class="lg:col-span-5 bg-dubai-navy text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5 shadow-sm">
+          <div class="space-y-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-camel-gold block">
+              Featured Corridors
             </span>
-            <h3 class="text-base font-extrabold text-dubai-night leading-snug">
-              {p.title}
+            <h3 class="text-lg sm:text-xl font-extrabold">
+              Popular Routes to Dubai (DXB)
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {p.desc}
-            </p>
+
+            {targetCorridors.length > 0 ? (
+              <ul class="space-y-2 list-none p-0 text-xs sm:text-sm">
+                {targetCorridors.map((c) => (
+                  <li>
+                    <a
+                      href={c.href}
+                      class="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 hover:text-camel-gold transition"
+                    >
+                      <span class="font-semibold truncate">{c.label}</span>
+                      <span class="text-camel-gold shrink-0">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="text-xs text-white/80">
+                Compare direct &amp; 1-stop flights from UK, USA, India, Europe &amp; Asia into DXB.
+              </p>
+            )}
           </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
-  <!-- BAND 3: Popular Corridors & Quick Links -->
-  <section class="bg-dubai-mist py-12 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-left">
-    <div class="max-w-7xl mx-auto space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
-            Route Coverage
-          </span>
-          <h2 class="text-2xl font-extrabold text-dubai-night tracking-tight mt-0.5">
-            Popular Corridors to Dubai &amp; UAE
-          </h2>
-        </div>
-        <a href="/flights/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition shrink-0">
-          View All Route Guides →
-        </a>
-      </div>
-
-      {targetCorridors.length > 0 ? (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {targetCorridors.map((c) => (
-            <a
-              href={c.href}
-              class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 flex items-center justify-between gap-3 transition group shadow-2xs"
-            >
-              <div class="min-w-0">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">
-                  {c.tag}
-                </span>
-                <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy truncate block mt-0.5">
-                  {c.label}
-                </span>
-              </div>
-              <span class="text-xs font-extrabold text-dubai-amber shrink-0">Guide →</span>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <a href="/flights/" class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs font-extrabold px-4 py-2.5 rounded-xl transition">
+              All Routes →
             </a>
-          ))}
-        </div>
-      ) : (
-        <a
-          href="/flights/"
-          class="block bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-5 transition group"
-        >
-          <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy">
-            Explore All Flights to Dubai (DXB) &amp; UAE →
-          </span>
-        </a>
-      )}
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-        <a href="/airlines/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 transition group">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber block">Carriers</span>
-            <span class="text-sm sm:text-base font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
-              Compare Airlines Flying to Dubai
-            </span>
+            <button
+              type="button"
+              data-open-alert
+              data-origin={defaultAlertOrigin}
+              data-dest={defaultAlertDest}
+              class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              Price Alert
+            </button>
           </div>
-          <span class="text-sm font-extrabold text-dubai-navy shrink-0">→</span>
-        </a>
-        <a href="/blog/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 transition group">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">Travel Hub</span>
-            <span class="text-sm sm:text-base font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
-              Read DXB Airport &amp; Travel Guides
-            </span>
-          </div>
-          <span class="text-sm font-extrabold text-dubai-navy shrink-0">→</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- BAND 4: Side-by-Side Transparency & Price Alert -->
-  <section class="bg-white py-12 sm:py-14 px-4 sm:px-6 lg:px-8 text-left">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <div class="lg:col-span-7 bg-dubai-mist border border-dubai-border rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5">
-        <div class="space-y-2">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
-            Transparency &amp; Affiliate Disclosure
-          </span>
-          <h2 class="text-xl font-extrabold text-dubai-night">
-            Independent Platform — Not an Airline or Travel Agency
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            DubaiFares.com does not sell airline tickets directly or represent any government, customs, or airport authority. When you click through to book with an airline or partner via <code>search.dubaifares.com</code>, we may earn a small referral commission at zero extra cost to you.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-3">
-          <a href="/privacy-policy/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
-            Privacy Policy →
-          </a>
-          <span class="text-slate-300" aria-hidden="true">•</span>
-          <a href="/terms/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
-            Terms of Use →
-          </a>
         </div>
       </div>
 
-      <div class="lg:col-span-5 bg-dubai-navy text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5 shadow-sm">
-        <div class="space-y-1.5">
-          <h2 class="text-xl sm:text-2xl font-extrabold">Planning a Flight to Dubai?</h2>
-          <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
-            Compare live fares in your currency or activate a free price drop alert.
+      <!-- Clean Minimal Directory Links (Like Wego's Careers / Newsroom / Support List) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-dubai-night">
+            <a href="/flights/" class="hover:text-dubai-navy transition">Flight Routes →</a>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Browse airline comparisons, seasonal fare curves, and DXB arrival tips by city.
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-3">
-          <a href="/#search" class="bg-dubai-amber hover:bg-dubai-amber-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition">
-            Search Flights
-          </a>
-          <button
-            type="button"
-            data-open-alert
-            data-origin={defaultAlertOrigin}
-            data-dest={defaultAlertDest}
-            class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition cursor-pointer"
-          >
-            Set Price Alert
-          </button>
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-dubai-night">
+            <a href="/airlines/" class="hover:text-dubai-navy transition">Dubai Airlines →</a>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Explore Emirates, flydubai, British Airways, Qatar Airways &amp; baggage policies.
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-dubai-night">
+            <a href="/blog/" class="hover:text-dubai-navy transition">Travel Hub &amp; Guides →</a>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Read practical guides on DXB Terminals 1–3, Metro transfers, and UAE visas.
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-dubai-night">
+            <a href="/contact/" class="hover:text-dubai-navy transition">Transparency &amp; Support →</a>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Independent comparison via <code>search.dubaifares.com</code>—no ticket markups.
+          </p>
         </div>
       </div>
     </div>
