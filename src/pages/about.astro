@@ -9,7 +9,7 @@ interface CorridorCard {
   tag: string;
 }
 
-const siteOrigin = Astro.site?.origin || 'https://dhakaflights.com';
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
 
 let publishedRoutes: CollectionEntry<'routes'>[] = [];
 try {
@@ -19,22 +19,22 @@ try {
 }
 
 const sortedRoutes = [...publishedRoutes].sort((a, b) => {
-  const aDac = String(a.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-  const bDac = String(b.data.destCode || 'DAC').toUpperCase() === 'DAC' ? 0 : 1;
-  if (aDac !== bDac) return aDac - bDac;
+  const aDxb = String(a.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+  const bDxb = String(b.data.destCode || 'DXB').toUpperCase() === 'DXB' ? 0 : 1;
+  if (aDxb !== bDxb) return aDxb - bDxb;
   return String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id));
 });
 
 const targetCorridors: CorridorCard[] = sortedRoutes.slice(0, 4).map((entry) => {
-  const slug = entry.id.replace(/\.(md|mdx)$/i, '');
+  const slug = entry.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
   const originCity = entry.data.originCity || entry.data.originCode;
   const originCode = String(entry.data.originCode || '').trim().toUpperCase();
-  const destCity = entry.data.destCity || 'Dhaka';
-  const destCode = String(entry.data.destCode || 'DAC').trim().toUpperCase();
+  const destCity = entry.data.destCity || 'Dubai';
+  const destCode = String(entry.data.destCode || 'DXB').trim().toUpperCase();
   const originCountry = String(entry.data.originCountry || '').trim();
 
   const tag = originCountry
-    ? destCode !== 'DAC'
+    ? destCode !== 'DXB'
       ? `${originCountry} → ${destCity}`
       : `${originCountry} Corridor`
     : originCode
@@ -53,20 +53,20 @@ const targetCorridors: CorridorCard[] = sortedRoutes.slice(0, 4).map((entry) => 
 });
 
 const defaultAlertOrigin = String(sortedRoutes[0]?.data.originCode || 'LHR').toUpperCase();
-const defaultAlertDest = String(sortedRoutes[0]?.data.destCode || 'DAC').toUpperCase();
+const defaultAlertDest = String(sortedRoutes[0]?.data.destCode || 'DXB').toUpperCase();
 
 const aboutSchema = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'AboutPage',
-      name: 'About DhakaFlights.com',
+      name: 'About DubaiFares.com',
       url: `${siteOrigin}/about/`,
       mainEntity: {
         '@type': 'Organization',
-        name: 'DhakaFlights.com',
+        name: 'DubaiFares.com',
         url: siteOrigin,
-        email: 'support@dhakaflights.com',
+        email: 'support@dubaifares.com',
         founder: {
           '@type': 'Person',
           name: 'Mohammed Rakib',
@@ -75,25 +75,26 @@ const aboutSchema = {
         areaServed: [
           { '@type': 'Country', name: 'United Kingdom' },
           { '@type': 'Country', name: 'United States' },
+          { '@type': 'Country', name: 'India' },
+          { '@type': 'Country', name: 'Pakistan' },
           { '@type': 'Country', name: 'Canada' },
-          { '@type': 'Country', name: 'Italy' },
           { '@type': 'Country', name: 'Singapore' },
           { '@type': 'Country', name: 'Australia' },
           { '@type': 'Place', name: 'Europe' },
         ],
         knowsAbout: [
-          'Flights to Dhaka (DAC)',
+          'Flights to Dubai (DXB)',
           ...sortedRoutes.slice(0, 6).map((entry) => {
             const originCity = entry.data.originCity || entry.data.originCode;
-            const destCity = entry.data.destCity || 'Dhaka';
+            const destCity = entry.data.destCity || 'Dubai';
             return `${originCity} to ${destCity} Flights`;
           }),
-          'Hazrat Shahjalal International Airport (DAC)',
-          'Bangladesh Airport Customs & Arrival Safety',
+          'Dubai International Airport (DXB) Terminals 1, 2 & 3',
+          'UAE Entry Rules & Dubai Airport Arrival Guides',
         ],
         contactPoint: {
           '@type': 'ContactPoint',
-          email: 'support@dhakaflights.com',
+          email: 'support@dubaifares.com',
           contactType: 'customer support',
         },
       },
@@ -109,69 +110,69 @@ const aboutSchema = {
 };
 
 const highlights = [
-  { value: '7 Key Regions', label: 'Primary Coverage', sub: 'UK, USA, Canada, Italy, EU, SG & AU' },
-  { value: '115+ Gateways', label: 'Global Departure Airports', sub: 'LHR, JFK, YYZ, FCO, SIN, SYD & more' },
-  { value: '4 BD Hubs', label: 'Arrival Airports', sub: 'DAC · ZYL · CGP · CXB' },
-  { value: '$0 / £0', label: 'Added DhakaFlights Fees', sub: 'Free comparisons & fare alerts' },
+  { value: 'Global Reach', label: 'Primary Coverage', sub: 'UK, USA, India, EU, GCC & Asia' },
+  { value: '115+ Gateways', label: 'Global Departure Airports', sub: 'LHR, JFK, BOM, DEL, YYZ, SIN & more' },
+  { value: '4 UAE Hubs', label: 'Arrival Airports', sub: 'DXB · DWC · AUH · SHJ' },
+  { value: '$0 / £0', label: 'Added DubaiFares Fees', sub: 'Free comparisons & fare alerts' },
 ];
 
 const values = [
   {
-    title: 'Inbound-First Clarity',
-    desc: 'Every route table, fare alert, and airport guide is written specifically for international travelers flying into Bangladesh from abroad.',
+    title: 'Dubai-First Clarity',
+    desc: 'Every route guide, fare alert, and terminal tip is written specifically for international travelers flying into Dubai and the UAE.',
     icon: 'globe',
   },
   {
-    title: 'Verified Flight & Customs Data',
-    desc: 'Distances, timezone math, live carrier options, and Bangladesh NBR customs limits are checked carefully—never guessed.',
+    title: 'Verified Flight & Terminal Data',
+    desc: 'Air distances, GST (GMT+4) time math, regular carrier options, and DXB terminal assignments (T1, T2, T3) are carefully verified.',
     icon: 'shield',
   },
   {
-    title: 'Safe Arrival at Dhaka (DAC)',
-    desc: 'From avoiding touts outside Gates 1 & 2 to keeping official HSIA helplines (13600 / 999) handy, we prioritize safe arrivals.',
+    title: 'Smooth Arrival at Dubai (DXB)',
+    desc: 'From Dubai Metro Red Line access and official RTA taxis to UAE visa-on-arrival rules and 24/7 airport contacts (+971 4 224 5555), we keep arrival simple.',
     icon: 'heart',
   },
   {
     title: 'Zero Hidden Markups',
-    desc: 'DhakaFlights.com is free to use. Partner referrals keep our flight comparison and daily price alerts free without raising ticket prices.',
+    desc: 'DubaiFares.com is free to use. Partner referrals keep our flight comparison and fare alerts free without adding fees to your ticket.',
     icon: 'scale',
   },
 ];
 ---
 
 <Layout
-  title="About DhakaFlights.com — Inbound Flight Comparisons & Guides to Bangladesh"
-  description="Meet Mohammed Rakib, founder of DhakaFlights.com—an independent flight comparison platform helping travelers from the UK, USA, Canada, Italy, Europe, Singapore & Australia fly to Dhaka (DAC)."
+  title="About DubaiFares.com — Independent Flight Comparisons & Guides to Dubai"
+  description="Meet Mohammed Rakib, founder of DubaiFares.com—an independent flight comparison platform helping travelers from the UK, USA, India, Europe, Canada & worldwide fly smart to Dubai (DXB)."
 >
   <script type="application/ld+json" set:html={JSON.stringify(aboutSchema).replace(/</g, '\\u003c')} slot="head" />
 
   <!-- 1. Clean Pure White Editorial Hero -->
-  <section class="bg-white pt-12 sm:pt-16 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 border-b border-dhaka-border/80 text-center">
+  <section class="bg-white pt-12 sm:pt-16 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-center">
     <div class="max-w-4xl mx-auto space-y-4">
       <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-2 text-xs text-slate-500 font-semibold">
-        <a href="/" class="hover:text-dhaka-green transition">Home</a>
+        <a href="/" class="hover:text-dubai-navy transition">Home</a>
         <span aria-hidden="true">/</span>
-        <span class="text-dhaka-night" aria-current="page">About Us</span>
+        <span class="text-dubai-night" aria-current="page">About Us</span>
       </nav>
 
-      <span class="inline-block bg-dhaka-green-soft text-dhaka-green text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
-        Independent Flight Guide for Bangladesh
+      <span class="inline-block bg-dubai-navy-soft text-dubai-navy text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
+        Independent Flight Guide for Dubai
       </span>
 
-      <h1 class="text-3xl sm:text-5xl font-extrabold text-dhaka-night tracking-tight leading-[1.14]">
-        Who We Are &amp; Why We Built DhakaFlights.com
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-dubai-night tracking-tight leading-[1.14]">
+        Who We Are &amp; Why We Built DubaiFares.com
       </h1>
 
       <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-        Whether you are flying to Dhaka for business, NGO work, tourism, or visiting family from the <strong>UK, USA, Canada, Italy, Europe, Singapore, or Australia</strong>, DhakaFlights.com makes comparing routes, baggage rules, and airport arrivals simple.
+        Whether you are flying to Dubai for business, a family holiday, winter sunshine, or an onward connection from the <strong>UK, USA, India, Pakistan, Europe, Canada, or Asia</strong>, DubaiFares.com makes comparing routes, baggage rules, and DXB arrivals simple.
       </p>
 
       <!-- Clean 4-Metric Strip on Light Surface -->
       <div class="pt-6 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-center">
         {highlights.map((item) => (
-          <div class="bg-dhaka-mist/70 border border-dhaka-border rounded-2xl p-4 sm:p-5">
-            <div class="text-xl sm:text-2xl font-black text-dhaka-green tracking-tight">{item.value}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-dhaka-night mt-1">{item.label}</div>
+          <div class="bg-dubai-mist border border-dubai-border rounded-2xl p-4 sm:p-5">
+            <div class="text-xl sm:text-2xl font-black text-dubai-navy tracking-tight">{item.value}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-dubai-night mt-1">{item.label}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">{item.sub}</div>
           </div>
         ))}
@@ -179,14 +180,14 @@ const values = [
     </div>
   </section>
 
-  <!-- 2. Soft Green Band: Who Runs DhakaFlights.com -->
-  <section aria-label="Who runs DhakaFlights" class="bg-[#EAF3ED] border-b border-dhaka-border/70 py-14 sm:py-16 px-4 sm:px-6 lg:px-8">
+  <!-- 2. Soft Ice-Navy Band: Who Runs DubaiFares.com -->
+  <section aria-label="Who runs DubaiFares" class="bg-dubai-navy-soft border-b border-dubai-border py-14 sm:py-16 px-4 sm:px-6 lg:px-8">
     <div class="max-w-5xl mx-auto space-y-10">
       <div class="text-center max-w-2xl mx-auto space-y-1.5">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
-          Who Runs DhakaFlights.com
+        <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
+          Who Runs DubaiFares.com
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-dhaka-night tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
           Founder &amp; Editorial Leadership
         </h2>
       </div>
@@ -199,10 +200,10 @@ const values = [
               class="absolute -left-6 top-3 w-36 h-36 bg-[radial-gradient(#ffffff_2px,transparent_2px)] [background-size:14px_14px] pointer-events-none"
             ></div>
 
-            <div class="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border-4 border-white shadow-md bg-dhaka-green flex items-center justify-center">
+            <div class="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border-4 border-white shadow-md bg-dubai-navy flex items-center justify-center">
               <img
                 src="/images/mohammed-rakib.jpg"
-                alt="Mohammed Rakib, Founder of DhakaFlights.com"
+                alt="Mohammed Rakib, Founder of DubaiFares.com"
                 width="160"
                 height="160"
                 loading="eager"
@@ -217,34 +218,34 @@ const values = [
           </div>
 
           <div class="mt-4">
-            <h3 class="text-lg sm:text-xl font-extrabold text-dhaka-night">Mohammed Rakib</h3>
-            <p class="text-xs font-bold text-dhaka-green mt-0.5">Founder &amp; Lead Editor</p>
+            <h3 class="text-lg sm:text-xl font-extrabold text-dubai-night">Mohammed Rakib</h3>
+            <p class="text-xs font-bold text-dubai-navy mt-0.5">Founder &amp; Lead Editor</p>
             <a
-              href="mailto:support@dhakaflights.com"
-              class="inline-block text-[11px] font-semibold text-slate-600 hover:text-dhaka-green hover:underline mt-1"
+              href="mailto:support@dubaifares.com"
+              class="inline-block text-[11px] font-semibold text-slate-600 hover:text-dubai-navy hover:underline mt-1"
             >
-              support@dhakaflights.com
+              support@dubaifares.com
             </a>
           </div>
         </div>
 
         <div class="md:col-span-8 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
           <p>
-            <strong>DhakaFlights.com</strong> is founded and independently operated by <strong>Mohammed Rakib</strong> to solve a gap most global flight search engines overlook: flying into Bangladesh requires more than comparing headline airfares.
+            <strong>DubaiFares.com</strong> is founded and independently operated by <strong>Mohammed Rakib</strong> to help travelers compare flights to Dubai without hidden traps—such as risky multi-airport self-transfers, missing checked baggage on basic economy tiers, or confusion over landing terminals.
           </p>
           <p>
-            International travelers arriving from London, New York, Toronto, Rome, Singapore, or Sydney frequently run into unexpected transit visa rules (such as UK DATV or Schengen ATV), confusing airline weight vs. piece baggage tiers, and unfamiliar arrival procedures at <strong>Hazrat Shahjalal International Airport (DAC)</strong>.
+            Passengers flying from London, New York, Toronto, Mumbai, Delhi, Frankfurt, or Singapore often face different rules across <strong>Emirates, flydubai, British Airways, Qatar Airways, and regional low-cost carriers</strong>, plus specific UAE entry requirements like the strict 6-month passport validity rule.
           </p>
           <p class="text-xs sm:text-sm text-slate-600">
-            Every route guide, customs summary, and arrival safety checklist on this platform is curated and regularly reviewed using live flight feeds, carrier baggage schedules, and official Bangladesh airport &amp; NBR guidelines.
+            Every route guide, carrier comparison, and airport checklist on DubaiFares.com is curated and reviewed against live fare feeds, airline baggage policies, and official Dubai Airports and GDRFA entry guidelines.
           </p>
           <div class="pt-1 flex flex-wrap gap-3">
-            <a href="/contact/" class="text-xs font-extrabold text-dhaka-green hover:underline">
+            <a href="/contact/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
               Contact Mohammed &amp; Editorial Team →
             </a>
             <span class="text-slate-400" aria-hidden="true">•</span>
-            <a href="/blog/?category=airport-safety" class="text-xs font-extrabold text-dhaka-green hover:underline">
-              Read DAC Arrival Safety Guides →
+            <a href="/blog/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
+              Read Dubai Travel &amp; DXB Guides →
             </a>
           </div>
         </div>
@@ -252,42 +253,42 @@ const values = [
     </div>
   </section>
 
-  <!-- 3. Built for International Travelers Flying INTO Dhaka (White Section) -->
-  <section class="bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-dhaka-border text-left">
+  <!-- 3. Built for International Travelers Flying INTO Dubai (White Section) -->
+  <section class="bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-left">
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <div class="lg:col-span-6 space-y-4">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
           Global Inbound Focus
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-dhaka-night tracking-tight leading-snug">
-          Built Specifically for Travelers Flying to Dhaka From Abroad
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight leading-snug">
+          Built Specifically for Travelers Flying to Dubai From Abroad
         </h2>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-          We focus on inbound air routes into Bangladesh—serving international visitors, business and NGO travelers, and global families flying from the <strong>UK, USA, Canada, Italy, wider Europe, Singapore, and Australia</strong> (with new corridors expanding continuously).
+          We focus on international air corridors into Dubai and the UAE—serving holidaymakers, business travelers, expats, and families flying from the <strong>UK, USA, Canada, India, Pakistan, Europe, Singapore, and Australia</strong>.
         </p>
 
         <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pt-1">
           <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-            <span><strong>Multi-Currency Fare Alerts:</strong> Track price drops in GBP (£), USD ($), CAD, EUR (€), SGD, and AUD—no local conversion guesswork.</span>
+            <span class="w-5 h-5 rounded-full bg-dubai-navy-soft text-dubai-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+            <span><strong>Multi-Currency Fare Tracking:</strong> Compare routes in GBP (£), USD ($), INR (₹), EUR (€), AED, CAD, PKR, and SGD without guesswork.</span>
           </li>
           <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-            <span><strong>Entry &amp; Customs Clarity:</strong> Covers Visa-on-Arrival / e-Visa preparation, NVR seals, and Bangladesh NBR Green vs. Red Channel rules.</span>
+            <span class="w-5 h-5 rounded-full bg-dubai-navy-soft text-dubai-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+            <span><strong>Regular Airlines First:</strong> Our route deal feeds filter out risky 2-stop budget self-transfers so you see reliable non-stop and 1-stop carriers.</span>
           </li>
           <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-dhaka-green-soft text-dhaka-green font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-            <span><strong>DAC Terminal &amp; Domestic Transfers:</strong> Practical guidance for navigating Terminals 1, 2, and 3 and connecting onward to Sylhet (ZYL) or Chattogram (CGP).</span>
+            <span class="w-5 h-5 rounded-full bg-dubai-navy-soft text-dubai-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+            <span><strong>DXB &amp; DWC Arrival Guidance:</strong> Clear notes on Terminal 1, 2 &amp; 3 assignments, Dubai Metro Red Line transfers, RTA taxis, and UAE visa rules.</span>
           </li>
         </ul>
       </div>
 
-      <!-- Right: Key Corridors (Auto-Generated from Published Routes) + Tools Links -->
+      <!-- Right: Key Corridors (Auto-Generated from Published Routes) + Guides Links -->
       <div class="lg:col-span-6 space-y-4">
-        <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-4">
+        <div class="bg-dubai-mist border border-dubai-border rounded-2xl p-6 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-dhaka-night">Popular Inbound Corridors</h3>
-            <a href="/flights/" class="text-xs font-extrabold text-dhaka-green hover:underline">
+            <h3 class="text-base font-extrabold text-dubai-night">Popular Corridors to Dubai</h3>
+            <a href="/flights/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
               All Routes →
             </a>
           </div>
@@ -297,12 +298,12 @@ const values = [
               {targetCorridors.map((c) => (
                 <a
                   href={c.href}
-                  class="bg-white border border-dhaka-border hover:border-dhaka-green rounded-xl p-3.5 transition group"
+                  class="bg-white border border-dubai-border hover:border-dubai-navy rounded-xl p-3.5 transition group"
                 >
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">
                     {c.tag}
                   </span>
-                  <span class="text-xs sm:text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+                  <span class="text-xs sm:text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
                     {c.label}
                   </span>
                 </a>
@@ -311,29 +312,29 @@ const values = [
           ) : (
             <a
               href="/flights/"
-              class="block bg-white border border-dhaka-border hover:border-dhaka-green rounded-xl p-4 transition group"
+              class="block bg-white border border-dubai-border hover:border-dubai-navy rounded-xl p-4 transition group"
             >
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">
                 Route Directory
               </span>
-              <span class="text-xs sm:text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-                Explore Flights to Dhaka (DAC) &amp; Bangladesh →
+              <span class="text-xs sm:text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+                Explore Flights to Dubai (DXB) &amp; UAE →
               </span>
             </a>
           )}
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <a href="/tools/dac-baggage-customs-checker/" class="bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark block">Free Tool</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-              DAC Customs &amp; Baggage Checker →
+          <a href="/airlines/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber block">Carriers</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+              Compare Dubai Airlines →
             </span>
           </a>
-          <a href="/tools/bangladesh-transfer-transit-checker/" class="bg-white border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-lalbagh block">Free Tool</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-              Transit Visa &amp; DAC Transfer →
+          <a href="/blog/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">Travel Hub</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+              DXB Arrival &amp; Flight Tips →
             </span>
           </a>
         </div>
@@ -342,21 +343,21 @@ const values = [
   </section>
 
   <!-- 4. Centered Icon Cards: Our Core Standards -->
-  <section class="bg-dhaka-mist/60 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-center border-b border-dhaka-border">
+  <section class="bg-dubai-mist py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-center border-b border-dubai-border">
     <div class="max-w-6xl mx-auto space-y-10">
       <div class="max-w-2xl mx-auto space-y-2">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
           Our Standards
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-dhaka-night tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-dubai-night tracking-tight">
           What You Can Expect From Us
         </h2>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {values.map((v) => (
-          <div class="bg-white border border-dhaka-border rounded-2xl p-6 shadow-2xs flex flex-col items-center text-center space-y-3">
-            <div class="w-13 h-13 rounded-full bg-dhaka-green text-white flex items-center justify-center shadow-xs">
+          <div class="bg-white border border-dubai-border rounded-2xl p-6 shadow-2xs flex flex-col items-center text-center space-y-3">
+            <div class="w-13 h-13 rounded-full bg-dubai-navy text-white flex items-center justify-center shadow-xs">
               {v.icon === 'globe' && (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
@@ -378,7 +379,7 @@ const values = [
                 </svg>
               )}
             </div>
-            <h3 class="text-base font-extrabold text-dhaka-night">{v.title}</h3>
+            <h3 class="text-base font-extrabold text-dubai-night">{v.title}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">{v.desc}</p>
           </div>
         ))}
@@ -389,35 +390,35 @@ const values = [
   <!-- 5. Editorial Independence & CTA (White Section) -->
   <section class="bg-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-left">
     <div class="max-w-6xl mx-auto space-y-8">
-      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="bg-dubai-mist border border-dubai-border rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-1.5 max-w-3xl">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-dhaka-green">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy">
             Transparency &amp; Affiliate Disclosure
           </span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-dhaka-night">
+          <h2 class="text-lg sm:text-xl font-extrabold text-dubai-night">
             Independent Platform — Not an Airline or Travel Agency
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            DhakaFlights.com does not sell tickets directly or represent any government or airport authority. When you click through to book with an airline or travel partner via <code>search.dhakaflights.com</code>, we may earn a small referral commission at zero extra cost to you.
+            DubaiFares.com does not sell tickets directly or represent any government or airport authority. When you click through to book with an airline or travel partner via <code>search.dubaifares.com</code>, we may earn a small referral commission at zero extra cost to you.
           </p>
         </div>
         <a
           href="/contact/"
-          class="bg-white hover:bg-dhaka-green-soft text-dhaka-night hover:text-dhaka-green border border-dhaka-border text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition shrink-0 text-center"
+          class="bg-white hover:bg-dubai-navy-soft text-dubai-night hover:text-dubai-navy border border-dubai-border text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition shrink-0 text-center"
         >
           Contact Us →
         </a>
       </div>
 
-      <div class="bg-dhaka-green text-white rounded-3xl p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+      <div class="bg-dubai-navy text-white rounded-3xl p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
         <div class="space-y-1.5">
-          <h2 class="text-xl sm:text-2xl font-extrabold">Planning a Flight to Dhaka (DAC)?</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Planning a Flight to Dubai (DXB)?</h2>
           <p class="text-xs sm:text-sm text-white/85 max-w-xl">
-            Compare flights from the UK, USA, Canada, Italy, Europe, Singapore &amp; Australia—or set a free price alert in your currency.
+            Compare flights from the UK, USA, India, Europe, Canada &amp; worldwide—or set a free price alert in your currency.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
-          <a href="/#search" class="bg-lalbagh hover:bg-lalbagh-dark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition">
+          <a href="/#search" class="bg-dubai-amber hover:bg-dubai-amber-dark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition">
             Search Flights
           </a>
           <button
@@ -425,7 +426,7 @@ const values = [
             data-open-alert
             data-origin={defaultAlertOrigin}
             data-dest={defaultAlertDest}
-            class="bg-rickshaw-gold hover:bg-rickshaw-gold-dark text-dhaka-night text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition cursor-pointer"
+            class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition cursor-pointer"
           >
             Set Price Alert
           </button>
