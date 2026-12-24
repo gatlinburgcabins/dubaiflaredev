@@ -2,22 +2,22 @@
 // src/pages/contact.astro
 import Layout from '../layouts/Layout.astro';
 
-const siteOrigin = (Astro.site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
-const supportEmail = 'support@dhakaflights.com';
-const infoEmail = 'info@dhakaflights.com';
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+const supportEmail = 'support@dubaifares.com';
+const infoEmail = 'info@dubaifares.com';
 
 const contactFaqs = [
   {
-    q: 'Can DhakaFlights.com cancel, modify, or refund my flight ticket?',
-    a: 'No. DhakaFlights.com is an independent flight comparison and travel guide website—we do not sell tickets or handle payments. For booking changes, seat upgrades, or refunds, please contact the airline or online travel agency (OTA) shown on your booking confirmation email.',
+    q: 'Can DubaiFares.com cancel, modify, or refund my flight ticket?',
+    a: 'No. DubaiFares.com is an independent flight comparison and travel guide website—we do not sell tickets or process payments. For booking changes, seat upgrades, baggage additions, or refunds, please contact the airline or online travel agency (OTA) shown on your booking confirmation email.',
   },
   {
-    q: 'How long does it take to get a reply from DhakaFlights support?',
-    a: 'We typically respond to route corrections, technical feedback, and price alert inquiries within 24–48 hours (Sunday–Thursday, Bangladesh Standard Time).',
+    q: 'How long does it take to get a reply from DubaiFares support?',
+    a: 'We typically respond to route corrections, terminal updates, technical feedback, and price alert inquiries within 24–48 hours (Sunday–Thursday, Gulf Standard Time, GMT+4).',
   },
   {
     q: 'How do I update or unsubscribe from a Flight Price Alert?',
-    a: 'Every price drop email from alerts@dhakaflights.com includes a 1-click Unsubscribe link at the bottom. You can also email support@dhakaflights.com from the address you registered and we will remove your record manually.',
+    a: 'Every price drop email from alerts@dubaifares.com includes a 1-click Unsubscribe link at the bottom. You can also email support@dubaifares.com from the address you registered and we will remove your alert manually.',
   },
 ];
 
@@ -26,24 +26,24 @@ const contactSchema = {
   '@graph': [
     {
       '@type': 'ContactPage',
-      name: 'Contact DhakaFlights.com',
+      name: 'Contact DubaiFares.com',
       url: `${siteOrigin}/contact/`,
       mainEntity: {
         '@type': 'Organization',
-        name: 'DhakaFlights.com',
+        name: 'DubaiFares.com',
         url: `${siteOrigin}/`,
         contactPoint: [
           {
             '@type': 'ContactPoint',
             email: supportEmail,
             contactType: 'customer support',
-            availableLanguage: ['English', 'Bengali'],
+            availableLanguage: ['English'],
           },
           {
             '@type': 'ContactPoint',
             email: infoEmail,
             contactType: 'partnerships',
-            availableLanguage: ['English', 'Bengali'],
+            availableLanguage: ['English'],
           },
         ],
       },
@@ -68,198 +68,207 @@ const contactSchema = {
 ---
 
 <Layout
-  title="Contact DhakaFlights.com — Support, Route Updates & Inquiries"
-  description="Contact DhakaFlights.com for flight route corrections, terminal updates, price alert assistance, privacy requests, or partnership inquiries."
+  title="Contact DubaiFares.com — Support, Route Updates & Inquiries"
+  description="Contact DubaiFares.com for Dubai flight route corrections, DXB terminal updates, price alert assistance, privacy requests, or partnership inquiries."
 >
   <script type="application/ld+json" set:html={JSON.stringify(contactSchema).replace(/</g, '\\u003c')} slot="head" />
 
-  <!-- 1. Clean Pure White Contact Hero -->
-  <section class="bg-white pt-12 sm:pt-16 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 border-b border-dhaka-border/80 text-center">
-    <div class="max-w-4xl mx-auto space-y-4">
-      <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-2 text-xs text-slate-500 font-semibold">
-        <a href="/" class="hover:text-dhaka-green transition">Home</a>
-        <span aria-hidden="true">/</span>
-        <span class="text-dhaka-night" aria-current="page">Contact Us</span>
-      </nav>
+  <!-- BAND 1: Airy Split Hero + Booking Notice Card -->
+  <section class="relative overflow-hidden bg-linear-to-br from-white via-white to-dubai-navy-soft pt-12 sm:pt-16 pb-12 sm:pb-14 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-left">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+          <a href="/" class="hover:text-dubai-navy transition">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-dubai-night" aria-current="page">Contact Us</span>
+        </nav>
 
-      <span class="inline-block bg-dhaka-green-soft text-dhaka-green text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
-        Support &amp; Editorial Desk
-      </span>
+        <span class="inline-block bg-dubai-navy-soft text-dubai-navy text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
+          Support &amp; Editorial Desk
+        </span>
 
-      <h1 class="text-3xl sm:text-5xl font-extrabold text-dhaka-night tracking-tight leading-[1.14]">
-        Get in Touch With DhakaFlights.com
-      </h1>
+        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dubai-night tracking-tight leading-[1.15]">
+          How Can We Help With Your Dubai Trip?
+        </h1>
 
-      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-        Flying to Dhaka from the UK, USA, Canada, Italy, Europe, Singapore, or Australia? Reach out for route schedule updates, price alert help, privacy requests, or partnerships.
-      </p>
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+          Flying to Dubai (DXB) from the UK, USA, India, Pakistan, Europe, Canada, or Asia? Reach out for route updates, price alert assistance, privacy requests, or partnerships.
+        </p>
 
-      <!-- Direct Email Copy Strip -->
-      <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-        <a
-          href={`mailto:${supportEmail}`}
-          class="inline-flex items-center gap-2 bg-dhaka-green hover:bg-dhaka-green-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-2xs transition"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-          </svg>
-          <span>{supportEmail}</span>
-        </a>
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${supportEmail}`}
+            class="inline-flex items-center gap-2 bg-dubai-navy hover:bg-dubai-navy-dark text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-2xs transition"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+            <span>{supportEmail}</span>
+          </a>
 
-        <button
-          type="button"
-          id="copySupportEmailBtn"
-          data-email={supportEmail}
-          class="inline-flex items-center gap-1.5 bg-dhaka-mist hover:bg-dhaka-green-soft text-dhaka-night hover:text-dhaka-green border border-dhaka-border text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition cursor-pointer"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-          </svg>
-          <span id="copySupportEmailLabel">Copy Email</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 3 Contact Channel Cards -->
-    <div class="max-w-6xl mx-auto mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green bg-dhaka-green-soft px-2.5 py-1 rounded-full">
-            Editorial &amp; Corrections
-          </span>
-          <h2 class="text-lg font-extrabold text-dhaka-night">Route &amp; Schedule Feedback</h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Spotted a terminal switch (DAC T1/T2/T3), baggage rule change, or airline schedule update? Help us keep every route guide accurate.
-          </p>
+          <button
+            type="button"
+            id="copySupportEmailBtn"
+            data-email={supportEmail}
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-dubai-mist text-dubai-night hover:text-dubai-navy border border-dubai-border text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition cursor-pointer"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+            </svg>
+            <span id="copySupportEmailLabel">Copy Email</span>
+          </button>
         </div>
-        <a
-          href={`mailto:${supportEmail}?subject=Route%20Guide%20Correction%20-%20DhakaFlights`}
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
-        >
-          <span>{supportEmail}</span>
-          <span aria-hidden="true">→</span>
-        </a>
       </div>
 
-      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark bg-amber-50 px-2.5 py-1 rounded-full">
-            Price Alerts &amp; Privacy
-          </span>
-          <h2 class="text-lg font-extrabold text-dhaka-night">Alert &amp; Data Requests</h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Need help updating a fare alert, managing unsubscription, or requesting deletion of your saved email record under our Privacy Policy?
-          </p>
-        </div>
-        <a
-          href={`mailto:${supportEmail}?subject=Price%20Alert%20or%20Privacy%20Request`}
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
-        >
-          <span>Request Alert / Privacy Help</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-
-      <div class="bg-dhaka-mist/60 border border-dhaka-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dhaka-night bg-slate-200/70 px-2.5 py-1 rounded-full">
-            Media &amp; Partnerships
-          </span>
-          <h2 class="text-lg font-extrabold text-dhaka-night">Business &amp; General Inquiries</h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Travel partners, aviation media, or Bangladesh travel organizations wishing to collaborate with DhakaFlights.com can reach us directly.
-          </p>
-        </div>
-        <a
-          href={`mailto:${infoEmail}?subject=Partnership%20Inquiry%20-%20DhakaFlights`}
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dhaka-green hover:underline pt-2"
-        >
-          <span>{infoEmail}</span>
-          <span aria-hidden="true">→</span>
-        </a>
+      <!-- Right Deep-Navy Booking Clarifier Card -->
+      <div class="lg:col-span-5 bg-dubai-navy text-white rounded-3xl p-6 sm:p-7 space-y-3 shadow-md">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-camel-gold">
+          Booking &amp; Ticket Notice
+        </span>
+        <h2 class="text-lg sm:text-xl font-extrabold leading-snug">
+          Need Help With an Existing Ticket?
+        </h2>
+        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+          <strong>DubaiFares.com</strong> compares fares and routes—we never process ticket payments or hold reservations.
+        </p>
+        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+          For date changes, baggage add-ons, or refunds, please contact the <strong>airline or booking partner</strong> listed on your confirmation email.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- 2. Soft Green Band: Booking & Dhaka Airport Clarifications (Clean Open Layout) -->
-  <section class="bg-[#EAF3ED] border-b border-dhaka-border/70 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-left">
-    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start">
-      <div class="space-y-3">
-        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-lalbagh">
-          Ticket &amp; Booking Notice
-        </span>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
-          Need Help With an Existing Flight Booking?
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-          <strong>DhakaFlights.com</strong> is an independent flight comparison and informational guide platform. We never process ticket payments, hold reservations, or issue boarding passes.
-        </p>
-        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-          To change travel dates, add extra baggage, or request a refund, please check your confirmation email and contact the <strong>airline or booking partner</strong> where you completed checkout.
-        </p>
-      </div>
+  <!-- BAND 2: 3 Contact Channels + Official Dubai Airport Contacts -->
+  <section class="bg-white py-12 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-dubai-border text-left">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-dubai-mist border border-dubai-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy bg-dubai-navy-soft px-2.5 py-1 rounded-full">
+              Editorial &amp; Corrections
+            </span>
+            <h2 class="text-lg font-extrabold text-dubai-night">Route &amp; Terminal Updates</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Spotted a DXB terminal change (T1/T2/T3), baggage allowance update, or carrier change? Let our editorial desk know.
+            </p>
+          </div>
+          <a
+            href={`mailto:${supportEmail}?subject=Route%20Guide%20Correction%20-%20DubaiFares`}
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline pt-2 transition"
+          >
+            <span>{supportEmail}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
 
-      <div class="space-y-3 md:border-l md:border-dhaka-green/20 md:pl-10">
-        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-dhaka-green">
-          Official Airport Assistance
-        </span>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
-          Landing at Dhaka Airport (DAC) Today?
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-          For urgent lost luggage, terminal directions, or transport complaints inside Hazrat Shahjalal International Airport (HSIA), contact official airport desks directly:
-        </p>
-        <ul class="space-y-1.5 text-xs sm:text-sm text-dhaka-night font-semibold">
-          <li>• <strong>HSIA Airport Helpline:</strong> 13600 / 09614-013600</li>
-          <li>• <strong>National Emergency (Police / Medical):</strong> 999 (Toll-Free)</li>
-          <li>• <strong>Airport Magistrate (Complaints):</strong> +8801304050603</li>
-        </ul>
-        <div class="pt-1">
-          <a href="/blog/dac-official-sim-exchange-helplines/" class="text-xs font-extrabold text-dhaka-green hover:underline">
-            Read Full DAC Helplines &amp; SIM Guide →
+        <div class="bg-dubai-amber-soft/70 border border-dubai-amber/20 rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber bg-white border border-dubai-amber/25 px-2.5 py-1 rounded-full">
+              Price Alerts &amp; Privacy
+            </span>
+            <h2 class="text-lg font-extrabold text-dubai-night">Alert &amp; Data Requests</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Need help managing a fare alert, unsubscribing, or deleting your saved email record under our Privacy Policy?
+            </p>
+          </div>
+          <a
+            href={`mailto:${supportEmail}?subject=Price%20Alert%20or%20Privacy%20Request%20-%20DubaiFares`}
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dubai-amber hover:underline pt-2"
+          >
+            <span>Request Alert / Privacy Help</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="bg-dubai-navy-soft/70 border border-dubai-border rounded-2xl p-6 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dubai-night bg-white border border-dubai-border px-2.5 py-1 rounded-full">
+              Media &amp; Partnerships
+            </span>
+            <h2 class="text-lg font-extrabold text-dubai-night">Business &amp; Partnerships</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Travel partners, aviation media, or tourism organizations looking to collaborate with DubaiFares.com can contact us directly.
+            </p>
+          </div>
+          <a
+            href={`mailto:${infoEmail}?subject=Partnership%20Inquiry%20-%20DubaiFares`}
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline pt-2 transition"
+          >
+            <span>{infoEmail}</span>
+            <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
+
+      <!-- Compact Official Dubai Airport Helplines Strip -->
+      <div class="bg-dubai-mist border border-dubai-border rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-1 max-w-md">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-dubai-navy block">
+            Official Dubai Airport Assistance
+          </span>
+          <h2 class="text-lg font-extrabold text-dubai-night">
+            Landing at Dubai (DXB / DWC) Today?
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            For urgent baggage issues, terminal directions, or transport support inside the airport, use these official UAE contacts:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
+          <div class="bg-white border border-dubai-border rounded-xl px-4 py-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Dubai Airports 24/7</span>
+            <span class="text-sm font-extrabold text-dubai-night block mt-0.5">+971 4 224 5555</span>
+          </div>
+          <div class="bg-white border border-dubai-border rounded-xl px-4 py-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RTA Metro &amp; Taxi</span>
+            <span class="text-sm font-extrabold text-dubai-night block mt-0.5">800 9090</span>
+          </div>
+          <div class="bg-white border border-dubai-border rounded-xl px-4 py-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">UAE Emergency</span>
+            <span class="text-sm font-extrabold text-dubai-amber block mt-0.5">999 (Toll-Free)</span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 3. Self-Service Shortcuts & Contact FAQs (White Section) -->
-  <section class="bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8 text-left">
-    <div class="max-w-6xl mx-auto space-y-12">
-      
-      <!-- Fast Self-Service Tools -->
-      <div class="space-y-5">
+  <!-- BAND 3: Self-Service Shortcuts & Support FAQs -->
+  <section class="bg-dubai-mist/60 py-12 sm:py-14 px-4 sm:px-6 lg:px-8 text-left">
+    <div class="max-w-6xl mx-auto space-y-10">
+
+      <!-- Fast Self-Service Links -->
+      <div class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-widest text-dhaka-green">Instant Answers</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight mt-0.5">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-dubai-navy">Instant Answers</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight mt-0.5">
               Helpful Self-Service Resources
             </h2>
           </div>
-          <a href="/about/" class="text-xs font-extrabold text-dhaka-green hover:underline">
+          <a href="/about/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
             About Mohammed Rakib &amp; Editorial Standards →
           </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <a href="/flights/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">Route Directory</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-              All Flights to Dhaka →
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <a href="/flights/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">Route Directory</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+              All Flights to Dubai →
             </span>
           </a>
 
-          <a href="/tools/dac-baggage-customs-checker/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rickshaw-gold-dark block">Customs Tool</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-              NBR Baggage Checker →
+          <a href="/airlines/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber block">Airlines</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+              Carriers &amp; Baggage →
             </span>
           </a>
 
-          <a href="/tools/bangladesh-transfer-transit-checker/" class="bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-lalbagh block">Transit Tool</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
-              Transit &amp; DAC Transfer →
+          <a href="/blog/" class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy block">Travel Hub</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
+              DXB &amp; Visa Guides →
             </span>
           </a>
 
@@ -267,11 +276,11 @@ const contactSchema = {
             type="button"
             data-open-alert
             data-origin="LHR"
-            data-dest="DAC"
-            class="text-left bg-dhaka-mist/60 border border-dhaka-border hover:border-dhaka-green rounded-2xl p-4 transition group cursor-pointer"
+            data-dest="DXB"
+            class="text-left bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-4 transition group cursor-pointer"
           >
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dhaka-green block">Fare Tracker</span>
-            <span class="text-sm font-extrabold text-dhaka-night group-hover:text-dhaka-green block mt-0.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber block">Fare Tracker</span>
+            <span class="text-sm font-extrabold text-dubai-night group-hover:text-dubai-navy block mt-0.5">
               Set Free Price Alert →
             </span>
           </button>
@@ -279,15 +288,15 @@ const contactSchema = {
       </div>
 
       <!-- Clean Hairline FAQs -->
-      <div class="space-y-5">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-dhaka-night tracking-tight">
+      <div class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night tracking-tight">
           Common Support Questions
         </h2>
-        <div class="divide-y divide-dhaka-border border-y border-dhaka-border">
+        <div class="divide-y divide-dubai-border border-y border-dubai-border">
           {contactFaqs.map((faq, idx) => (
             <details class="group" open={idx === 0}>
               <summary class="list-none flex items-center justify-between gap-4 py-4 sm:py-5 cursor-pointer select-none">
-                <h3 class="text-sm sm:text-[15px] font-bold text-dhaka-night group-hover:text-dhaka-green group-open:text-dhaka-green transition-colors">
+                <h3 class="text-sm sm:text-[15px] font-bold text-dubai-night group-hover:text-dubai-navy group-open:text-dubai-navy transition-colors">
                   {faq.q}
                 </h3>
                 <svg
@@ -298,7 +307,7 @@ const contactSchema = {
                   stroke="currentColor"
                   stroke-width="2.2"
                   aria-hidden="true"
-                  class="w-4 h-4 text-slate-400 group-open:text-dhaka-green group-open:rotate-180 transition-transform duration-200 shrink-0"
+                  class="w-4 h-4 text-slate-400 group-open:text-dubai-navy group-open:rotate-180 transition-transform duration-200 shrink-0"
                 >
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                 </svg>
@@ -321,27 +330,25 @@ const contactSchema = {
   }
 </style>
 
-<script is:inline>
-  (() => {
-    const initContactCopy = () => {
-      const btn = document.getElementById('copySupportEmailBtn');
-      const label = document.getElementById('copySupportEmailLabel');
-      if (!btn || !label || btn.dataset.bound) return;
-      btn.dataset.bound = 'true';
+<script>
+  const initContactCopy = () => {
+    const btn = document.getElementById('copySupportEmailBtn');
+    const label = document.getElementById('copySupportEmailLabel');
+    if (!btn || !label || btn.dataset.bound) return;
+    btn.dataset.bound = 'true';
 
-      btn.addEventListener('click', async () => {
-        const email = btn.getAttribute('data-email') || 'support@dhakaflights.com';
-        try {
-          await navigator.clipboard.writeText(email);
-          label.textContent = 'Email Copied!';
-          setTimeout(() => { label.textContent = 'Copy Email'; }, 1800);
-        } catch {
-          label.textContent = email;
-        }
-      });
-    };
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-email') || 'support@dubaifares.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        label.textContent = 'Email Copied!';
+        setTimeout(() => { label.textContent = 'Copy Email'; }, 1800);
+      } catch {
+        label.textContent = email;
+      }
+    });
+  };
 
-    document.addEventListener('DOMContentLoaded', initContactCopy);
-    document.addEventListener('astro:page-load', initContactCopy);
-  })();
+  document.addEventListener('DOMContentLoaded', initContactCopy);
+  document.addEventListener('astro:page-load', initContactCopy);
 </script>
