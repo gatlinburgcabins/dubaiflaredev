@@ -1,3 +1,4 @@
+// src/pages/sitemap.xml.ts
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
@@ -19,10 +20,10 @@ const xmlEsc = (s: string) =>
     .replace(/'/g, '&apos;');
 
 export const GET: APIRoute = async ({ site }) => {
-  const origin = (site?.origin || 'https://dhakaflights.com').replace(/\/$/, '');
-  const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(
-    new Date()
-  );
+  const origin = (site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+  const formatDubaiISO = (dt: Date) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(dt);
+  const todayISO = formatDubaiISO(new Date());
 
   const urls: SitemapEntry[] = [];
   const seen = new Set<string>();
@@ -39,13 +40,13 @@ export const GET: APIRoute = async ({ site }) => {
   addUrl({ loc: `${origin}/blog/`, lastmod: todayISO, changefreq: 'weekly', priority: '0.9' });
   addUrl({ loc: `${origin}/tools/`, lastmod: todayISO, changefreq: 'monthly', priority: '0.8' });
   addUrl({
-    loc: `${origin}/tools/dac-baggage-customs-checker/`,
+    loc: `${origin}/tools/dxb-customs-baggage-checker/`,
     lastmod: todayISO,
     changefreq: 'monthly',
     priority: '0.8',
   });
   addUrl({
-    loc: `${origin}/tools/bangladesh-transfer-transit-checker/`,
+    loc: `${origin}/tools/dubai-transit-transfer-checker/`,
     lastmod: todayISO,
     changefreq: 'monthly',
     priority: '0.8',
@@ -64,9 +65,14 @@ export const GET: APIRoute = async ({ site }) => {
     );
     for (const r of routes) {
       const slug = r.id.replace(/\.(md|mdx)$/i, '').replace(/^\/+|\/+$/g, '');
+      const updatedAt = r.data.updatedAt;
+      const lastmod =
+        updatedAt instanceof Date && !Number.isNaN(updatedAt.getTime())
+          ? formatDubaiISO(updatedAt)
+          : todayISO;
       addUrl({
         loc: `${origin}/flights/${slug}/`,
-        lastmod: todayISO,
+        lastmod,
         changefreq: 'weekly',
         priority: '0.9',
       });
