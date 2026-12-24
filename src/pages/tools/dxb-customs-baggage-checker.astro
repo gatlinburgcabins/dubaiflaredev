@@ -1,0 +1,678 @@
+---
+// src/pages/tools/dxb-customs-baggage-checker.astro
+import Layout from '../../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/tools/dxb-customs-baggage-checker/`;
+
+const faqs = [
+  {
+    q: 'What is the duty-free allowance for gifts and tobacco at Dubai Airport (DXB)?',
+    a: 'Under the Dubai Customs Passenger Guide, arriving travelers can bring personal gifts up to AED 3,000 in total value duty-free. Adults aged 18+ may also carry up to 200 cigarettes (or 50 cigars or 500g of tobacco) and up to 4 litres of alcohol or 2 cartons of beer (for non-Muslim passengers landing in Dubai/Abu Dhabi; Sharjah permits 0 alcohol).',
+  },
+  {
+    q: 'How much cash can I carry into Dubai without declaring it?',
+    a: 'Under UAE federal ICP rules (Afseh), cash, cheques, and precious metals exceeding AED 60,000 (~USD 16,340) must be declared upon arrival or departure. Dubai Customs also updated its passenger cash declaration threshold in September 2026 to AED 100,000—declaring amounts above AED 60,000 via Afseh or iDeclare ensures full compliance.',
+  },
+  {
+    q: 'Can I bring prescription medicines and power banks into Dubai?',
+    a: 'Standard prescription and over-the-counter medicines do not require prior approval—carry them in original packaging with your prescription. Controlled narcotic or psychotropic medications require prior online approval from the UAE Emirates Drug Establishment (EDE). Power banks under 100Wh must be packed in cabin baggage only (never checked luggage), and Emirates prohibits using or charging power banks onboard.',
+  },
+  {
+    q: 'Which common travel items are strictly banned at Dubai Customs?',
+    a: 'Narcotics, any products containing CBD or THC (even if legal in your home country), poppy seeds (khaskhas), betel leaves (paan) and nasvaar, counterfeit currency/goods, and gambling tools are strictly prohibited. Recreational drones require Dubai Civil Aviation Authority (DCAA) registration and must be declared.',
+  },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Dubai (DXB) Airport Customs & Baggage Allowance Checker',
+      url: pageUrl,
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'AED' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Tools', item: `${siteOrigin}/tools/` },
+        { '@type': 'ListItem', position: 3, name: 'DXB Customs & Baggage Checker', item: pageUrl },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
+---
+
+<Layout
+  title="Dubai (DXB) Airport Customs & Baggage Allowance Checker | DubaiFares.com"
+  description="Interactive Dubai Customs & UAE baggage rules calculator: check AED 3,000 gift limits, 200 cigarettes, 4L alcohol, AED 60,000+ cash rules, medicines, power banks & banned items."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} slot="head" />
+
+  <!-- Airy DubaiFares Header -->
+  <header class="bg-linear-to-br from-white via-white to-dubai-navy-soft border-b border-dubai-border pt-10 sm:pt-14 pb-8 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+          <a href="/" class="hover:text-dubai-navy transition">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools/" class="hover:text-dubai-navy transition">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-dubai-night" aria-current="page">DXB Customs &amp; Baggage</span>
+        </nav>
+
+        <!-- Tool Suite Switcher -->
+        <div class="inline-flex items-center bg-white border border-dubai-border rounded-xl p-1 gap-1 text-xs shadow-2xs">
+          <span class="px-3 py-1.5 rounded-lg bg-dubai-navy text-white font-extrabold">
+            DXB Customs &amp; Baggage
+          </span>
+          <a
+            href="/tools/dubai-transit-transfer-checker/"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-dubai-navy font-bold transition"
+          >
+            Transit &amp; DXB Transfer →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-w-3xl">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-dubai-navy bg-dubai-navy-soft px-3 py-1 rounded-full">
+          Dubai Customs &amp; UAE Arrival Rules
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-dubai-night tracking-tight leading-tight">
+          Dubai (DXB) Customs &amp; Baggage Allowance Checker
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Check instantly whether your gifts, tobacco, alcohol, cash, medicines, and electronics clear the <strong>Green Channel</strong> at Dubai (DXB / DWC), Abu Dhabi (AUH), or Sharjah (SHJ).
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-dubai-mist/70 py-8 sm:py-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+        <!-- LEFT: Interactive Calculator Controls -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Card 1: Airport & Traveler Profile -->
+          <div class="bg-white border border-dubai-border rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-dubai-navy text-white flex items-center justify-center font-black text-xs">
+                  1
+                </span>
+                <h2 class="text-base font-extrabold text-dubai-night">
+                  Arrival Airport &amp; Passenger Age
+                </h2>
+              </div>
+              <button
+                type="button"
+                id="resetDxbCustomsBtn"
+                class="text-xs font-bold text-slate-500 hover:text-dubai-amber border border-dubai-border hover:border-dubai-amber/40 px-3 py-1.5 rounded-lg transition cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  UAE Arrival Airport
+                </span>
+                <div id="dxbAirportTabs" class="grid grid-cols-3 gap-2">
+                  <button type="button" data-airport="DXB" aria-pressed="true" class="px-2.5 py-2 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-center transition cursor-pointer">
+                    DXB / DWC
+                  </button>
+                  <button type="button" data-airport="AUH" aria-pressed="false" class="px-2.5 py-2 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-center transition cursor-pointer">
+                    AUH
+                  </button>
+                  <button type="button" data-airport="SHJ" aria-pressed="false" class="px-2.5 py-2 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-center transition cursor-pointer">
+                    SHJ
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Passenger Age
+                </span>
+                <div id="dxbAgeTabs" class="grid grid-cols-2 gap-2">
+                  <button type="button" data-age="adult" aria-pressed="true" class="px-3 py-2 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-center transition cursor-pointer">
+                    Adult (18+)
+                  </button>
+                  <button type="button" data-age="minor" aria-pressed="false" class="px-3 py-2 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-center transition cursor-pointer">
+                    Under 18
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Duty-Free Quantities (Gifts, Tobacco, Alcohol) -->
+          <div class="bg-white border border-dubai-border rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+            <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+              <span class="w-7 h-7 rounded-lg bg-dubai-navy text-white flex items-center justify-center font-black text-xs">
+                2
+              </span>
+              <h2 class="text-base font-extrabold text-dubai-night">
+                Duty-Free Allowances
+              </h2>
+            </div>
+
+            <!-- Gifts Value Slider -->
+            <div class="border border-dubai-border rounded-2xl p-4 bg-dubai-mist/50 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label for="dxbGiftAed" class="text-xs font-extrabold text-dubai-night block">
+                    Total Value of Gifts &amp; New Personal Goods (AED)
+                  </label>
+                  <span class="text-[11px] text-slate-500">
+                    Duty-free up to AED 3,000 in non-commercial quantities
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="liveUsdGiftBadge" class="text-[11px] font-extrabold bg-dubai-amber-soft text-dubai-amber px-2.5 py-1 rounded-lg tabular-nums">
+                    ≈ $272 USD
+                  </span>
+                  <div class="flex items-center bg-white border border-dubai-border rounded-xl px-2.5 py-1">
+                    <span class="text-xs font-bold text-slate-400 mr-1">AED</span>
+                    <input
+                      type="number"
+                      id="dxbGiftAed"
+                      min="0"
+                      max="15000"
+                      step="100"
+                      value="1000"
+                      class="w-16 text-sm font-black text-dubai-night text-right focus:outline-none tabular-nums"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <input
+                type="range"
+                id="dxbGiftSlider"
+                min="0"
+                max="6000"
+                step="250"
+                value="1000"
+                aria-label="Gifts value in AED"
+                class="w-full accent-dubai-navy cursor-pointer"
+              />
+
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-gift-preset="0" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-dubai-border hover:border-dubai-navy text-slate-600 cursor-pointer">AED 0</button>
+                <button type="button" data-gift-preset="1500" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-dubai-border hover:border-dubai-navy text-slate-600 cursor-pointer">AED 1,500</button>
+                <button type="button" data-gift-preset="3000" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-dubai-border hover:border-dubai-navy text-dubai-navy cursor-pointer">AED 3,000 (Max Free)</button>
+                <button type="button" data-gift-preset="4500" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-dubai-border hover:border-dubai-navy text-slate-600 cursor-pointer">AED 4,500</button>
+              </div>
+            </div>
+
+            <!-- Tobacco & Alcohol Steppers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="border border-dubai-border rounded-2xl p-4 bg-dubai-mist/50 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-dubai-night block">Cigarettes</span>
+                  <span id="hintDxbCig" class="text-[11px] text-slate-500">Free limit: 200 (or 50 cigars / 500g)</span>
+                </div>
+                <div class="flex items-center justify-between bg-white border border-dubai-border rounded-xl p-1">
+                  <button type="button" data-dxb-step="cigs:-50" aria-label="Decrease cigarettes" class="w-9 h-8 rounded-lg hover:bg-dubai-navy-soft text-dubai-night hover:text-dubai-navy font-black text-base transition cursor-pointer">−</button>
+                  <span id="valDxbCigs" class="text-base font-black text-dubai-night tabular-nums">0</span>
+                  <button type="button" data-dxb-step="cigs:50" aria-label="Increase cigarettes" class="w-9 h-8 rounded-lg hover:bg-dubai-navy-soft text-dubai-night hover:text-dubai-navy font-black text-base transition cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div class="border border-dubai-border rounded-2xl p-4 bg-dubai-mist/50 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-dubai-night block">Alcohol (Litres)</span>
+                  <span id="hintDxbAlc" class="text-[11px] text-slate-500">Free limit: 4L (non-Muslim 18+)</span>
+                </div>
+                <div class="flex items-center justify-between bg-white border border-dubai-border rounded-xl p-1">
+                  <button type="button" data-dxb-step="alcohol:-1" aria-label="Decrease alcohol litres" class="w-9 h-8 rounded-lg hover:bg-dubai-navy-soft text-dubai-night hover:text-dubai-navy font-black text-base transition cursor-pointer">−</button>
+                  <span id="valDxbAlc" class="text-base font-black text-dubai-night tabular-nums">0L</span>
+                  <button type="button" data-dxb-step="alcohol:1" aria-label="Increase alcohol litres" class="w-9 h-8 rounded-lg hover:bg-dubai-navy-soft text-dubai-night hover:text-dubai-navy font-black text-base transition cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Cash & Restricted / Special Items -->
+          <div class="bg-white border border-dubai-border rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+            <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+              <span class="w-7 h-7 rounded-lg bg-dubai-navy text-white flex items-center justify-center font-black text-xs">
+                3
+              </span>
+              <h2 class="text-base font-extrabold text-dubai-night">
+                Cash, Medicines &amp; Special Items
+              </h2>
+            </div>
+
+            <div class="space-y-2">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                Cash, Cheques &amp; Precious Metals Carried
+              </span>
+              <div id="dxbCashTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" data-cash="under60" aria-pressed="true" class="px-3 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer">
+                  <span class="block">Under AED 60,000</span>
+                  <span class="block text-[10px] opacity-80 font-semibold">≈ &lt;$16.3k (No form)</span>
+                </button>
+                <button type="button" data-cash="mid" aria-pressed="false" class="px-3 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+                  <span class="block">AED 60k – 100k</span>
+                  <span class="block text-[10px] text-slate-500 font-medium">Declare on ICP Afseh</span>
+                </button>
+                <button type="button" data-cash="over100" aria-pressed="false" class="px-3 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer">
+                  <span class="block">Over AED 100,000</span>
+                  <span class="block text-[10px] text-slate-500 font-medium">Mandatory Customs</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-dubai-border bg-dubai-mist/40 cursor-pointer hover:border-dubai-navy/50 transition">
+                <input type="checkbox" id="chkRxMeds" class="w-4 h-4 accent-dubai-navy mt-0.5 shrink-0" />
+                <span class="font-semibold text-dubai-night leading-snug">
+                  Standard Rx Medicine <span class="block text-[11px] text-slate-500 font-normal">Original box + prescription</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-dubai-border bg-dubai-mist/40 cursor-pointer hover:border-dubai-amber/50 transition">
+                <input type="checkbox" id="chkControlledMeds" class="w-4 h-4 accent-dubai-amber mt-0.5 shrink-0" />
+                <span class="font-semibold text-dubai-night leading-snug">
+                  Controlled / Strong Meds <span class="block text-[11px] text-slate-500 font-normal">Codeine, tramadol, ADHD, sleep</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-dubai-border bg-dubai-mist/40 cursor-pointer hover:border-dubai-navy/50 transition">
+                <input type="checkbox" id="chkPowerBank" class="w-4 h-4 accent-dubai-navy mt-0.5 shrink-0" />
+                <span class="font-semibold text-dubai-night leading-snug">
+                  Power Bank / Vape <span class="block text-[11px] text-slate-500 font-normal">Cabin bag rules apply</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-dubai-border bg-dubai-mist/40 cursor-pointer hover:border-dubai-amber/50 transition">
+                <input type="checkbox" id="chkDrone" class="w-4 h-4 accent-dubai-amber mt-0.5 shrink-0" />
+                <span class="font-semibold text-dubai-night leading-snug">
+                  Drone / Filming Gear <span class="block text-[11px] text-slate-500 font-normal">Needs DCAA / authority check</span>
+                </span>
+              </label>
+
+              <label class="sm:col-span-2 flex items-start gap-2.5 p-3 rounded-xl border border-rose-200 bg-rose-50/60 cursor-pointer hover:border-rose-400 transition">
+                <input type="checkbox" id="chkProhibited" class="w-4 h-4 accent-rose-600 mt-0.5 shrink-0" />
+                <span class="font-bold text-rose-900 leading-snug">
+                  CBD / THC products, Poppy Seeds (Khaskhas), or Betel Leaves (Paan / Nasvaar)
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sticky Live Customs Verdict -->
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+          <div id="dxbVerdictCard" class="bg-white border-2 border-emerald-600 rounded-3xl overflow-hidden shadow-sm">
+            <div id="dxbVerdictBanner" class="bg-emerald-700 text-white px-6 py-5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="dxbChannelBadge" class="inline-block bg-white text-emerald-800 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
+                  Green Channel Eligible
+                </span>
+                <span class="text-[11px] font-bold text-white/80">Live Check</span>
+              </div>
+              <h2 id="dxbHeadline" class="text-lg sm:text-xl font-extrabold leading-snug pt-1">
+                All selected items clear Dubai Customs duty-free
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-3 divide-x divide-dubai-border bg-dubai-mist/70 border-b border-dubai-border text-center">
+              <div class="py-2.5 px-2">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Gifts Limit</span>
+                <span id="metricDxbGifts" class="text-xs sm:text-sm font-extrabold text-dubai-night">1,000 / 3,000</span>
+              </div>
+              <div class="py-2.5 px-2">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Cigarettes</span>
+                <span id="metricDxbCigs" class="text-xs sm:text-sm font-extrabold text-dubai-night">0 / 200</span>
+              </div>
+              <div class="py-2.5 px-2">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Alcohol</span>
+                <span id="metricDxbAlc" class="text-xs sm:text-sm font-extrabold text-dubai-night">0L / 4L</span>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <ul id="dxbChecksList" class="space-y-2.5 text-xs sm:text-sm text-slate-700 list-none p-0"></ul>
+
+              <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <a href="/tools/dubai-transit-transfer-checker/" class="text-xs font-extrabold text-dubai-navy hover:text-dubai-amber hover:underline transition">
+                  Check Transit &amp; Terminal Transfer →
+                </a>
+                <a href="/flights/" class="text-xs font-bold text-slate-500 hover:text-dubai-navy transition">
+                  Dubai Routes →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-dubai-border rounded-2xl p-5 text-[11px] text-slate-500 leading-relaxed space-y-1.5">
+            <strong class="text-dubai-night block">Official Dubai Customs &amp; ICP Tools</strong>
+            <p>
+              Use the official <strong>iDeclare</strong> app (Dubai Customs) or <strong>Afseh</strong> portal (ICP) to submit customs or cash declarations before arrival. Final clearance decisions rest with UAE Customs inspectors. Verify updates at <strong class="text-dubai-night">dubaicustoms.gov.ae</strong>, <strong class="text-dubai-night">dubaiairports.ae</strong>, and <strong class="text-dubai-night">ede.gov.ae</strong>.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="bg-white border-t border-dubai-border py-10 sm:py-12 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-dubai-night">
+        Dubai Airport Customs &amp; Baggage FAQs
+      </h2>
+      <div class="divide-y divide-dubai-border border-y border-dubai-border">
+        {faqs.map((faq, idx) => (
+          <details class="group" open={idx === 0}>
+            <summary class="list-none flex items-center justify-between gap-4 py-4 cursor-pointer select-none">
+              <h3 class="text-sm sm:text-[15px] font-bold text-dubai-night group-open:text-dubai-navy">
+                {faq.q}
+              </h3>
+              <span class="text-dubai-navy font-black" aria-hidden="true">▾</span>
+            </summary>
+            <p class="pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  details > summary::-webkit-details-marker { display: none; }
+</style>
+
+<script>
+  const initDxbCustomsTool = () => {
+    const airportTabs = document.getElementById('dxbAirportTabs');
+    const ageTabs = document.getElementById('dxbAgeTabs');
+    const cashTabs = document.getElementById('dxbCashTabs');
+    const giftInput = document.getElementById('dxbGiftAed') as HTMLInputElement | null;
+    const giftSlider = document.getElementById('dxbGiftSlider') as HTMLInputElement | null;
+    const usdBadge = document.getElementById('liveUsdGiftBadge');
+    const resetBtn = document.getElementById('resetDxbCustomsBtn');
+
+    const valCigs = document.getElementById('valDxbCigs');
+    const valAlc = document.getElementById('valDxbAlc');
+    const hintCig = document.getElementById('hintDxbCig');
+    const hintAlc = document.getElementById('hintDxbAlc');
+
+    const chkRxMeds = document.getElementById('chkRxMeds') as HTMLInputElement | null;
+    const chkControlledMeds = document.getElementById('chkControlledMeds') as HTMLInputElement | null;
+    const chkPowerBank = document.getElementById('chkPowerBank') as HTMLInputElement | null;
+    const chkDrone = document.getElementById('chkDrone') as HTMLInputElement | null;
+    const chkProhibited = document.getElementById('chkProhibited') as HTMLInputElement | null;
+
+    const card = document.getElementById('dxbVerdictCard');
+    const banner = document.getElementById('dxbVerdictBanner');
+    const badge = document.getElementById('dxbChannelBadge');
+    const headline = document.getElementById('dxbHeadline');
+    const metricGifts = document.getElementById('metricDxbGifts');
+    const metricCigs = document.getElementById('metricDxbCigs');
+    const metricAlc = document.getElementById('metricDxbAlc');
+    const list = document.getElementById('dxbChecksList');
+
+    if (!airportTabs || !list || airportTabs.dataset.bound) return;
+    airportTabs.dataset.bound = 'true';
+
+    const state = {
+      airport: 'DXB',
+      age: 'adult',
+      cash: 'under60',
+      cigs: 0,
+      alcohol: 0,
+    };
+
+    const syncTabs = (wrap: HTMLElement | null, attr: string, active: string) => {
+      if (!wrap) return;
+      wrap.querySelectorAll(`[${attr}]`).forEach((btn) => {
+        const isMatch = btn.getAttribute(attr) === active;
+        btn.setAttribute('aria-pressed', String(isMatch));
+        if (attr === 'data-cash') {
+          btn.className = isMatch
+            ? 'px-3 py-2.5 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-left transition cursor-pointer'
+            : 'px-3 py-2.5 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-left transition cursor-pointer';
+        } else {
+          btn.className = isMatch
+            ? 'px-2.5 py-2 rounded-xl border-2 border-dubai-navy bg-dubai-navy-soft text-dubai-navy text-xs font-extrabold text-center transition cursor-pointer'
+            : 'px-2.5 py-2 rounded-xl border border-dubai-border bg-white hover:border-dubai-navy/60 text-dubai-night text-xs font-bold text-center transition cursor-pointer';
+        }
+      });
+    };
+
+    const evaluate = () => {
+      const isMinor = state.age === 'minor';
+      const isSharjah = state.airport === 'SHJ';
+      const gifts = Math.max(0, parseFloat(giftInput?.value || '0') || 0);
+      const maxGifts = 3000;
+      const maxCigs = isMinor ? 0 : 200;
+      const maxAlc = isMinor || isSharjah ? 0 : 4;
+
+      if (valCigs) valCigs.textContent = String(state.cigs);
+      if (valAlc) valAlc.textContent = `${state.alcohol}L`;
+      if (hintCig) hintCig.textContent = isMinor ? 'Banned under age 18' : 'Free limit: 200 (or 50 cigars / 500g)';
+      if (hintAlc) {
+        hintAlc.textContent = isMinor
+          ? 'Banned under age 18'
+          : isSharjah
+            ? 'Sharjah (SHJ): 0L allowed'
+            : 'Free limit: 4L (non-Muslim 18+)';
+      }
+
+      const usdApprox = Math.round(gifts / 3.6725);
+      if (usdBadge) usdBadge.textContent = `≈ $${usdApprox.toLocaleString('en-US')} USD`;
+
+      if (metricGifts) {
+        metricGifts.textContent = `${gifts.toLocaleString('en-US')} / 3,000`;
+        metricGifts.className = gifts > maxGifts ? 'text-xs sm:text-sm font-extrabold text-dubai-amber' : 'text-xs sm:text-sm font-extrabold text-dubai-night';
+      }
+      if (metricCigs) {
+        metricCigs.textContent = `${state.cigs} / ${maxCigs}`;
+        metricCigs.className = state.cigs > maxCigs ? 'text-xs sm:text-sm font-extrabold text-rose-600' : 'text-xs sm:text-sm font-extrabold text-dubai-night';
+      }
+      if (metricAlc) {
+        metricAlc.textContent = `${state.alcohol}L / ${maxAlc}L`;
+        metricAlc.className = state.alcohol > maxAlc ? 'text-xs sm:text-sm font-extrabold text-rose-600' : 'text-xs sm:text-sm font-extrabold text-dubai-night';
+      }
+
+      const bannedAlerts: string[] = [];
+      const declareAlerts: string[] = [];
+      const passes: string[] = [];
+
+      if (chkProhibited?.checked) {
+        bannedAlerts.push(
+          'Prohibited Items Selected: CBD/THC products, poppy seeds (khaskhas), paan/betel leaves, and nasvaar are strictly banned in the UAE. Do not pack these items.'
+        );
+      }
+
+      if (isMinor && (state.cigs > 0 || state.alcohol > 0)) {
+        bannedAlerts.push('Age Restriction: Travelers under 18 are not permitted to bring tobacco or alcohol into the UAE.');
+      } else {
+        if (state.cigs > maxCigs) {
+          declareAlerts.push(`Cigarettes (${state.cigs}): Exceeds the 200-cigarette duty-free limit in the Dubai Customs guide. Excess tobacco is dutiable at Red Channel.`);
+        } else if (state.cigs > 0) {
+          passes.push(`Cigarettes (${state.cigs}): Within the 200-cigarette duty-free allowance.`);
+        }
+
+        if (isSharjah && state.alcohol > 0) {
+          bannedAlerts.push('Sharjah (SHJ) Alcohol Rule: Sharjah enforces strict zero-alcohol rules—alcohol is not permitted when landing at SHJ.');
+        } else if (state.alcohol > maxAlc) {
+          declareAlerts.push(`Alcohol (${state.alcohol}L): Exceeds the 4L (or 2 beer cartons) passenger limit; excess may be dutiable or confiscated.`);
+        } else if (state.alcohol > 0) {
+          passes.push(`Alcohol (${state.alcohol}L): Within the 4-litre allowance for non-Muslim adults (18+).`);
+        }
+      }
+
+      if (gifts > maxGifts) {
+        declareAlerts.push(`Gifts (${gifts.toLocaleString('en-US')} AED): Exceeds the AED 3,000 duty-free limit. Declare via iDeclare or Red Channel.`);
+      } else {
+        passes.push(`Gifts & New Goods (AED ${gifts.toLocaleString('en-US')}): Within the AED 3,000 personal duty-free threshold.`);
+      }
+
+      if (state.cash === 'over100') {
+        declareAlerts.push('Cash > AED 100,000: Mandatory declaration at UAE Customs (Afseh / iDeclare) on arrival and departure.');
+      } else if (state.cash === 'mid') {
+        declareAlerts.push('Cash AED 60,000–100,000: UAE federal ICP rules require declaring amounts above AED 60,000 via the Afseh app/portal (while Dubai Customs updated its passenger cash threshold to AED 100,000 in Sept 2026).');
+      } else {
+        passes.push('Cash & Valuables: Under AED 60,000 (~USD 16,340)—no currency declaration form required.');
+      }
+
+      if (chkControlledMeds?.checked) {
+        declareAlerts.push('Controlled Medications: Must carry prior online approval from the UAE Emirates Drug Establishment (EDE / ede.gov.ae), original packaging, and a doctor’s prescription/medical report.');
+      }
+      if (chkRxMeds?.checked) {
+        passes.push('Standard Prescription Meds: Keep in original packaging with a printed doctor’s prescription (check ede.gov.ae list to confirm none are controlled).');
+      }
+      if (chkDrone?.checked) {
+        declareAlerts.push('Drone / Filming Equipment: Declare on arrival; recreational drone flying requires Dubai Civil Aviation Authority (DCAA) registration and permits.');
+      }
+      if (chkPowerBank?.checked) {
+        passes.push('Power Banks & Vapes: Carry power banks (<100Wh) in cabin baggage only. Note: Emirates bans using or charging power banks onboard; vapes are permitted for personal use.');
+      }
+
+      const hasBanned = bannedAlerts.length > 0;
+      const needsDeclare = declareAlerts.length > 0;
+
+      if (hasBanned) {
+        if (card) card.className = 'bg-white border-2 border-rose-600 rounded-3xl overflow-hidden shadow-sm';
+        if (banner) banner.className = 'bg-rose-600 text-white px-6 py-5 space-y-1.5';
+        if (badge) {
+          badge.className = 'inline-block bg-white text-rose-700 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full';
+          badge.textContent = 'Prohibited / Entry Risk';
+        }
+        if (headline) headline.textContent = 'Restricted or banned items detected — review before packing';
+      } else if (needsDeclare) {
+        if (card) card.className = 'bg-white border-2 border-dubai-amber rounded-3xl overflow-hidden shadow-sm';
+        if (banner) banner.className = 'bg-dubai-amber text-white px-6 py-5 space-y-1.5';
+        if (badge) {
+          badge.className = 'inline-block bg-white text-dubai-amber text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full';
+          badge.textContent = 'Declaration / Permit Required';
+        }
+        if (headline) headline.textContent = 'Use Red Channel, iDeclare, or obtain prior EDE/DCAA permit';
+      } else {
+        if (card) card.className = 'bg-white border-2 border-emerald-600 rounded-3xl overflow-hidden shadow-sm';
+        if (banner) banner.className = 'bg-emerald-700 text-white px-6 py-5 space-y-1.5';
+        if (badge) {
+          badge.className = 'inline-block bg-white text-emerald-800 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full';
+          badge.textContent = 'Green Channel Eligible';
+        }
+        if (headline) headline.textContent = 'All selected items clear Dubai Customs duty-free';
+      }
+
+      list.innerHTML = [
+        ...bannedAlerts.map(
+          (msg) => `<li class="flex items-start gap-2.5 text-rose-700 font-semibold"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✕</span><span>${msg}</span></li>`
+        ),
+        ...declareAlerts.map(
+          (msg) => `<li class="flex items-start gap-2.5 text-dubai-amber-dark font-semibold"><span class="w-5 h-5 rounded-full bg-dubai-amber-soft text-dubai-amber font-black text-xs flex items-center justify-center shrink-0 mt-0.5">!</span><span>${msg}</span></li>`
+        ),
+        ...passes.map(
+          (msg) => `<li class="flex items-start gap-2.5 text-slate-700"><span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span><span>${msg}</span></li>`
+        ),
+      ].join('');
+    };
+
+    airportTabs.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-airport]');
+      if (!btn) return;
+      state.airport = btn.getAttribute('data-airport') || 'DXB';
+      syncTabs(airportTabs, 'data-airport', state.airport);
+      evaluate();
+    });
+
+    ageTabs?.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-age]');
+      if (!btn) return;
+      state.age = btn.getAttribute('data-age') || 'adult';
+      syncTabs(ageTabs, 'data-age', state.age);
+      evaluate();
+    });
+
+    cashTabs?.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest?.('[data-cash]');
+      if (!btn) return;
+      state.cash = btn.getAttribute('data-cash') || 'under60';
+      syncTabs(cashTabs, 'data-cash', state.cash);
+      evaluate();
+    });
+
+    document.querySelectorAll('[data-dxb-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [field, deltaStr] = (btn.getAttribute('data-dxb-step') || '').split(':');
+        const delta = parseInt(deltaStr || '0', 10);
+        if (field === 'cigs') state.cigs = Math.min(600, Math.max(0, state.cigs + delta));
+        if (field === 'alcohol') state.alcohol = Math.min(8, Math.max(0, state.alcohol + delta));
+        evaluate();
+      });
+    });
+
+    giftSlider?.addEventListener('input', () => {
+      if (giftInput) giftInput.value = giftSlider.value;
+      evaluate();
+    });
+
+    giftInput?.addEventListener('input', () => {
+      if (giftSlider) {
+        giftSlider.value = String(Math.min(6000, Math.max(0, parseFloat(giftInput.value || '0') || 0)));
+      }
+      evaluate();
+    });
+
+    document.querySelectorAll('[data-gift-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-gift-preset') || '0';
+        if (giftInput) giftInput.value = val;
+        if (giftSlider) giftSlider.value = val;
+        evaluate();
+      });
+    });
+
+    [chkRxMeds, chkControlledMeds, chkPowerBank, chkDrone, chkProhibited].forEach((el) =>
+      el?.addEventListener('change', evaluate)
+    );
+
+    resetBtn?.addEventListener('click', () => {
+      state.airport = 'DXB';
+      state.age = 'adult';
+      state.cash = 'under60';
+      state.cigs = 0;
+      state.alcohol = 0;
+      if (giftInput) giftInput.value = '1000';
+      if (giftSlider) giftSlider.value = '1000';
+      [chkRxMeds, chkControlledMeds, chkPowerBank, chkDrone, chkProhibited].forEach((el) => {
+        if (el) el.checked = false;
+      });
+      syncTabs(airportTabs, 'data-airport', 'DXB');
+      syncTabs(ageTabs, 'data-age', 'adult');
+      syncTabs(cashTabs, 'data-cash', 'under60');
+      evaluate();
+    });
+
+    evaluate();
+  };
+
+  document.addEventListener('DOMContentLoaded', initDxbCustomsTool);
+  document.addEventListener('astro:page-load', initDxbCustomsTool);
+</script>
