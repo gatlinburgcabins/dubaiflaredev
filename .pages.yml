@@ -701,16 +701,16 @@ content:
           - name: enabled
             label: Show This Section on Homepage
             type: boolean
-            default: true
+            default: false
           - name: heading
             label: Section Heading
             type: string
             required: true
-            default: Trusted International Airlines Flying to Bangladesh
+            default: Trusted International Airlines Flying to Dubai
           - name: subheading
             label: Section Subheading
             type: text
-            default: Compare top global and national carriers connecting USA, UK, Canada, Europe & Singapore with Dhaka (DAC)
+            default: Compare top global, Middle Eastern & value carriers connecting the world with Dubai (DXB)
           - name: airlines
             label: Airline Logos Grid
             type: object
@@ -720,7 +720,7 @@ content:
                 summary: "{name} ({code})"
             fields:
               - name: code
-                label: IATA Airline Code (e.g. QR, EK, BG)
+                label: IATA Airline Code (e.g. EK, FZ, EY, BA)
                 type: string
                 required: true
               - name: name
