@@ -20,6 +20,7 @@ const { Content, headings } = await render(post);
 let activeRoutes: any[] = [];
 try {
   activeRoutes = (await getCollection('routes', ({ data }) => data.published !== false))
+    .filter((r) => !/(dhaka|dac|sylhet|chattogram)/i.test(r.id))
     .sort((a, b) =>
       String(a.data.originCity || a.id).localeCompare(String(b.data.originCity || b.id))
     )
@@ -62,6 +63,14 @@ const tipOrder =
     ? post.data.safetyTipOrder
     : '';
 
+const isNewsPost = post.data.isNews === true || post.data.category === 'travel-news';
+const schemaHeadline = (post.data.newsHeadline || post.data.title).trim().slice(0, 110);
+const pubDateObj = post.data.pubDate;
+const modDateObj = post.data.updatedAt || post.data.pubDate;
+const hasDistinctUpdate = Boolean(
+  post.data.updatedAt && post.data.updatedAt.getTime() > post.data.pubDate.getTime() + 3600_000
+);
+
 const tocHeadings = (headings || []).filter((h) => h.depth === 2 || h.depth === 3);
 
 const wordCount = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
@@ -72,7 +81,7 @@ const formatDate = (d: Date) =>
     month: 'long',
     day: 'numeric',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'Asia/Dubai',
   }).format(d);
 
 const sameCategory = allPosts.filter(
@@ -95,14 +104,15 @@ const articleSchema = {
       ],
     },
     {
-      '@type': 'BlogPosting',
-      headline: post.data.title,
+      '@type': isNewsPost ? 'NewsArticle' : 'BlogPosting',
+      headline: schemaHeadline,
       description: post.data.description,
       url: pageUrl,
-      datePublished: post.data.pubDate.toISOString(),
-      dateModified: post.data.pubDate.toISOString(),
+      datePublished: pubDateObj.toISOString(),
+      dateModified: modDateObj.toISOString(),
+      isAccessibleForFree: true,
       inLanguage: 'en',
-      image: resolvedOgImage,
+      image: [resolvedOgImage],
       author: {
         '@type': 'Person',
         name: authorName,
@@ -121,7 +131,10 @@ const articleSchema = {
           height: 192,
         },
       },
-      mainEntityOfPage: pageUrl,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': pageUrl,
+      },
     },
   ],
 };
@@ -182,9 +195,17 @@ const safeSchema = JSON.stringify(articleSchema).replace(/</g, '\\u003c');
               <span>{authorName}</span>
             </a>
             <span class="text-slate-300" aria-hidden="true">•</span>
-            <time datetime={post.data.pubDate.toISOString().split('T')[0]}>
-              {formatDate(post.data.pubDate)}
+            <time datetime={pubDateObj.toISOString()}>
+              {formatDate(pubDateObj)}
             </time>
+            {hasDistinctUpdate && (
+              <>
+                <span class="text-slate-300" aria-hidden="true">•</span>
+                <time datetime={modDateObj.toISOString()} class="text-dubai-navy font-semibold">
+                  Updated {formatDate(modDateObj)}
+                </time>
+              </>
+            )}
             <span class="text-slate-300" aria-hidden="true">•</span>
             <span>{readMinutes} min read</span>
           </div>
