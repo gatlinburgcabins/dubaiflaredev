@@ -9,7 +9,7 @@ fields:
     list: true
     fields:
       - name: code
-        label: IATA Code (e.g. DAC)
+        label: IATA Code (e.g. DXB)
         type: string
         required: true
       - name: city
