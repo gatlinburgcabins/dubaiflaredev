@@ -4,7 +4,7 @@ path: src/content/blog
 type: collection
 filename: "{primary}.md"
 view:
-  fields: [title, category, safetyTipOrder, pubDate, published]
+  fields: [title, category, isNews, pubDate, published]
   primary: title
   search: [title, description]
   default:
@@ -15,19 +15,29 @@ fields:
     label: Article Title (H1)
     type: string
     required: true
+  - name: newsHeadline
+    label: Short Google News Headline (Optional - Max 110 chars)
+    type: string
   - name: shortTitle
-    label: Short Card Title (Optional - for Homepage DXB Guide Cards)
+    label: Short Card Title (Optional)
     type: string
   - name: description
     label: Short Summary / SEO Meta Description
     type: text
     required: true
   - name: pubDate
-    label: Publish Date
+    label: Publish Date & Time
     type: date
     required: true
     options:
-      format: yyyy-MM-dd
+      time: true
+      format: "yyyy-MM-dd'T'HH:mm:ss'+06:00'"
+  - name: updatedAt
+    label: Last Updated Date & Time (Optional)
+    type: date
+    options:
+      time: true
+      format: "yyyy-MM-dd'T'HH:mm:ss'+06:00'"
   - name: author
     label: Author Name
     type: string
@@ -38,33 +48,37 @@ fields:
     default: travel-news
     options:
       values:
+        - value: travel-news
+          label: Travel News (Eligible for Top Stories)
         - value: airport-safety
           label: DXB Airport & Arrival
-        - value: travel-news
-          label: Travel News
         - value: airline-guides
           label: Airline Guides
         - value: flight-tips
           label: Flight Tips
+  - name: isNews
+    label: Include in Google News Sitemap (48h Top Stories)
+    type: boolean
+    default: false
+    description: Turn ON only for timely flight news, schedule updates, or monthly fare roundups
   - name: safetyTipOrder
-    label: DXB Guide Slot (Homepage)
+    label: Legacy Guide Slot (Optional)
     type: select
     default: none
-    description: Choose Tip 01-04 to feature this post inside the Homepage DXB Guide section
     options:
       values:
         - value: none
-          label: None (Blog Only)
+          label: None
         - value: "01"
-          label: Tip 01 (Featured Left Photo Card)
+          label: Slot 01
         - value: "02"
-          label: Tip 02 (Right Side Card)
+          label: Slot 02
         - value: "03"
-          label: Tip 03 (Right Side Card)
+          label: Slot 03
         - value: "04"
-          label: Tip 04 (Right Side Card)
+          label: Slot 04
   - name: coverImage
-    label: Cover Image
+    label: Cover Image (Recommended 1200x675px / 16:9 for Top Stories)
     type: image
     description: Upload via Media (/images/...) or leave blank for default /images/Dubai-Fares.webp
   - name: featured
