@@ -7,12 +7,15 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     shortTitle: z.string().optional().nullable(),
+    newsHeadline: z.string().optional().nullable(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    updatedAt: z.coerce.date().optional().nullable(),
     author: z.string().default('Mohammed Rakib'),
     category: z
       .enum(['airport-safety', 'travel-news', 'airline-guides', 'flight-tips'])
       .default('travel-news'),
+    isNews: z.boolean().default(false),
     safetyTipOrder: z.string().optional().nullable(),
     coverImage: z.string().optional().nullable(),
     featured: z.boolean().default(false),
