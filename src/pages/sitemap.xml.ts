@@ -57,7 +57,7 @@ export const GET: APIRoute = async ({ site }) => {
   addUrl({ loc: `${origin}/contact/`, lastmod: todayISO, changefreq: 'monthly', priority: '0.5' });
   addUrl({ loc: `${origin}/privacy-policy/`, lastmod: todayISO, changefreq: 'yearly', priority: '0.3' });
   addUrl({ loc: `${origin}/terms/`, lastmod: todayISO, changefreq: 'yearly', priority: '0.3' });
-
+  addUrl({ loc: `${origin}/airlines/`, lastmod: todayISO, changefreq: 'weekly', priority: '0.8' });
   // Published Flight Route Pages
   try {
     const routes = (await getCollection('routes', ({ data }) => data.published !== false)).sort(
