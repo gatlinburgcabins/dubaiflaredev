@@ -461,7 +461,7 @@ content:
                 required: true
 
       - name: safety_tips
-        label: 3. Airport Safety Tips
+        label: 3. Dubai Feature Cards & Price Alert Banner
         type: file
         path: src/data/safetyTips.json
         fields:
@@ -469,59 +469,80 @@ content:
             label: Show This Section on Homepage
             type: boolean
             default: true
-          - name: eyebrow
-            label: Eyebrow Subtitle
-            type: string
-            default: Bangladesh Airport (DAC)
-          - name: heading
-            label: Section Heading
-            type: string
-            required: true
-            default: Safety Tips
-          - name: intro
-            label: Intro Description
-            type: text
-            required: true
-            default: Landing at Hazrat Shahjalal International Airport? Follow these simple safety checks from baggage claim to your ride home.
-          - name: openMode
-            label: When Clicking "Read More"
-            type: select
-            default: blog
-            description: Choose whether cards link directly to the full blog article or open a quick checklist popup first
-            options:
-              values:
-                - value: blog
-                  label: Open Full Blog Article Directly (Best for SEO)
-                - value: modal
-                  label: Open Quick Checklist Modal (with Link to Blog)
-          - name: ctaText
-            label: Bottom Button Text
-            type: string
-            default: Learn About Dhaka Airport Safety
-          - name: ctaHref
-            label: Bottom Button Link (Blog Category)
-            type: string
-            default: /blog?category=airport-safety
-          - name: fallbackImage
-            label: Default Left Card Photo (if Tip 01 blog has no cover)
-            type: image
-          - name: helplinesTitle
-            label: Helplines Box Title (in Quick Modal)
-            type: string
-            default: Official Dhaka Airport (HSIA) Contacts
-          - name: helplines
-            label: Official DAC Helplines
+          - name: cards
+            label: Top 4 Feature Cards
             type: object
-            list: true
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
             fields:
-              - name: label
-                label: Contact Name
+              - name: id
+                label: Card Icon ID (dxb-terminals / dxb-customs / uae-transit / dubai-routes)
                 type: string
                 required: true
-              - name: value
-                label: Phone / Number
+              - name: badge
+                label: Small Top Badge
+                type: string
+              - name: title
+                label: Card Title
                 type: string
                 required: true
+              - name: description
+                label: Card Description
+                type: text
+                required: true
+              - name: ctaText
+                label: Bottom Link Text
+                type: string
+                required: true
+              - name: href
+                label: Card Link URL
+                type: string
+                required: true
+              - name: image
+                label: Card Photo (Optional - leave blank for clean graphic header)
+                type: image
+              - name: theme
+                label: Graphic Header Color (if no photo)
+                type: select
+                default: navy
+                options:
+                  values:
+                    - value: navy
+                      label: Deep Navy
+                    - value: amber
+                      label: Soft Amber
+                    - value: slate
+                      label: Soft Sky Slate
+                    - value: gold
+                      label: Navy & Camel Gold
+          - name: promoBanner
+            label: Bottom Price Alert Promo Banner
+            type: object
+            fields:
+              - name: enabled
+                label: Show Promo Banner
+                type: boolean
+                default: true
+              - name: eyebrow
+                label: Small Subheading Above Title
+                type: string
+                default: Track fares without searching every day
+              - name: heading
+                label: Main Banner Headline
+                type: string
+                default: Get free alerts when Dubai airfares drop
+              - name: subtext
+                label: Optional Helper Text
+                type: string
+              - name: ctaText
+                label: Button Text
+                type: string
+                default: SET PRICE ALERT
+              - name: image
+                label: Left Side Banner Photo
+                type: image
 
       - name: direct_airlines
         label: 4. Airlines Flying to Dhaka
