@@ -7,21 +7,22 @@ fields:
     label: Main Headline (H1)
     type: string
     required: true
-    default: Where to Fly?
+    default: Fly smart to Dubai
   - name: subheadline
     label: Subheadline
     type: text
     required: true
-    default: Find Cheap Flights, Airline Tickets & Live Schedules from Bangladesh
+    default: Compare non-stop & 1-stop fares to Dubai (DXB) from the UK, USA, India, Europe & worldwide
   - name: backgroundImage
     label: Hero Background Image
     type: image
-    description: Upload a banner image via Media (/images/...) or keep /hero-bg.jpg
+    default: /images/Dubai-Fares.webp
+    description: Upload a banner image via Media (/images/...) or keep /images/Dubai-Fares.webp
   - name: searchHostUrl
     label: White-Label Search URL
     type: string
     required: true
-    default: https://search.dhakaflights.com
+    default: https://search.dubaifares.com
   - name: defaultTripType
     label: Default Trip Type
     type: select
@@ -29,13 +30,13 @@ fields:
     options:
       values:
         - value: round
-          label: Round Trip
+          label: Return (Round Trip)
         - value: oneway
-          label: One Way
+          label: One-way
   - name: defaultOriginCode
     label: Default Home Airport Code
     type: string
-    default: DAC
+    default: DXB
   - name: enableGeoAutoDetect
     label: Auto-Detect Visitor Country (Geo Routing)
     type: boolean
@@ -70,13 +71,13 @@ fields:
     type: object
     fields:
       - name: oneWay
-        label: One Way Label
+        label: One-way Label
         type: string
-        default: One Way
+        default: One-way
       - name: roundTrip
-        label: Round Trip Label
+        label: Return Label
         type: string
-        default: Round Trip
+        default: Return
       - name: fromLabel
         label: From Label
         type: string
@@ -106,10 +107,10 @@ fields:
         type: string
         default: Return
       - name: travellerLabel
-        label: Traveller & Class Label
+        label: Passengers & Class Label
         type: string
-        default: Traveller, Class
+        default: Passengers, Class
       - name: searchButtonText
-        label: Mobile Search Button Text
+        label: Search Button Text
         type: string
-        default: Search Flights
+        default: SEARCH
