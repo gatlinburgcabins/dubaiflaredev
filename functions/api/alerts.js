@@ -2,7 +2,8 @@
 
 const ALLOWED_CURRENCIES = new Set([
   'GBP', 'USD', 'CAD', 'EUR', 'AUD', 'NZD', 'CHF',
-  'SGD', 'MYR', 'AED', 'SAR', 'QAR', 'JPY', 'BDT',
+  'SGD', 'MYR', 'AED', 'SAR', 'QAR', 'INR', 'PKR',
+  'JPY', 'BDT',
 ]);
 
 const jsonResponse = (data, status = 200) =>
@@ -25,9 +26,9 @@ export async function onRequestPost(context) {
       const originHost = new URL(originHeader).hostname;
       const isAllowedHost =
         originHost === reqUrl.hostname ||
-        originHost === 'dhakaflights.com' ||
-        originHost.endsWith('.dhakaflights.com') ||
-        originHost.endsWith('.pages.dev') || // চাইলে নির্দিষ্ট প্রোজেক্ট ডোমেইনে সীমাবদ্ধ করতে পারেন
+        originHost === 'dubaifares.com' ||
+        originHost.endsWith('.dubaifares.com') ||
+        originHost.endsWith('.pages.dev') ||
         originHost === 'localhost' ||
         originHost === '127.0.0.1';
       if (!isAllowedHost) {
@@ -42,7 +43,7 @@ export async function onRequestPost(context) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const bucket = Math.floor(Date.now() / 600000);
   const rlKey = new Request(
-    `https://rate-limit.dhakaflights.internal/alerts/${bucket}/${encodeURIComponent(ip)}`,
+    `https://rate-limit.dubaifares.internal/alerts/${bucket}/${encodeURIComponent(ip)}`,
     { method: 'GET' }
   );
 
