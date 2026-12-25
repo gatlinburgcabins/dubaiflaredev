@@ -545,7 +545,7 @@ content:
                 type: image
 
       - name: direct_airlines
-        label: 4. Airlines Flying to Dhaka
+        label: 4. Airlines Flying to Dubai
         type: file
         path: src/data/directAirlines.json
         fields:
@@ -557,21 +557,21 @@ content:
             label: Section Heading
             type: string
             required: true
-            default: Popular airlines flying to Dhaka (DAC)
+            default: Popular airlines flying to Dubai (DXB)
           - name: subheading
-            label: Section Subheading
+            label: Section Subheading (Optional)
             type: text
-            default: Compare non-stop and 1-stop flights to Bangladesh from the USA, UK, Canada, Italy, Europe & Singapore.
+            default: Compare non-stop and 1-stop flights to Dubai from the UK, USA, Canada, Europe, India, Pakistan, Bangladesh & Singapore.
           - name: topActionText
-            label: Top-Right Link Text
+            label: Top-Right Link Text (Optional)
             type: string
-            default: Search Flights to Dhaka →
+            default: Browse All Route Guides →
           - name: topActionHref
             label: Top-Right Link URL
             type: string
-            default: /#search
+            default: /flights
           - name: airlines
-            label: Airlines Accordion List
+            label: Airlines Tab List
             type: object
             list:
               collapsible:
@@ -579,7 +579,7 @@ content:
                 summary: "{name} ({code})"
             fields:
               - name: code
-                label: Airline IATA Code (e.g. BG, QR, EK, TK, SQ, SV)
+                label: Airline IATA Code (e.g. EK, FZ, BA, AI, QR, TK)
                 type: string
                 required: true
               - name: name
@@ -587,23 +587,23 @@ content:
                 type: string
                 required: true
               - name: subtitle
-                label: Subtitle (e.g. 1-stop flights via Doha to Dhaka)
+                label: Subtitle (e.g. Non-stop flagship flights to Dubai (DXB Terminal 3))
                 type: string
-                default: Flights to Dhaka (DAC)
+                default: Flights to Dubai (DXB)
               - name: defaultOrigin
-                label: Default Search Origin Code (e.g. LHR, JFK, SIN)
+                label: Default Search Origin Code (e.g. LHR, BOM, JFK)
                 type: string
                 default: LHR
               - name: defaultOpen
-                label: Expanded by Default
+                label: Selected Tab by Default
                 type: boolean
                 default: false
               - name: ctaText
-                label: Bottom Button Text
+                label: Button Text
                 type: string
-                default: Compare flights to Dhaka
+                default: Compare flights to Dubai
               - name: routes
-                label: Inbound Routes to Bangladesh
+                label: Inbound Routes to Dubai
                 type: object
                 list:
                   collapsible:
@@ -611,38 +611,38 @@ content:
                     summary: "{city} ({origin} → {dest})"
                 fields:
                   - name: city
-                    label: Departure City (e.g. London, New York, Rome)
+                    label: Departure City (e.g. London, New York, Mumbai)
                     type: string
                     required: true
                   - name: origin
-                    label: Departure Airport IATA Code (e.g. LHR, JFK)
+                    label: Departure Airport IATA Code (e.g. LHR, JFK, BOM)
                     type: string
                     required: true
                   - name: dest
-                    label: Arrival Airport IATA Code (Default DAC)
+                    label: Arrival Airport IATA Code (Default DXB)
                     type: string
-                    default: DAC
+                    default: DXB
                   - name: freq
                     label: Flight Type / Stop Info (e.g. Non-stop flights, 1-stop via Doha)
                     type: string
                     required: true
                   - name: time
-                    label: Typical Travel Time (e.g. 10 hr 30 min +)
+                    label: Typical Travel Time (e.g. 6 hr 50 min +)
                     type: string
                     required: true
                   - name: slug
-                    label: Internal Route Guide Slug (Optional, e.g. london-to-dhaka)
+                    label: Internal Route Guide Slug (Optional, e.g. london-to-dubai)
                     type: string
           - name: airportsHeading
             label: Bottom Airports Heading
             type: string
-            default: Major arrival airports in Bangladesh
+            default: Major arrival airports in Dubai & nearby UAE hubs
           - name: airportsTooltip
             label: Info Tooltip Text
             type: string
-            default: Primary international and domestic arrival airports in Bangladesh for overseas travelers
+            default: Primary international airports serving Dubai and nearby UAE emirates for global travelers
           - name: airports
-            label: Bangladesh Arrival Airports
+            label: Dubai & UAE Arrival Airports
             type: object
             list:
               collapsible:
@@ -650,7 +650,7 @@ content:
                 summary: "{name}"
             fields:
               - name: code
-                label: Airport Code (e.g. DAC, ZYL)
+                label: Airport Code (e.g. DXB, DWC, AUH, SHJ)
                 type: string
                 required: true
               - name: name
@@ -664,45 +664,34 @@ content:
               - name: href
                 label: Link URL
                 type: string
-                default: /#search
+                default: /flights
 
       - name: latest_news
-        label: 5. Latest News & Guides (Homepage)
+        label: 5. Dubai Skyline CTA Banner (Homepage)
         type: file
         path: src/data/latestNews.json
         fields:
           - name: enabled
-            label: Show This Section on Homepage
+            label: Show This Banner on Homepage
             type: boolean
             default: true
-          - name: eyebrow
-            label: Eyebrow Label
-            type: string
-            default: Travel News & Guides
-          - name: heading
-            label: Section Heading
+          - name: headline
+            label: Main Banner Headline
             type: string
             required: true
-            default: Latest News Update
-          - name: viewAllText
-            label: View All Link Text
+            default: Explore the Cheapest Dubai Flights with Us!
+          - name: ctaText
+            label: Button Text
             type: string
-            default: View All Guides →
-          - name: viewAllHref
-            label: View All Link URL
+            default: Get Started
+          - name: ctaHref
+            label: Button Link URL
             type: string
-            default: /blog
-          - name: sourceMode
-            label: Which Blog Articles to Display
-            type: select
-            default: non_safety_blog
-            description: Pulling non-safety posts avoids repeating the 4 Airport Safety Tips shown above
-            options:
-              values:
-                - value: non_safety_blog
-                  label: Latest Travel News, Airline Guides & Flight Tips (Recommended)
-                - value: all_blog
-                  label: All Newest Blog Posts (Including Safety Tips)
+            default: /#search
+          - name: bannerImage
+            label: Dubai Skyline Background Photo
+            type: image
+            description: Upload via Media (/images/dubai-skyline.jpg) or leave blank for Navy-to-Amber skyline gradient
 
       - name: airlines_bar
         label: 6. Trusted Airline Partners Grid
