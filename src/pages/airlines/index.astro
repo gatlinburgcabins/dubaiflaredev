@@ -1,0 +1,578 @@
+---
+// src/pages/airlines/index.astro — Dubai Airlines, DXB Terminals & Baggage Directory
+import Layout from '../../layouts/Layout.astro';
+import heroData from '../../data/hero.json';
+
+interface AirlineDirectoryItem {
+  code: string;
+  name: string;
+  category: 'direct-dxb' | 'low-cost' | 'one-stop' | 'nearby-uae';
+  categoryLabel: string;
+  terminal: string;
+  airportCode: 'DXB' | 'AUH' | 'SHJ';
+  sampleOrigin: string;
+  keyGateways: string;
+  baggage: string;
+  summary: string;
+}
+
+const whiteLabelUrl = (
+  heroData?.searchHostUrl ||
+  import.meta.env.PUBLIC_WHITE_LABEL_URL ||
+  'https://search.dubaifares.com'
+).replace(/\/$/, '');
+
+const toSSRDDMM = (offsetDays: number) => {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
+  const [, m, day] = iso.split('-');
+  return `${day}${m}`;
+};
+
+const buildSearchHref = (origin: string, dest = 'DXB') =>
+  `${whiteLabelUrl}/?flightSearch=${encodeURIComponent(
+    `${origin.toUpperCase()}${toSSRDDMM(10)}${dest.toUpperCase()}${toSSRDDMM(17)}1`
+  )}`;
+
+const airlines: AirlineDirectoryItem[] = [
+  {
+    code: 'EK',
+    name: 'Emirates',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 3',
+    airportCode: 'DXB',
+    sampleOrigin: 'LHR',
+    keyGateways: 'London (LHR/LGW/STN), New York, Toronto, Mumbai, Dhaka, Sydney',
+    baggage: '20–35 kg weight-based (2 × 23 kg on Americas routes)',
+    summary: 'Flagship carrier operating the largest network of non-stop A380, B777 & A350 flights into DXB Terminal 3.',
+  },
+  {
+    code: 'FZ',
+    name: 'flydubai',
+    category: 'low-cost',
+    categoryLabel: 'Value & Low-Cost',
+    terminal: 'DXB Terminals 2 & 3',
+    airportCode: 'DXB',
+    sampleOrigin: 'DEL',
+    keyGateways: 'Delhi, Mumbai, Dhaka, Karachi, Istanbul, Riyadh, Eastern Europe',
+    baggage: 'Lite fares are cabin-only; Value/Flex include 20–30 kg checked',
+    summary: 'Dubai-based value airline with direct flights into T2 and T3 plus seamless Emirates codeshare transfers.',
+  },
+  {
+    code: 'BA',
+    name: 'British Airways',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'LHR',
+    keyGateways: 'London Heathrow (LHR) non-stop + UK/US connecting feeds',
+    baggage: '1 × 23 kg checked on Standard Economy (Basic is hand luggage only)',
+    summary: 'Multiple daily non-stop flights between London Heathrow Terminal 5 and Dubai Terminal 1.',
+  },
+  {
+    code: 'VS',
+    name: 'Virgin Atlantic',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'LHR',
+    keyGateways: 'London Heathrow (LHR) seasonal non-stop & US codeshares',
+    baggage: '1 × 23 kg on Economy Classic/Delight (Light is cabin-only)',
+    summary: 'Popular UK seasonal non-stop carrier offering Economy, Premium, and Upper Class cabins to DXB.',
+  },
+  {
+    code: 'AI',
+    name: 'Air India',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'BOM',
+    keyGateways: 'Mumbai, Delhi, Kochi, Hyderabad, Chennai, Bengaluru',
+    baggage: 'Typically 25–30 kg checked bag on standard Economy tiers',
+    summary: 'Frequent non-stop flights connecting major Indian metro cities directly with Dubai Terminal 1.',
+  },
+  {
+    code: '6E',
+    name: 'IndiGo',
+    category: 'low-cost',
+    categoryLabel: 'Value & Low-Cost',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'BOM',
+    keyGateways: 'Mumbai, Delhi, Kochi, Ahmedabad, Hyderabad, Bengaluru, Pune',
+    baggage: 'Typically 20–30 kg international allowance depending on fare type',
+    summary: 'High-frequency value carrier operating direct flights from dozens of Indian cities into DXB.',
+  },
+  {
+    code: 'QR',
+    name: 'Qatar Airways',
+    category: 'one-stop',
+    categoryLabel: '1-Stop Global Hub',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'JFK',
+    keyGateways: 'New York, Chicago, Toronto, London, Europe & Asia via Doha (DOH)',
+    baggage: '25–35 kg weight-based (2 × 23 kg on US/Canada itineraries)',
+    summary: 'Award-winning 1-stop option via Hamad International (DOH) with short regional hops into Dubai.',
+  },
+  {
+    code: 'TK',
+    name: 'Turkish Airlines',
+    category: 'one-stop',
+    categoryLabel: '1-Stop Global Hub',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'FRA',
+    keyGateways: 'USA, Canada, UK & all major European cities via Istanbul (IST)',
+    baggage: '23–30 kg checked on most standard Economy fares',
+    summary: 'Competitive 1-stop fares across Europe and North America connecting smoothly through Istanbul.',
+  },
+  {
+    code: 'EY',
+    name: 'Etihad Airways',
+    category: 'nearby-uae',
+    categoryLabel: 'Nearby UAE Hub',
+    terminal: 'AUH (Abu Dhabi)',
+    airportCode: 'AUH',
+    sampleOrigin: 'LHR',
+    keyGateways: 'London, New York, Boston, Toronto, Mumbai, Delhi, Manila',
+    baggage: '23–35 kg depending on Value/Comfort/Deluxe fare tier',
+    summary: 'Flies into Zayed International (AUH), ~75 mins south of Dubai via express coach or taxi.',
+  },
+  {
+    code: 'G9',
+    name: 'Air Arabia',
+    category: 'nearby-uae',
+    categoryLabel: 'Nearby UAE Hub',
+    terminal: 'SHJ (Sharjah)',
+    airportCode: 'SHJ',
+    sampleOrigin: 'BOM',
+    keyGateways: 'India, Pakistan, Bangladesh, Egypt, GCC & Eastern Europe',
+    baggage: 'Basic is cabin-only; Value/Extra add 20–30 kg checked bags',
+    summary: 'Budget carrier based in Sharjah (SHJ), ~25–40 mins drive from Deira and North Dubai.',
+  },
+  {
+    code: 'BG',
+    name: 'Biman Bangladesh Airlines',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'DAC',
+    keyGateways: 'Dhaka (DAC), Chattogram (CGP), Sylhet (ZYL)',
+    baggage: 'Generous 30–40 kg checked allowance on standard Economy fares',
+    summary: 'National carrier operating direct flights from Dhaka, Chattogram, and Sylhet into DXB Terminal 1.',
+  },
+  {
+    code: 'SV',
+    name: 'Saudia',
+    category: 'one-stop',
+    categoryLabel: '1-Stop Global Hub',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'JFK',
+    keyGateways: 'New York, Washington, London, Paris, South Asia via Jeddah/Riyadh',
+    baggage: '1–2 × 23 kg checked bags depending on route and fare family',
+    summary: 'Often offers competitive 1-stop long-haul fares from North America and Europe into Dubai.',
+  },
+  {
+    code: 'LH',
+    name: 'Lufthansa',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'FRA',
+    keyGateways: 'Frankfurt (FRA), Munich (MUC) & European connections',
+    baggage: '1 × 23 kg on Economy Basic/Flex (Economy Light is carry-on only)',
+    summary: 'Direct German flagship flights from Frankfurt and Munich into Dubai Terminal 1.',
+  },
+  {
+    code: 'AC',
+    name: 'Air Canada',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'YYZ',
+    keyGateways: 'Toronto (YYZ) & Vancouver (YVR) seasonal / year-round feeds',
+    baggage: '1–2 × 23 kg pieces (Standard vs Basic Economy depends on tier)',
+    summary: 'Non-stop service from Toronto Pearson plus seamless Emirates partnership across Canada.',
+  },
+  {
+    code: 'UA',
+    name: 'United Airlines',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 3',
+    airportCode: 'DXB',
+    sampleOrigin: 'EWR',
+    keyGateways: 'Newark / New York (EWR) non-stop + US domestic connections',
+    baggage: '1 × 23 kg on regular Economy (Basic Economy may exclude free bag)',
+    summary: 'Operates non-stop between Newark (EWR) and Dubai Terminal 3 in partnership with Emirates.',
+  },
+  {
+    code: 'SQ',
+    name: 'Singapore Airlines',
+    category: 'direct-dxb',
+    categoryLabel: 'Direct to DXB',
+    terminal: 'DXB Terminal 1',
+    airportCode: 'DXB',
+    sampleOrigin: 'SIN',
+    keyGateways: 'Singapore (SIN), Sydney, Melbourne, Tokyo, Manila',
+    baggage: '25–30 kg checked baggage included across standard Economy tiers',
+    summary: 'Daily non-stop flights connecting Singapore Changi and Asia-Pacific gateways with Dubai.',
+  },
+];
+
+const filters = [
+  { id: 'all', label: 'All Airlines' },
+  { id: 'direct-dxb', label: 'Direct to DXB' },
+  { id: 'low-cost', label: 'Value & Low-Cost' },
+  { id: 'one-stop', label: '1-Stop Global Hubs' },
+  { id: 'nearby-uae', label: 'Nearby UAE (AUH / SHJ)' },
+];
+
+const siteOrigin = (Astro.site?.origin || 'https://dubaifares.com').replace(/\/$/, '');
+const pageUrl = `${siteOrigin}/airlines/`;
+
+const airlinesSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Airlines Flying to Dubai (DXB) — Terminals & Baggage Guide',
+      url: pageUrl,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Airlines', item: pageUrl },
+      ],
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Major Airlines Flying to Dubai and UAE',
+      numberOfItems: airlines.length,
+      itemListElement: airlines.map((a, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Airline',
+          name: a.name,
+          iataCode: a.code,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<Layout
+  title="Airlines Flying to Dubai (DXB) — Terminals 1, 2, 3 & Baggage Guide | DubaiFares.com"
+  description="Compare major airlines flying to Dubai (DXB), Abu Dhabi (AUH), and Sharjah (SHJ). Check DXB Terminal 1/2/3 assignments, checked baggage limits, and live flight deals."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(airlinesSchema).replace(/</g, '\\u003c')} slot="head" />
+
+  <!-- Header -->
+  <header class="bg-linear-to-br from-white via-white to-dubai-navy-soft border-b border-dubai-border pt-10 sm:pt-14 pb-8 sm:pb-10 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+        <a href="/" class="hover:text-dubai-navy transition">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-dubai-night" aria-current="page">Airlines</span>
+      </nav>
+
+      <span class="block text-xs font-extrabold uppercase tracking-widest text-dubai-navy">
+        Carriers &amp; Baggage Directory
+      </span>
+      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-dubai-night tracking-tight leading-tight">
+        Airlines Flying to Dubai (DXB)
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+        Compare flagship carriers, budget airlines, DXB terminal assignments (T1, T2 &amp; T3), and checked baggage rules before booking your flight to Dubai.
+      </p>
+
+      <!-- Quick DXB Terminal Strip -->
+      <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+        <div class="bg-white border border-dubai-border rounded-2xl p-4 shadow-2xs">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-navy bg-dubai-navy-soft px-2 py-0.5 rounded-full">
+            DXB Terminal 3
+          </span>
+          <p class="text-xs font-bold text-dubai-night mt-2">
+            Emirates, United (EWR) &amp; select flydubai
+          </p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Direct Dubai Metro Red Line access</p>
+        </div>
+
+        <div class="bg-white border border-dubai-border rounded-2xl p-4 shadow-2xs">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-dubai-amber bg-dubai-amber-soft px-2 py-0.5 rounded-full">
+            DXB Terminal 1
+          </span>
+          <p class="text-xs font-bold text-dubai-night mt-2">
+            BA, Air India, IndiGo, Qatar, Turkish, Lufthansa, SQ, Biman
+          </p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Direct Dubai Metro Red Line access</p>
+        </div>
+
+        <div class="bg-white border border-dubai-border rounded-2xl p-4 shadow-2xs">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 bg-dubai-mist px-2 py-0.5 rounded-full border border-dubai-border">
+            DXB Terminal 2
+          </span>
+          <p class="text-xs font-bold text-dubai-night mt-2">
+            Most flydubai &amp; regional value/charter flights
+          </p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Shuttle / RTA Taxi required (No Metro)</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter + Directory Grid -->
+  <section class="bg-dubai-mist/70 py-10 sm:py-12 flex-1 text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      
+      <!-- Filter Toolbar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-dubai-border rounded-2xl p-3.5 sm:p-4 shadow-2xs">
+        <div id="airlineCategoryFilters" class="flex flex-wrap items-center gap-2">
+          {filters.map((f, idx) => (
+            <button
+              type="button"
+              data-airline-filter={f.id}
+              class={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                idx === 0
+                  ? 'bg-dubai-navy text-white shadow-xs'
+                  : 'bg-dubai-mist text-slate-600 hover:bg-dubai-navy-soft hover:text-dubai-navy'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="relative w-full lg:w-72 shrink-0">
+          <input
+            type="search"
+            id="airlineDirectorySearch"
+            placeholder="Search airline, T1/T3, London, India..."
+            aria-label="Search airlines flying to Dubai"
+            class="w-full border border-dubai-border focus:border-dubai-navy rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-dubai-night placeholder:text-slate-400 focus:outline-none bg-dubai-mist/50"
+          />
+          <svg
+            width="16"
+            height="16"
+            class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="airlineDirectoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {airlines.map((a) => {
+          const searchUrl = buildSearchHref(a.sampleOrigin, a.airportCode);
+          const haystack = `${a.name} ${a.code} ${a.terminal} ${a.keyGateways} ${a.categoryLabel}`.toLowerCase();
+
+          return (
+            <article
+              data-airline-card
+              data-category={a.category}
+              data-search={haystack}
+              class="bg-white border border-dubai-border hover:border-dubai-navy rounded-2xl p-5 sm:p-6 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4 group"
+            >
+              <div class="space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-dubai-mist border border-dubai-border/70 flex items-center justify-center p-1.5 shrink-0">
+                      <img
+                        src={`https://images.kiwi.com/airlines/64/${a.code}.png`}
+                        alt={`${a.name} logo`}
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-8 h-8 rounded object-contain"
+                        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+                      />
+                      <span class="hidden w-8 h-8 rounded bg-dubai-navy text-white text-xs font-black items-center justify-center">
+                        {a.code}
+                      </span>
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="text-base font-extrabold text-dubai-night group-hover:text-dubai-navy truncate transition-colors">
+                        {a.name}
+                      </h2>
+                      <span class="text-[11px] font-bold text-slate-400 block">
+                        IATA: {a.code} · {a.categoryLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span class="shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-dubai-navy-soft text-dubai-navy">
+                    {a.terminal}
+                  </span>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                  {a.summary}
+                </p>
+
+                <div class="space-y-2 pt-2 border-t border-slate-100 text-xs">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                      Key Gateways
+                    </span>
+                    <span class="font-semibold text-dubai-night leading-snug block">
+                      {a.keyGateways}
+                    </span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                      Checked Baggage
+                    </span>
+                    <span class="font-medium text-slate-600 leading-snug block">
+                      {a.baggage}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <a
+                  href="/flights/"
+                  class="text-xs font-bold text-slate-500 hover:text-dubai-navy transition"
+                >
+                  Route Guides →
+                </a>
+                <a
+                  href={searchUrl}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  data-airline-live-link
+                  data-origin={a.sampleOrigin}
+                  data-dest={a.airportCode}
+                  data-search-host={whiteLabelUrl}
+                  class="bg-dubai-navy hover:bg-dubai-navy-dark text-white text-xs font-extrabold px-4 py-2 rounded-xl transition shrink-0"
+                >
+                  Check Fares →
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div id="airlineDirectoryEmpty" class="hidden bg-white border border-dubai-border rounded-2xl p-8 text-center space-y-2">
+        <h2 class="text-base font-extrabold text-dubai-night">No matching airlines found</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Try clearing the search box or switching to All Airlines.</p>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="bg-dubai-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
+        <div class="space-y-1">
+          <h2 class="text-xl font-extrabold">Want Alerts When Your Preferred Airline Drops Fares?</h2>
+          <p class="text-xs sm:text-sm text-white/85">
+            Set a free price alert for DXB, AUH, or SHJ and get notified automatically.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <button
+            type="button"
+            data-open-alert
+            data-origin="LHR"
+            data-dest="DXB"
+            class="bg-camel-gold hover:bg-[#E58E00] text-dubai-night text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition cursor-pointer"
+          >
+            Set Price Alert
+          </button>
+          <a
+            href="/tools/dxb-customs-baggage-checker/"
+            class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition"
+          >
+            DXB Baggage Checker →
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const initAirlinesDirectory = () => {
+    const filtersWrap = document.getElementById('airlineCategoryFilters');
+    const searchInput = document.getElementById('airlineDirectorySearch') as HTMLInputElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-airline-card]'));
+    const emptyState = document.getElementById('airlineDirectoryEmpty');
+
+    const toDDMM = (offsetDays: number): string => {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
+      const [, m, day] = iso.split('-');
+      return `${day}${m}`;
+    };
+    const depDDMM = toDDMM(10);
+    const retDDMM = toDDMM(17);
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-airline-live-link]').forEach((link) => {
+      const host = (link.getAttribute('data-search-host') || 'https://search.dubaifares.com').replace(/\/$/, '');
+      const orig = (link.getAttribute('data-origin') || 'LHR').toUpperCase();
+      const dest = (link.getAttribute('data-dest') || 'DXB').toUpperCase();
+      link.setAttribute('href', `${host}/?flightSearch=${encodeURIComponent(`${orig}${depDDMM}${dest}${retDDMM}1`)}`);
+    });
+
+    if (!filtersWrap || filtersWrap.dataset.bound) return;
+    filtersWrap.dataset.bound = 'true';
+
+    const buttons = Array.from(filtersWrap.querySelectorAll<HTMLButtonElement>('[data-airline-filter]'));
+    let activeCat = 'all';
+
+    const applyFilters = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+
+      buttons.forEach((btn) => {
+        const isMatch = btn.getAttribute('data-airline-filter') === activeCat;
+        btn.className = isMatch
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dubai-navy text-white shadow-xs'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-dubai-mist text-slate-600 hover:bg-dubai-navy-soft hover:text-dubai-navy';
+      });
+
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const haystack = card.getAttribute('data-search') || '';
+        const matchCat = activeCat === 'all' || cat === activeCat;
+        const matchQ = !q || haystack.includes(q);
+        const show = matchCat && matchQ;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+
+      emptyState?.classList.toggle('hidden', visible > 0 || cards.length === 0);
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-airline-filter') || 'all';
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+    applyFilters();
+  };
+
+  document.addEventListener('DOMContentLoaded', initAirlinesDirectory);
+  document.addEventListener('astro:page-load', initAirlinesDirectory);
+</script>
