@@ -1,4 +1,4 @@
-// functions/api/telegram.js — v11: Safe Draft-Only Bot (Overwrite Protected + Secured GET + Verified API Facts)
+// functions/api/telegram.js — v12: Safe Draft-Only Bot for DubaiFares.com (Overwrite Protected + Verified API Facts)
 
 const CITY_HUB_MAP = {
   LHR: 'LON', LGW: 'LON', STN: 'LON', LCY: 'LON', LTN: 'LON',
@@ -14,10 +14,14 @@ const AIRPORT_TIMEZONES = {
   LAX: 'America/Los_Angeles', SFO: 'America/Los_Angeles',
   YYZ: 'America/Toronto', YUL: 'America/Toronto', YVR: 'America/Vancouver', YYC: 'America/Edmonton',
   FCO: 'Europe/Rome', MXP: 'Europe/Rome', VCE: 'Europe/Rome',
-  CDG: 'Europe/Paris', FRA: 'Europe/Berlin', AMS: 'Europe/Amsterdam', MAD: 'Europe/Madrid', LIS: 'Europe/Lisbon', ARN: 'Europe/Stockholm',
-  ZRH: 'Europe/Zurich', VIE: 'Europe/Vienna', BRU: 'Europe/Brussels', DUB: 'Europe/Dublin',
-  SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur',
-  DXB: 'Asia/Dubai', AUH: 'Asia/Dubai', SHJ: 'Asia/Dubai', DOH: 'Asia/Qatar', RUH: 'Asia/Riyadh', JED: 'Asia/Riyadh',
+  CDG: 'Europe/Paris', FRA: 'Europe/Berlin', MUC: 'Europe/Berlin', AMS: 'Europe/Amsterdam', MAD: 'Europe/Madrid', BCN: 'Europe/Madrid', LIS: 'Europe/Lisbon', ARN: 'Europe/Stockholm',
+  ZRH: 'Europe/Zurich', GVA: 'Europe/Zurich', VIE: 'Europe/Vienna', BRU: 'Europe/Brussels', DUB: 'Europe/Dublin', ATH: 'Europe/Athens',
+  BOM: 'Asia/Kolkata', DEL: 'Asia/Kolkata', COK: 'Asia/Kolkata', BLR: 'Asia/Kolkata', HYD: 'Asia/Kolkata', MAA: 'Asia/Kolkata', AMD: 'Asia/Kolkata', CCU: 'Asia/Kolkata',
+  KHI: 'Asia/Karachi', LHE: 'Asia/Karachi', ISB: 'Asia/Karachi',
+  DAC: 'Asia/Dhaka', CGP: 'Asia/Dhaka', ZYL: 'Asia/Dhaka',
+  SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur', BKK: 'Asia/Bangkok', MNL: 'Asia/Manila',
+  DXB: 'Asia/Dubai', DWC: 'Asia/Dubai', AUH: 'Asia/Dubai', SHJ: 'Asia/Dubai',
+  DOH: 'Asia/Qatar', RUH: 'Asia/Riyadh', JED: 'Asia/Riyadh', DMM: 'Asia/Riyadh', KWI: 'Asia/Kuwait', MCT: 'Asia/Muscat', CAI: 'Africa/Cairo',
   SYD: 'Australia/Sydney', MEL: 'Australia/Melbourne', BNE: 'Australia/Brisbane', PER: 'Australia/Perth', AKL: 'Pacific/Auckland',
 };
 
@@ -34,18 +38,30 @@ const COUNTRY_DEFAULT_TZ = {
   BE: 'Europe/Brussels',
   AT: 'Europe/Vienna',
   IE: 'Europe/Dublin',
+  GR: 'Europe/Athens',
+  IN: 'Asia/Kolkata',
+  PK: 'Asia/Karachi',
+  BD: 'Asia/Dhaka',
   SG: 'Asia/Singapore',
   MY: 'Asia/Kuala_Lumpur',
+  TH: 'Asia/Bangkok',
+  PH: 'Asia/Manila',
   AE: 'Asia/Dubai',
   QA: 'Asia/Qatar',
   SA: 'Asia/Riyadh',
+  KW: 'Asia/Kuwait',
+  OM: 'Asia/Muscat',
+  EG: 'Africa/Cairo',
   NZ: 'Pacific/Auckland',
 };
 
 const COUNTRY_CURRENCY = {
-  GB: { code: 'GBP', symbol: '£', name: 'UK' },
-  US: { code: 'USD', symbol: '$', name: 'USA' },
+  GB: { code: 'GBP', symbol: '£', name: 'United Kingdom' },
+  US: { code: 'USD', symbol: '$', name: 'United States' },
   CA: { code: 'CAD', symbol: 'CA$', name: 'Canada' },
+  IN: { code: 'INR', symbol: '₹', name: 'India' },
+  PK: { code: 'PKR', symbol: 'Rs ', name: 'Pakistan' },
+  BD: { code: 'BDT', symbol: '৳', name: 'Bangladesh' },
   IT: { code: 'EUR', symbol: '€', name: 'Italy' },
   FR: { code: 'EUR', symbol: '€', name: 'France' },
   DE: { code: 'EUR', symbol: '€', name: 'Germany' },
@@ -56,27 +72,36 @@ const COUNTRY_CURRENCY = {
   BE: { code: 'EUR', symbol: '€', name: 'Belgium' },
   AT: { code: 'EUR', symbol: '€', name: 'Austria' },
   IE: { code: 'EUR', symbol: '€', name: 'Ireland' },
+  GR: { code: 'EUR', symbol: '€', name: 'Greece' },
   CH: { code: 'CHF', symbol: 'CHF ', name: 'Switzerland' },
   SG: { code: 'SGD', symbol: 'S$', name: 'Singapore' },
   AU: { code: 'AUD', symbol: 'A$', name: 'Australia' },
   NZ: { code: 'NZD', symbol: 'NZ$', name: 'New Zealand' },
   MY: { code: 'MYR', symbol: 'RM', name: 'Malaysia' },
+  TH: { code: 'THB', symbol: '฿', name: 'Thailand' },
+  PH: { code: 'PHP', symbol: '₱', name: 'Philippines' },
   AE: { code: 'AED', symbol: 'AED ', name: 'UAE' },
   SA: { code: 'SAR', symbol: 'SAR ', name: 'Saudi Arabia' },
   QA: { code: 'QAR', symbol: 'QAR ', name: 'Qatar' },
+  KW: { code: 'KWD', symbol: 'KWD ', name: 'Kuwait' },
+  OM: { code: 'OMR', symbol: 'OMR ', name: 'Oman' },
+  EG: { code: 'EGP', symbol: 'EGP ', name: 'Egypt' },
 };
 
 const AIRLINE_NAMES = {
-  BG: 'Biman Bangladesh Airlines', BS: 'US-Bangla Airlines', VQ: 'NOVOAIR', '2A': 'Air Astra',
-  QR: 'Qatar Airways', EK: 'Emirates', TK: 'Turkish Airlines', SQ: 'Singapore Airlines',
-  SV: 'Saudia', EY: 'Etihad Airways', BA: 'British Airways', AC: 'Air Canada',
-  AZ: 'ITA Airways', LH: 'Lufthansa', AF: 'Air France', KL: 'KLM',
-  MH: 'Malaysia Airlines', CX: 'Cathay Pacific', TG: 'Thai Airways', GF: 'Gulf Air',
-  WY: 'Oman Air', KU: 'Kuwait Airways', G9: 'Air Arabia', FZ: 'flydubai',
-  J9: 'Jazeera Airways', XY: 'flynas', OV: 'SalamAir', AI: 'Air India',
-  '6E': 'IndiGo', CZ: 'China Southern', MU: 'China Eastern', MF: 'XiamenAir',
-  FR: 'Ryanair', PC: 'Pegasus Airlines', ET: 'Ethiopian Airlines',
-  AA: 'American Airlines', DL: 'Delta Air Lines', UA: 'United Airlines',
+  EK: 'Emirates', FZ: 'flydubai', EY: 'Etihad Airways', G9: 'Air Arabia',
+  BA: 'British Airways', VS: 'Virgin Atlantic', QR: 'Qatar Airways', TK: 'Turkish Airlines',
+  SQ: 'Singapore Airlines', SV: 'Saudia', AC: 'Air Canada', AZ: 'ITA Airways',
+  LH: 'Lufthansa', AF: 'Air France', KL: 'KLM', MH: 'Malaysia Airlines',
+  CX: 'Cathay Pacific', TG: 'Thai Airways', GF: 'Gulf Air', WY: 'Oman Air',
+  KU: 'Kuwait Airways', J9: 'Jazeera Airways', XY: 'flynas', F3: 'flyadeal',
+  OV: 'SalamAir', AI: 'Air India', IX: 'Air India Express', '6E': 'IndiGo',
+  SG: 'SpiceJet', QP: 'Akasa Air', BG: 'Biman Bangladesh Airlines', BS: 'US-Bangla Airlines',
+  PK: 'PIA', PA: 'Airblue', ER: 'SereneAir', '9P': 'Fly Jinnah',
+  CZ: 'China Southern', MU: 'China Eastern', MF: 'XiamenAir',
+  FR: 'Ryanair', U2: 'easyJet', LS: 'Jet2.com', W6: 'Wizz Air', W9: 'Wizz Air UK',
+  PC: 'Pegasus Airlines', VF: 'AJet', XQ: 'SunExpress', HV: 'Transavia', BT: 'airBaltic',
+  ET: 'Ethiopian Airlines', AA: 'American Airlines', DL: 'Delta Air Lines', UA: 'United Airlines',
   TP: 'TAP Air Portugal', IB: 'Iberia', LX: 'SWISS', OS: 'Austrian Airlines',
   SK: 'SAS', AY: 'Finnair', LO: 'LOT Polish Airlines', MS: 'EgyptAir',
   RJ: 'Royal Jordanian', TR: 'Scoot', AK: 'AirAsia', D7: 'AirAsia X',
@@ -84,11 +109,13 @@ const AIRLINE_NAMES = {
   WS: 'WestJet', TS: 'Air Transat', B6: 'JetBlue',
 };
 
+const SELF_TRANSFER_ONLY_CARRIERS = new Set(['U2', 'FR', 'LS', 'VY', 'W6', 'W9', 'NK', 'F9', 'AK', 'FD', 'TR']);
+
 const DEST_CITIES = {
-  DAC: { city: 'Dhaka', airport: 'Hazrat Shahjalal International Airport', lat: 23.8433, lon: 90.3978 },
-  ZYL: { city: 'Sylhet', airport: 'Osmani International Airport', lat: 24.9632, lon: 91.8668 },
-  CGP: { city: 'Chattogram', airport: 'Shah Amanat International Airport', lat: 22.2496, lon: 91.8133 },
-  CXB: { city: "Cox's Bazar", airport: "Cox's Bazar Airport", lat: 21.4522, lon: 91.9639 },
+  DXB: { city: 'Dubai', airport: 'Dubai International Airport', lat: 25.2532, lon: 55.3657 },
+  DWC: { city: 'Al Maktoum', airport: 'Al Maktoum International Airport', lat: 24.8964, lon: 55.1614 },
+  AUH: { city: 'Abu Dhabi', airport: 'Zayed International Airport', lat: 24.4330, lon: 54.6511 },
+  SHJ: { city: 'Sharjah', airport: 'Sharjah International Airport', lat: 25.3286, lon: 55.5172 },
 };
 
 const slugify = (s) =>
@@ -126,10 +153,10 @@ const haversineDistance = (lat1, lon1, lat2, lon2) => {
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   const km = Math.round((2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) / 10) * 10;
   const mi = Math.round((km * 0.621371) / 5) * 5;
-  return `~${km.toLocaleString()} km (${mi.toLocaleString()} mi)`;
+  return `${mi.toLocaleString('en-US')} miles (${km.toLocaleString('en-US')} km)`;
 };
 
-// Exact Mathematical Time Difference to Dhaka (GMT+6) via Intl API
+// Exact Mathematical Time Difference to Dubai (GMT+4) via Intl API
 function getTzOffsetHours(timeZone, date) {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -150,24 +177,24 @@ function getTzOffsetHours(timeZone, date) {
 
 function computeExactTimeDiff(originCode, countryCode) {
   const tz = AIRPORT_TIMEZONES[originCode] || COUNTRY_DEFAULT_TZ[countryCode];
-  if (!tz) return 'Verify local timezone offset vs GMT+6';
+  if (!tz) return 'Verify local timezone offset vs Dubai (GMT+4)';
 
   const janOffset = getTzOffsetHours(tz, new Date(Date.UTC(2026, 0, 15, 12, 0)));
   const julOffset = getTzOffsetHours(tz, new Date(Date.UTC(2026, 6, 15, 12, 0)));
-  if (janOffset === null || julOffset === null) return 'Verify local timezone offset vs GMT+6';
+  if (janOffset === null || julOffset === null) return 'Verify local timezone offset vs Dubai (GMT+4)';
 
   const fmtDiff = (origOff) => {
-    const diff = 6 - origOff; // Bangladesh is GMT+6
-    if (diff === 0) return 'Same time (GMT+6)';
+    const diff = 4 - origOff; // UAE / Dubai is GST (GMT+4)
+    if (diff === 0) return 'Same time (GMT+4)';
     const absVal = Math.abs(diff);
-    const clean = Number.isInteger(absVal) ? `${absVal}h` : `${Math.floor(absVal)}h 30m`;
-    return diff > 0 ? `+${clean} ahead` : `-${clean} behind`;
+    const clean = Number.isInteger(absVal) ? `${absVal} hrs` : `${Math.floor(absVal)}h 30m`;
+    return diff > 0 ? `+${clean}` : `-${clean}`;
   };
 
   if (janOffset === julOffset) {
-    return `${fmtDiff(janOffset)} (Dhaka GMT+6)`;
+    return `${fmtDiff(janOffset)} (Dubai GMT+4)`;
   }
-  return `${fmtDiff(janOffset)} (Jan) · ${fmtDiff(julOffset)} (Jul)`;
+  return `${fmtDiff(janOffset)} (Winter) / ${fmtDiff(julOffset)} (Summer)`;
 }
 
 async function saveDebug(env, obj) {
@@ -237,7 +264,7 @@ async function lookupPlace(term) {
   };
 }
 
-// 100% Real Travelpayouts API Flight Research -> Deterministic AirlineRows (Zero AI!)
+// 100% Real Travelpayouts API Flight Research -> Deterministic Regular Airlines (0-1 Stop)
 async function researchRealApiAirlines(token, originCode, destCode, currencyObj) {
   if (!token) {
     return {
@@ -245,6 +272,7 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
       hasDirect: false,
       fastestDuration: '',
       typicalFare: '',
+      startingFare: null,
       airlineOptions: [],
       airlinesCsv: '',
     };
@@ -253,7 +281,7 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
   const queryOrigin = CITY_HUB_MAP[originCode] || originCode;
   const curr = currencyObj.code.toLowerCase();
   const nowMs = Date.now();
-  const todayDhakaISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(
+  const todayDubaiISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(
     new Date(nowMs)
   );
 
@@ -265,7 +293,7 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
     u.searchParams.set('one_way', oneWay);
     u.searchParams.set('direct', direct);
     u.searchParams.set('sorting', 'price');
-    u.searchParams.set('limit', '30');
+    u.searchParams.set('limit', '100');
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 7000);
@@ -280,11 +308,25 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
 
       return j.data.filter((item) => {
         if (!item || !item.price || Number(item.price) <= 0) return false;
+
+        const outStops = Number(item.transfers ?? 0);
+        const retStops = item.return_transfers != null ? Number(item.return_transfers) : 0;
+        if (outStops > 1 || retStops > 1) return false;
+
+        const code = String(item.airline || '').toUpperCase();
+        if ((outStops >= 1 || retStops >= 1) && SELF_TRANSFER_ONLY_CARRIERS.has(code)) {
+          return false;
+        }
+
+        if (item.destination_airport && String(item.destination_airport).toUpperCase() !== destCode) {
+          return false;
+        }
+
         if (item.expires_at) {
           const expMs = Date.parse(String(item.expires_at));
           if (Number.isFinite(expMs) && expMs < nowMs) return false;
         }
-        if (item.departure_at && String(item.departure_at).slice(0, 10) < todayDhakaISO) {
+        if (item.departure_at && String(item.departure_at).slice(0, 10) < todayDubaiISO) {
           return false;
         }
         return true;
@@ -309,7 +351,6 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
   const combined = [...allDirect, ...roundList, ...onewayList];
   const totalCount = roundList.length + allDirect.length + onewayList.length;
 
-  // Group best (shortest/cheapest) verified entry per unique airline
   const byAirline = new Map();
   for (const x of combined) {
     const code = String(x.airline || '').toUpperCase();
@@ -342,12 +383,12 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
     const name = AIRLINE_NAMES[row.code] || row.code;
     const stopsLabel =
       row.stops === 0
-        ? 'Direct / Non-stop'
+        ? 'Non-stop'
         : `${row.stops}-stop connecting`;
-    const durLabel = row.durMins > 0 ? `~${formatDuration(row.durMins)}` : 'Check schedule';
+    const durLabel = row.durMins > 0 ? `${formatDuration(row.durMins)}` : 'Check schedule';
     const noteParts = [`${row.origAp} → ${row.destAp}`];
     if (row.flt) noteParts.push(row.flt);
-    noteParts.push('Verify terminal on ticket');
+    noteParts.push('Verify DXB terminal on ticket');
 
     return {
       code: row.code,
@@ -371,17 +412,24 @@ async function researchRealApiAirlines(token, originCode, destCode, currencyObj)
     const high = validRoundPrices[Math.min(validRoundPrices.length - 1, 9)];
     typicalFare =
       low === high
-        ? `From ${currencyObj.symbol}${low.toLocaleString()} (recent API)`
-        : `${currencyObj.symbol}${low.toLocaleString()}–${currencyObj.symbol}${high.toLocaleString()} (recent API range)`;
+        ? `${currencyObj.symbol}${low.toLocaleString('en-US')}`
+        : `${currencyObj.symbol}${low.toLocaleString('en-US')}–${currencyObj.symbol}${high.toLocaleString('en-US')}`;
   } else if (validRoundPrices.length === 1) {
-    typicalFare = `From ${currencyObj.symbol}${validRoundPrices[0].toLocaleString()} (recent API)`;
+    typicalFare = `${currencyObj.symbol}${validRoundPrices[0].toLocaleString('en-US')}+`;
   }
+
+  const onewayPrices = onewayList
+    .map((x) => Number(x.price))
+    .filter((p) => Number.isFinite(p) && p > 0)
+    .sort((a, b) => a - b);
+  const startingFare = onewayPrices[0] || validRoundPrices[0] || null;
 
   return {
     count: totalCount,
     hasDirect: allDirect.length > 0,
-    fastestDuration: minDur < Infinity ? `~${formatDuration(minDur)}` : '',
+    fastestDuration: minDur < Infinity ? `${formatDuration(minDur)}` : '',
     typicalFare,
+    startingFare,
     airlineOptions,
     airlinesCsv: airlineOptions.map((a) => a.name).join(', '),
   };
@@ -403,7 +451,7 @@ async function fetchWikiLink(domain, searchQuery) {
     u.searchParams.set('origin', '*');
 
     const res = await fetch(u.toString(), {
-      headers: { 'User-Agent': 'DhakaFlights-SEO-Bot/1.0 (https://dhakaflights.com)' },
+      headers: { 'User-Agent': 'DubaiFares-SEO-Bot/1.0 (https://dubaifares.com)' },
       signal: controller.signal,
     });
     if (!res.ok) return null;
@@ -437,7 +485,7 @@ async function fetchReferenceLinks(airportName, originCode, originCity, destAirp
 function formatSourcesBlock(sources, dealCount = 0) {
   const items = [];
   if (dealCount > 0) {
-    items.push(`• <b>Travelpayouts API:</b> ${dealCount} live cached flights extracted`);
+    items.push(`• <b>Travelpayouts API:</b> ${dealCount} regular-carrier fares verified`);
   }
   for (const s of sources || []) {
     items.push(`• <a href="${escHtml(s.url)}">${escHtml(s.title)}</a>`);
@@ -446,10 +494,14 @@ function formatSourcesBlock(sources, dealCount = 0) {
 }
 
 function buildVerifiedRouteSkeleton(factObj) {
+  const todayDubaiISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date());
+
   const lines = [
     '---',
     `title: ${JSON.stringify(factObj.title)}`,
     `description: ${JSON.stringify(factObj.description)}`,
+    `updatedAt: ${todayDubaiISO}`,
+    `heroImage: "/images/Dubai-Fares.webp"`,
     `originCity: ${JSON.stringify(factObj.originCity)}`,
     `originCode: ${JSON.stringify(factObj.originCode)}`,
     `originAirport: ${JSON.stringify(factObj.originAirport)}`,
@@ -461,6 +513,8 @@ function buildVerifiedRouteSkeleton(factObj) {
     `timeDiff: ${JSON.stringify(factObj.timeDiff)}`,
     `duration: ${JSON.stringify(factObj.duration || 'Check live schedule')}`,
     `direct: ${Boolean(factObj.direct)}`,
+    `currency: ${JSON.stringify(factObj.currencyCode)}`,
+    ...(factObj.startingFare ? [`startingFare: ${factObj.startingFare}`] : []),
     ...(factObj.typicalFare ? [`typicalFare: ${JSON.stringify(factObj.typicalFare)}`] : []),
     `routeSummary: ${JSON.stringify(factObj.routeSummary)}`,
   ];
@@ -481,13 +535,13 @@ function buildVerifiedRouteSkeleton(factObj) {
   if (factObj.airlinesCsv) {
     lines.push(`airlines: ${JSON.stringify(factObj.airlinesCsv)}`);
   }
-  lines.push(`bestMonths: "Update after checking seasonal trends"`);
-  lines.push(`cheapMonths: ["Feb", "Mar", "May", "Sep", "Oct", "Nov"]`);
-  lines.push(`peakMonths: ["Jan", "Jul", "Aug", "Dec"]`);
+  lines.push(`bestMonths: "May–Sep"`);
+  lines.push(`cheapMonths: ["May", "Jun", "Jul", "Aug", "Sep"]`);
+  lines.push(`peakMonths: ["Nov", "Dec", "Jan", "Feb"]`);
   lines.push('tips:');
-  lines.push(`  - "TODO: Add verified departure terminal & rail/bus tip for ${factObj.originCode}"`);
-  lines.push(`  - "TODO: Add verified checked baggage allowance & fare tier tip"`);
-  lines.push(`  - "TODO: Add transit visa distinction (Foreign vs Bangladeshi passport)"`);
+  lines.push(`  - "TODO: Add verified departure terminal & rail/shuttle tip for ${factObj.originCode}"`);
+  lines.push(`  - "TODO: Confirm ${factObj.destCode} arrival terminal (T1, T2, or T3) & checked baggage allowance"`);
+  lines.push(`  - "TODO: Verify UAE Visa-on-Arrival (30/90-day) & 6-month passport validity rules"`);
   lines.push('published: false');
   lines.push('---');
   lines.push('');
@@ -501,28 +555,25 @@ function buildVerifiedRouteSkeleton(factObj) {
   lines.push(`* TODO: Verify exact departure terminals for the airlines above on the official ${factObj.originCode} airport website.`);
   lines.push(`* TODO: Add exact public rail/metro/shuttle links and travel time from downtown ${factObj.originCity}.`);
   lines.push('');
-  lines.push(`## Transit Hubs, Baggage & Visa Notes`);
+  lines.push(`## Baggage, Visas & Arriving at ${factObj.destCity} (${factObj.destCode})`);
   lines.push('');
-  lines.push(`* TODO: Confirm checked baggage allowances (Piece concept vs Weight kg) for each carrier.`);
-  lines.push(`* TODO: Clarify transit visa rules separately for foreign citizens vs Bangladeshi passport holders.`);
-  if (factObj.destCode === 'DAC') {
-    lines.push(`* For arrival procedures, Elevated Expressway transfer, and terminal connections in Bangladesh, see [our Dhaka Airport arrival & city transfer guide](/blog/dhaka-airport-dac-terminals-arrival-immigration-guide).`);
-  }
+  lines.push(`* TODO: Confirm checked baggage allowances and ${factObj.destCode} terminal assignments (T1, T2, or T3).`);
+  lines.push(`* Check UAE Customs duty-free limits and transit visa rules with our [DXB Travel Tools](/tools/).`);
   lines.push('');
   return lines.join('\n');
 }
 
 function buildBlogSkeleton(topic) {
-  const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+  const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date());
   return [
     '---',
     `title: ${JSON.stringify(topic)}`,
-    `description: "TODO: Write a 140-158 char SEO meta description for this guide."`,
+    `description: "TODO: Write a 140-158 char SEO meta description for this Dubai travel guide."`,
     `pubDate: ${todayISO}`,
-    `author: "DhakaFlights Editorial"`,
+    `author: "Mohammed Rakib"`,
     `category: "travel-news"`,
     `safetyTipOrder: "none"`,
-    `coverImage: "/hero-bg.jpg"`,
+    `coverImage: "/images/Dubai-Fares.webp"`,
     `featured: false`,
     `published: false`,
     '---',
@@ -533,8 +584,8 @@ function buildBlogSkeleton(topic) {
     '',
     '## Key Facts & Checklist',
     '',
-    '* TODO: Add verified airline, airport, or customs facts here.',
-    '* TODO: Link naturally to relevant routes like [All Routes to Bangladesh](/flights) or [Travel Tools](/tools).',
+    '* TODO: Add verified Emirates/flydubai/DXB terminal, baggage, or UAE entry facts here.',
+    '* TODO: Link naturally to relevant pages like [All Routes to Dubai](/flights/) or [DXB Travel Tools](/tools/).',
     '',
   ].join('\n');
 }
@@ -550,7 +601,7 @@ function getGitHubRequestConfig(env, filePath) {
     headers: {
       Authorization: `Bearer ${ghToken}`,
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'DhakaFlights-Telegram-Bot',
+      'User-Agent': 'DubaiFares-Telegram-Bot',
       'X-GitHub-Api-Version': '2022-11-28',
     },
   };
@@ -600,19 +651,19 @@ function parseRouteInput(rawArgs) {
   const clean = rawArgs.replace(/\|/g, ' ').replace(/->|→/g, ' to ').trim();
   const toSplit = clean.split(/\s+to\s+/i);
   const originPart = toSplit[0] || clean;
-  const destPart = toSplit[1] || 'Dhaka DAC';
+  const destPart = toSplit[1] || 'Dubai DXB';
 
   const origCodeMatch = originPart.match(/\b([A-Za-z]{3})\b/g);
   const destCodeMatch = destPart.match(/\b([A-Za-z]{3})\b/g);
 
   const originHint = origCodeMatch ? origCodeMatch[origCodeMatch.length - 1].toUpperCase() : originPart;
-  let destCode = 'DAC';
+  let destCode = 'DXB';
   if (destCodeMatch) {
     const last = destCodeMatch[destCodeMatch.length - 1].toUpperCase();
     if (DEST_CITIES[last]) destCode = last;
-  } else if (/sylhet/i.test(destPart)) destCode = 'ZYL';
-  else if (/chattogram|chittagong/i.test(destPart)) destCode = 'CGP';
-  else if (/cox/i.test(destPart)) destCode = 'CXB';
+  } else if (/al\s*maktoum|dwc/i.test(destPart)) destCode = 'DWC';
+  else if (/abu\s*dhabi|auh/i.test(destPart)) destCode = 'AUH';
+  else if (/sharjah|shj/i.test(destPart)) destCode = 'SHJ';
 
   return { originHint, originRawText: originPart.trim(), destCode };
 }
@@ -622,7 +673,7 @@ async function handleRouteCommand(env, chatId, argsText) {
     await sendText(
       env.TELEGRAM_BOT_TOKEN,
       chatId,
-      'ব্যবহার নিয়ম:\n<code>/route Toronto YYZ</code>\n<code>/route New York JFK</code>\n<code>/route London LHR to Sylhet ZYL</code>'
+      'ব্যবহার নিয়ম:\n<code>/route Mumbai BOM</code>\n<code>/route New York JFK</code>\n<code>/route London LHR to Abu Dhabi AUH</code>'
     );
     return;
   }
@@ -641,12 +692,12 @@ async function handleRouteCommand(env, chatId, argsText) {
     await sendText(
       env.TELEGRAM_BOT_TOKEN,
       chatId,
-      '❌ বিমানবন্দর খুঁজে পাওয়া যায়নি। শহরের নাম ও ৩ অক্ষরের IATA কোড দিন (যেমন: <code>/route Toronto YYZ</code>)।'
+      '❌ বিমানবন্দর খুঁজে পাওয়া যায়নি। শহরের নাম ও ৩ অক্ষরের IATA কোড দিন (যেমন: <code>/route Mumbai BOM</code>)।'
     );
     return;
   }
 
-  const destInfo = DEST_CITIES[parsed.destCode] || DEST_CITIES.DAC;
+  const destInfo = DEST_CITIES[parsed.destCode] || DEST_CITIES.DXB;
   const currInfo = COUNTRY_CURRENCY[place.countryCode] || {
     code: 'USD',
     symbol: '$',
@@ -673,12 +724,12 @@ async function handleRouteCommand(env, chatId, argsText) {
   ]);
 
   const routeSummary = apiStats.airlinesCsv
-    ? `Recent flight options tracked between ${place.airportName} (${place.code}) and ${destInfo.airport} (${parsed.destCode}) include ${apiStats.airlinesCsv}.`
-    : `Compare direct and connecting flights between ${place.airportName} (${place.code}) and ${destInfo.airport} (${parsed.destCode}).`;
+    ? `Compare regular carriers flying between ${place.airportName} (${place.code}) and ${destInfo.airport} (${parsed.destCode}), including ${apiStats.airlinesCsv}.`
+    : `Compare non-stop and 1-stop carriers flying between ${place.airportName} (${place.code}) and ${destInfo.airport} (${parsed.destCode}).`;
 
   const factObj = {
-    title: `Flights from ${place.city} (${place.code}) to ${destInfo.city} (${parsed.destCode})`,
-    description: `Compare flights from ${place.city} (${place.code}) to ${destInfo.city} (${parsed.destCode}), Bangladesh—live fares, airlines, flight duration, and airport arrival tips.`,
+    title: `Cheap Flights from ${place.city} (${place.code}) to ${destInfo.city} (${parsed.destCode})`,
+    description: `Compare non-stop & 1-stop flights from ${place.city} (${place.code}) to ${destInfo.city} (${parsed.destCode})—live fares, airlines, baggage rules, and UAE arrival tips.`,
     originCity: place.city,
     originCode: place.code,
     originAirport: place.airportName,
@@ -690,6 +741,8 @@ async function handleRouteCommand(env, chatId, argsText) {
     timeDiff,
     duration: apiStats.fastestDuration || 'Check live schedule',
     direct: apiStats.hasDirect,
+    currencyCode: currInfo.code,
+    startingFare: apiStats.startingFare,
     typicalFare: apiStats.typicalFare,
     routeSummary,
     airlineOptions: apiStats.airlineOptions,
@@ -727,7 +780,7 @@ async function handleRouteCommand(env, chatId, argsText) {
     : `\n<i>👇 নিচে ক্লিক করে GitHub-এ Draft সেভ করুন—তারপর Pages CMS-এ গিয়ে নিজের হাতে গাইড লিখে Published: true করবেন!</i>`;
 
   const previewMsg = [
-    `✅ <b>100% API Facts Ready (Zero AI Guessing!)</b>`,
+    `✅ <b>100% API Facts Ready (DubaiFares v12)</b>`,
     ``,
     `<b>Title:</b> ${escHtml(factObj.title)}`,
     `<b>File:</b> <code>${escHtml(filePath)}</code> <i>(Draft: published: false)</i>`,
@@ -738,7 +791,7 @@ async function handleRouteCommand(env, chatId, argsText) {
     `<b>Fastest API Duration:</b> ${escHtml(factObj.duration)}`,
     `<b>API Fare Range:</b> ${escHtml(factObj.typicalFare || 'None cached right now')}`,
     ``,
-    `<b>Real Airlines Found in API (${apiStats.count} deals):</b>`,
+    `<b>Regular Airlines Found in API (${apiStats.count} deals):</b>`,
     airlinesPreview,
     ``,
     formatSourcesBlock(sources, apiStats.count),
@@ -763,7 +816,7 @@ async function handleRouteCommand(env, chatId, argsText) {
 
 async function handleBlogCommand(env, chatId, topic) {
   if (!topic) {
-    await sendText(env.TELEGRAM_BOT_TOKEN, chatId, 'ব্যবহার নিয়ম:\n<code>/blog Biman UK Baggage Rules 2026</code>');
+    await sendText(env.TELEGRAM_BOT_TOKEN, chatId, 'ব্যবহার নিয়ম:\n<code>/blog DXB Terminal 1 vs Terminal 3 Arrival Guide</code>');
     return;
   }
 
@@ -777,7 +830,7 @@ async function handleBlogCommand(env, chatId, topic) {
   const markdown = buildBlogSkeleton(topic);
 
   const [sources, alreadyExists] = await Promise.all([
-    fetchReferenceLinks(topic, '', topic, 'Dhaka Airport'),
+    fetchReferenceLinks(topic, '', topic, 'Dubai International Airport'),
     checkGitHubFileExists(env, filePath).catch(() => false),
   ]);
 
@@ -877,7 +930,7 @@ async function handleCallback(env, callbackQuery) {
           ``,
           `<b>পরবর্তী ধাপ:</b>`,
           `1. আপনার <b>Pages CMS (app.pagescms.org)</b> খুলুন`,
-          `2. <b>${draft.type === 'blog' ? 'Blog & Airport Safety Guides' : 'Flight Routes & Guides'}</b> থেকে এই ড্রাফটটি খুলে আপনার যাচাই করা টার্মিনাল, লাগেজ ও আর্টিকেল লিখে নিন`,
+          `2. <b>${draft.type === 'blog' ? 'Blog & DXB Guides' : 'Flight Routes & Guides'}</b> থেকে এই ড্রাফটটি খুলে আপনার যাচাই করা টার্মিনাল, লাগেজ ও আর্টিকেল লিখে নিন`,
           `3. শেষে <b>Published: true</b> করে <b>Save</b> দিলেই পেজটি লাইভ হবে!`,
         ].join('\n'),
         parse_mode: 'HTML',
@@ -932,13 +985,13 @@ async function processUpdate(env, update) {
         token,
         chatId,
         [
-          `✈️ <b>DhakaFlights Fact-Only API Bot (v11)</b>`,
-          `<i>Zero AI Guessing — ১০০% অরিজিনাল API ও অঙ্ক থেকে ড্রাফট তৈরি করে (published: false)</i>`,
+          `✈️ <b>DubaiFares Fact-Only API Bot (v12)</b>`,
+          `<i>Zero AI Guessing — ১০০% অরিজিনাল API ও অঙ্ক থেকে দুবাই রুটের ড্রাফট তৈরি করে (published: false)</i>`,
           ``,
           `<b>কমান্ডসমূহ:</b>`,
-          `• <code>/route Toronto YYZ</code> — রুট ড্রাফট তৈরি`,
+          `• <code>/route Mumbai BOM</code> — রুট ড্রাফট তৈরি`,
           `• <code>/route New York JFK</code>`,
-          `• <code>/route London LHR to Sylhet ZYL</code>`,
+          `• <code>/route London LHR to Abu Dhabi AUH</code>`,
           `• <code>/blog Article Title</code> — ব্লগ স্কেলিটন ড্রাফট`,
         ].join('\n')
       );
@@ -949,7 +1002,7 @@ async function processUpdate(env, update) {
     } else {
       await sendText(token, chatId, 'কমান্ড দেখতে <code>/help</code> লিখুন।');
     }
-    await saveDebug(env, { status: 'processed_ok_v11', cmd: text.split(/\s+/)[0] });
+    await saveDebug(env, { status: 'processed_ok_v12', cmd: text.split(/\s+/)[0] });
   } catch (err) {
     await saveDebug(env, { status: 'command_exception', error: String(err?.message || err) });
     await sendText(token, chatId, `❌ Error: <code>${escHtml(err.message)}</code>`);
@@ -980,8 +1033,8 @@ export async function onRequestGet(context) {
     JSON.stringify(
       {
         ok: true,
-        bot: 'DhakaFlights Fact-Only API Bot endpoint',
-        version: 'v11',
+        bot: 'DubaiFares Fact-Only API Bot endpoint',
+        version: 'v12',
         config: {
           hasBotToken: Boolean((env.TELEGRAM_BOT_TOKEN || '').trim()),
           hasWebhookSecret: Boolean(expectedSecret),
