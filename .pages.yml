@@ -15,7 +15,7 @@ content:
     type: group
     items:
       - name: blog
-        label: Blog & Airport Safety Guides
+        label: Blog & DXB Arrival Guides
         path: src/content/blog
         type: collection
         filename: "{primary}.md"
@@ -32,7 +32,7 @@ content:
             type: string
             required: true
           - name: shortTitle
-            label: Short Card Title (Optional - for Homepage Safety Tips)
+            label: Short Card Title (Optional - for Homepage DXB Guide Cards)
             type: string
           - name: description
             label: Short Summary / SEO Meta Description
@@ -55,7 +55,7 @@ content:
             options:
               values:
                 - value: airport-safety
-                  label: DAC Airport Safety
+                  label: DXB Airport & Arrival
                 - value: travel-news
                   label: Travel News
                 - value: airline-guides
@@ -63,10 +63,10 @@ content:
                 - value: flight-tips
                   label: Flight Tips
           - name: safetyTipOrder
-            label: DAC Safety Tip Slot (Homepage)
+            label: DXB Guide Slot (Homepage)
             type: select
             default: none
-            description: Choose Tip 01-04 to feature this post inside the Homepage Airport Safety Tips section
+            description: Choose Tip 01-04 to feature this post inside the Homepage DXB Guide section
             options:
               values:
                 - value: none
@@ -82,7 +82,7 @@ content:
           - name: coverImage
             label: Cover Image
             type: image
-            description: Upload via Media (/images/...) or leave blank for default banner
+            description: Upload via Media (/images/...) or leave blank for default /images/Dubai-Fares.webp
           - name: featured
             label: Pin as Featured Post
             type: boolean
