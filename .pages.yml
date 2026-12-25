@@ -231,8 +231,13 @@ content:
             label: SEO Meta Description
             type: text
             required: true
+          - name: updatedAt
+            label: Last Reviewed / Updated Date (SEO)
+            type: date
+            options:
+              format: yyyy-MM-dd
           - name: heroImage
-            label: Route Hero Cover Photo (Optional - upload unique city/flight photo)
+            label: Route Hero Cover Photo (Optional - defaults to /images/Dubai-Fares.webp)
             type: image
           - name: corridorHighlight
             label: Editor Special Route Note (Optional - shown inside Corridor Playbook)
@@ -242,10 +247,10 @@ content:
             type: boolean
             default: true
           - name: playbookEyebrow
-            label: Playbook Eyebrow Label (e.g. UK to Bangladesh Playbook)
+            label: Playbook Eyebrow Label (e.g. UK to UAE Playbook)
             type: string
           - name: playbookHeading
-            label: Playbook Section Heading (e.g. Smart Planning for London → Dhaka)
+            label: Playbook Section Heading (e.g. How to Get the Best Fare from London to Dubai)
             type: string
           - name: playbookSubtitle
             label: Playbook Subtitle (Short summary below heading)
@@ -259,7 +264,7 @@ content:
                 summary: "{title} ({tag})"
             fields:
               - name: tag
-                label: Card Tag (e.g. Airport Strategy, Baggage Rules)
+                label: Card Tag (e.g. Airport Choice, Timing & Season)
                 type: string
                 required: true
               - name: title
@@ -271,55 +276,61 @@ content:
                 type: text
                 required: true
           - name: originCity
-            label: Origin City (e.g. London, New York, Toronto)
+            label: Origin City (e.g. London, New York, Mumbai)
             type: string
             required: true
           - name: originCode
-            label: Origin Airport IATA Code (e.g. LHR, JFK, YYZ)
+            label: Origin Airport IATA Code (e.g. LHR, JFK, BOM)
             type: string
             required: true
           - name: originAirport
             label: Origin Airport Full Name (e.g. London Heathrow Airport)
             type: string
           - name: originCountry
-            label: Origin Country (e.g. UK, USA, Canada, Italy)
+            label: Origin Country (e.g. United Kingdom, USA, India)
             type: string
           - name: destCity
             label: Destination City
             type: string
             required: true
-            default: Dhaka
+            default: Dubai
           - name: destCode
             label: Destination Airport IATA Code
             type: string
             required: true
-            default: DAC
+            default: DXB
           - name: destAirport
             label: Destination Airport Full Name
             type: string
-            default: Hazrat Shahjalal International Airport
+            default: Dubai International Airport
           - name: distance
-            label: Air Distance (e.g. ~8,020 km / 4,980 mi)
+            label: Air Distance (e.g. 3,405 miles (5,480 km))
             type: string
           - name: timeDiff
-            label: Time Difference to Dhaka (e.g. +6h GMT · +5h BST)
+            label: Time Difference to Dubai (e.g. +4 hrs (GMT) / +3 hrs (BST))
             type: string
           - name: duration
-            label: Fastest Typical Duration (e.g. 10h 30m – 11h 30m)
+            label: Fastest Typical Duration (e.g. 6h 55m)
             type: string
             required: true
           - name: direct
             label: Non-stop / Direct Flights Available?
             type: boolean
             default: true
+          - name: currency
+            label: Route Currency Code (Optional, e.g. GBP, USD, INR, EUR)
+            type: string
+          - name: startingFare
+            label: Fallback Starting One-Way Fare (Optional - numeric, e.g. 295)
+            type: number
           - name: typicalFare
-            label: Indicative Economy Return Range (Optional, e.g. ~£500–£880 seasonal est.)
+            label: Indicative Economy Return Range (Optional, e.g. £450–£680)
             type: string
           - name: routeSummary
-            label: Airlines Table Intro Paragraph (Optional - auto-generated if empty)
+            label: Route Airlines Summary (Optional - used in JSON-LD & fallback copy)
             type: text
           - name: airlineOptions
-            label: Airline Comparison Rows (SEO-Rich Details & Baggage kg)
+            label: Popular Airlines & Live Deal Filter (Used in Airline Grid + Allowed Live Airlines)
             type: object
             list:
               collapsible:
@@ -327,7 +338,7 @@ content:
                 summary: "{name} ({stops})"
             fields:
               - name: code
-                label: IATA Airline Code (e.g. BG, QR, EK, TK, SV)
+                label: IATA Airline Code (e.g. EK, BA, FZ, QR, TK)
                 type: string
                 required: true
               - name: name
@@ -335,30 +346,30 @@ content:
                 type: string
                 required: true
               - name: stops
-                label: Stops / Hub (e.g. Direct or 1-stop via Doha)
+                label: Stops / Hub (e.g. Non-stop or 1-stop via Doha)
                 type: string
                 required: true
               - name: duration
-                label: Typical Travel Time (e.g. 10h 30m)
+                label: Typical Travel Time (e.g. 6h 55m)
                 type: string
                 required: true
               - name: baggage
-                label: Checked Baggage Allowance (e.g. 2 × 23 kg or 25–35 kg)
+                label: Checked Baggage Allowance (e.g. 20kg–35kg checked)
                 type: string
               - name: note
-                label: Helpful Route Note (e.g. Terminal or transit insight)
+                label: Helpful Route Note (e.g. Non-stop from LHR to DXB Terminal 3)
                 type: string
               - name: badge
-                label: Highlight Badge (Optional, e.g. Fastest or Popular Hub)
+                label: Highlight Badge (Optional, e.g. Most Frequent)
                 type: string
           - name: airlines
-            label: Airlines Fallback List (Comma separated - used if Airline Comparison Rows is empty)
+            label: Airlines Fallback List (Comma separated - used if Airline Options is empty)
             type: string
-            default: Biman Bangladesh Airlines, Qatar Airways, Emirates, Turkish Airlines
+            default: Emirates, flydubai, British Airways, Qatar Airways
           - name: bestMonths
-            label: Best Booking Window Summary
+            label: Best Value Months Summary
             type: string
-            default: Feb–Mar, May, Sep–Nov
+            default: May–Sep
           - name: cheapMonths
             label: Best Value Months (Green in 12-Month Strip)
             type: select
@@ -366,7 +377,7 @@ content:
               multiple: true
               values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
           - name: peakMonths
-            label: Peak / Expensive Months (Red in 12-Month Strip)
+            label: Peak / Expensive Months (Amber/Red in 12-Month Strip)
             type: select
             options:
               multiple: true
@@ -392,7 +403,7 @@ content:
                 type: text
                 required: true
           - name: sources
-            label: Official Sources & References (Section stays hidden if empty)
+            label: Official Sources & References (Falls back to DXB/GDRFA defaults if empty)
             type: object
             list:
               collapsible:
@@ -400,11 +411,11 @@ content:
                 summary: "{title}"
             fields:
               - name: title
-                label: Source Name (e.g. Birmingham Airport (BHX))
+                label: Source Name (e.g. Dubai Airports — Official DXB Directory)
                 type: string
                 required: true
               - name: description
-                label: Short Description (e.g. Official terminal maps & departure guides)
+                label: Short Description (Optional)
                 type: string
               - name: domain
                 label: Display Domain (Optional - auto-extracted from URL if empty)
